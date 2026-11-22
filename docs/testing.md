@@ -36,6 +36,12 @@ repository's test layout and gates.
 - Plan card IDs are in scope and eligible; suspended/deleted cards are excluded by default.
 - Empty capacity yields an empty plan and the correct no-extra-review forecast.
 - A missing new-card pool or first-learning model returns `unsupported`/`insufficient_data`.
+- Contract tests pass unchanged with two different `ScheduleOptimizer` implementations.
+- Real feedback (an actual rating or changed snapshot) invalidates or replans correctly.
+- Basic policies are compared under controlled scenarios; no forced conclusion that Monte
+  Carlo wins.
+- A real-history audit reports coverage and missingness before any personalized statistical
+  claim.
 
 ## Statistical integrity
 

@@ -6,6 +6,23 @@ Every Markdown document under `docs/` is linked here. Every ADR is also linked f
 [ADR register](decisions/README.md). Start with [`../CLAUDE.md`](../CLAUDE.md) for the agent
 entry point.
 
+## Read order
+
+1. [`product/PROJECT_BRIEF.md`](product/PROJECT_BRIEF.md) — mission, requirements, exclusions.
+2. [`architecture/00_INVARIANTS.md`](architecture/00_INVARIANTS.md) — rules, gates, routing.
+3. [`architecture/01_ARCHITECTURE.md`](architecture/01_ARCHITECTURE.md) — boundaries and flows.
+4. [`architecture/02_CONTRACTS.md`](architecture/02_CONTRACTS.md) — DTOs and errors.
+5. [`architecture/03_DATA_MAPPING.md`](architecture/03_DATA_MAPPING.md) — source mapping.
+6. [`architecture/04_BEHAVIOR_AND_MEMORY.md`](architecture/04_BEHAVIOR_AND_MEMORY.md) — memory and behavior.
+7. [`architecture/05_MONTE_CARLO_ENGINE.md`](architecture/05_MONTE_CARLO_ENGINE.md) — simulation and search.
+8. [`architecture/06_ORCHESTRATION_AND_OBJECTIVES.md`](architecture/06_ORCHESTRATION_AND_OBJECTIVES.md) — orchestration.
+9. [`architecture/07_SCENARIOS_AND_EXAMPLES.md`](architecture/07_SCENARIOS_AND_EXAMPLES.md) — benchmark scenarios.
+10. [`testing.md`](testing.md) and [`architecture/08_VALIDATION.md`](architecture/08_VALIDATION.md) — gates.
+11. [`architecture/09_INTEGRATION_AND_OPERATIONS.md`](architecture/09_INTEGRATION_AND_OPERATIONS.md) — integration.
+12. [`architecture/10_IMPLEMENTATION_PLAN.md`](architecture/10_IMPLEMENTATION_PLAN.md) — phases.
+13. [`decisions/README.md`](decisions/README.md) — decisions and open questions.
+14. [`tasks/slice-roadmap.md`](tasks/slice-roadmap.md) — current work.
+
 ## Governance and baseline
 
 | Document | Purpose |
@@ -25,6 +42,7 @@ entry point.
 
 | Document | Purpose |
 |---|---|
+| [architecture/00_INVARIANTS.md](architecture/00_INVARIANTS.md) | Canonical invariants, capabilities, acceptance gates, stop conditions, routing |
 | [architecture/01_ARCHITECTURE.md](architecture/01_ARCHITECTURE.md) | Boundaries, adapters, runtime flows, swappability |
 | [architecture/02_CONTRACTS.md](architecture/02_CONTRACTS.md) | Versioned input/output contracts and validation |
 | [architecture/03_DATA_MAPPING.md](architecture/03_DATA_MAPPING.md) | Source-to-domain mapping and data-quality risks |
