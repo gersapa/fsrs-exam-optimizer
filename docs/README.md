@@ -87,6 +87,7 @@ entry point.
 | [decisions/0023-local-sibling-integration.md](decisions/0023-local-sibling-integration.md) | Local sibling integration; `exam_revision` superseded |
 | [decisions/0024-reuse-fsrs-primitives.md](decisions/0024-reuse-fsrs-primitives.md) | Reuse `fsrs_core` behavior and planning primitives |
 | [decisions/0025-snapshot-read-model.md](decisions/0025-snapshot-read-model.md) | Snapshot extraction read model |
+| [decisions/0026-terminal-recall-rule.md](decisions/0026-terminal-recall-rule.md) | Terminal recall for NEW, LEARNING, and REVIEW states |
 | [decisions/_source-12_ADRS_AND_OPEN_DECISIONS.md](decisions/_source-12_ADRS_AND_OPEN_DECISIONS.md) | Provenance copy of the original ADR table (delete after acceptance) |
 
 ## Tasks

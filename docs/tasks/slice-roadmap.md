@@ -35,7 +35,7 @@ No implementation, build, or test run exists yet.
 | Slice | Objective | Requirements / ADRs | Status |
 |---|---|---|---|
 | SLICE-00 | Read-only Phase 0 verification of `fsrs_cards` and `fsrs-full`; confirm audit paths, semantics, and drift | ADR-0023, R-001 | **Complete** (2026-11-22) |
-| SLICE-01 | Read-only vertical slice: package skeleton, DTOs, ports, typed errors, FSRS adapter, no-review evaluator, greedy baseline | REQ-API-001, REQ-MEM-001, REQ-SIM-001, REQ-OBJ-001, ADR-0001/0003/0005 | **Ready for owner approval** |
+| SLICE-01 | Read-only vertical slice: package skeleton, DTOs, ports, typed errors, FSRS adapter, no-review evaluator, greedy baseline | REQ-API-001, REQ-MEM-001, REQ-SIM-001, REQ-OBJ-001, ADR-0001/0003/0005/0024/0025/0026 | **Ready for owner approval** |
 | SLICE-02 | `MemoryModel` adapter over `fsrs_core` with parity tests | REQ-MEM-001, ADR-0003 | Planned |
 | SLICE-03 | Snapshot contract and no-write integration test | REQ-SIM-001, NFR-DATA-001 | Planned |
 | SLICE-04 | No-extra-review RSD evaluator and baseline result | REQ-OBJ-001, ADR-0011 | Planned |
@@ -57,6 +57,21 @@ No implementation, build, or test run exists yet.
 Do not begin SLICE-01 until the owner accepts the SLICE-00 evidence. Do not implement
 optimizers before the contract and parity slices pass. F-01 (reset/sequence) and F-02
 (`exam_revision` import) must be resolved before any live integration.
+
+## Deferred prerequisites (decision 2026-11-22)
+
+SLICE-01 may proceed without fixing F-01 or F-02. They are real, but neither blocks read-only
+library work. They are sequenced as follows:
+
+| Finding | Blocks | Not blocked | Required guardrail |
+|---|---|---|---|
+| F-01 reset/sequence collision | Real-history behavior fitting (SLICE-07), read-only profile coverage (G0), live integration | SLICE-01 package, contracts, FSRS adapter, no-review evaluator, greedy baseline | Snapshot adapter must treat a reset (`state=NEW`, `reps=0`, prior logs exist) as an episode boundary; never assume `sequence` is monotonic or unique after reset; order logs by `(review_time, log_id)`. Do not train behavior models on post-reset history until the app fix is characterized. |
+| F-02 app `planning` module imports `exam_revision` | Live application integration (SLICE-11) | All offline library work | Do not import or depend on `exam_revision` in this library. Plan an app-side adapter that replaces `PlanningService`'s planner while keeping app-owned plan persistence. |
+| F-03 terminal R for NEW cards | SLICE-01 terminal objective | Nothing else | Adopt a default now: NEW cards contribute `0.0` and are reported separately; LEARNING/RELEARNING use the engine `retrievability` from S/D; REVIEW use RSD. See ADR-0026. |
+
+F-01 is an **application defect** and must be fixed or explicitly accepted by the app owner
+before any live optimizer mode ships. It does not change the library's contracts, which are
+already reset-safe if the adapter follows the guardrail above.
 
 ## Open decisions blocking scope
 
