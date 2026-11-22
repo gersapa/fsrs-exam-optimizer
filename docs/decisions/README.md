@@ -1,0 +1,53 @@
+# Architecture Decision Records
+
+**Status:** Active register. **Date:** 2026-11-22.
+
+Accepted decisions are historical. A correction is a new ADR, not an edit to an accepted one.
+Open decisions are proposals; coding agents must not silently treat them as approved
+behavior. This register supersedes `_source-12_ADRS_AND_OPEN_DECISIONS.md`, which is kept
+only as provenance.
+
+## Adopted design direction
+
+| ID | Decision | Status | Rationale |
+|---|---|---|---|
+| [ADR-0001](0001-independent-installable-library.md) | Independent installable library with public versioned contracts | Accepted | The application can use other optimizers unchanged |
+| [ADR-0002](0002-replaceable-schedule-optimizer.md) | Replaceable `ScheduleOptimizer`; Monte Carlo v1 | Accepted | MC is an initial strategy, not the whole library |
+| [ADR-0003](0003-authoritative-fsrs-adapter.md) | Existing FSRS-6 is authoritative through an adapter | Accepted | Preserve parity; avoid a competing memory algorithm |
+| [ADR-0004](0004-objective-expected-recalled-cards.md) | Optimize expected exam-day recalled card count by default | Accepted | Explicit, measurable objective |
+| [ADR-0005](0005-read-only-simulation.md) | Read-only simulation; only the app writes real reviews | Accepted | Prevent artificial history and corrupted S/D |
+| [ADR-0006](0006-all-attempt-budget.md) | Global cap counts every rating attempt, including learning/relearning | Accepted | The real 500/day resource constraint |
+| [ADR-0007](0007-scenario-variables.md) | Days, blackouts, attempts, hours, target, and new-card allowance are scenario variables | Accepted | One engine serves many planning questions |
+| [ADR-0008](0008-rolling-replanning.md) | Rolling replanning uses actual completed reviews; no retroactive changes | Accepted | Adapt to outcomes; respect immutable history |
+| [ADR-0009](0009-baseline-comparisons.md) | Compare lowest-RSD, greedy gain/cost, and standard policy | Accepted | Verify the value of MC beyond simple heuristics |
+| [ADR-0010](0010-no-migration-v0.md) | No database migration for the first offline v0 | Accepted | Existing logging is reportedly sufficient |
+
+## Open decisions to resolve before freezing API v1
+
+| ID | Decision | Status |
+|---|---|---|
+| [ADR-0011](0011-baseline-definitions.md) | Baseline definitions | Proposed |
+| [ADR-0012](0012-scheduling-fuzz.md) | Scheduling fuzz | Open |
+| [ADR-0013](0013-live-submission-mode.md) | Real submission mode and budget authority | Open (blocks live integration only) |
+| [ADR-0014](0014-replan-cadence.md) | Replan cadence | Open |
+| [ADR-0015](0015-time-budget-admission.md) | Time-budget admission | Open |
+| [ADR-0016](0016-new-card-model.md) | New-card model and goal denominator | Open |
+| [ADR-0017](0017-weighted-objective.md) | Weighted high-yield objective | Open |
+| [ADR-0018](0018-compute-budget.md) | Compute budget and performance envelope | Open |
+| [ADR-0019](0019-model-pooling-calibration.md) | Model pooling, calibration, and default behavior | Open |
+| [ADR-0020](0020-validation-strategy.md) | Validation strategy | Open |
+| [ADR-0021](0021-package-placement.md) | Package placement, language, and distribution | Proposed |
+| [ADR-0022](0022-exam-time-resolution.md) | Time resolution at the exam instant | Open |
+
+## Repository-boundary decisions
+
+| ID | Decision | Status |
+|---|---|---|
+| [ADR-0023](0023-local-sibling-integration.md) | Integrate with local `fsrs_cards` and `fsrs-full`; supersede `exam_revision` | Accepted |
+
+## Maintenance rule
+
+For any material decision, add an ADR record with status, context, alternatives, chosen
+behavior, consequences, files/tests impacted, and revision date. Update contracts and
+acceptance tests together. Do not retroactively claim a speculative choice was present in
+application code.

@@ -1,0 +1,37 @@
+flowchart LR
+  subgraph A[FSRS Cards application — owns persistence]
+    UI[Planner and one-card review UI]
+    DB[(Cards • review_logs • presets • settings)]
+    X[Snapshot / history adapter]
+    W[Authoritative real review submission]
+    UI --> W --> DB --> X
+  end
+  subgraph L[Standalone Exam Optimization Library — pure / replaceable]
+    API[Public versioned facade]
+    CNT[Scenario • constraints • progress ledger]
+    EXT[Snapshot validation and feature extraction]
+    GM[Conditional grade model]
+    CM[Review time / relearning models]
+    ORCH[Schedule • compare • inverse-workload • new-card • replan]
+    PORT{{ScheduleOptimizer interface}}
+    MC[Monte Carlo rolling-horizon optimizer]
+    GR[Greedy marginal-gain baseline]
+    FUT[Future DP/search/RL]
+    OUT[Daily plans • forecasts • frontiers • uncertainty]
+    API --> CNT --> EXT --> ORCH --> PORT
+    EXT --> GM --> MC
+    EXT --> CM --> MC
+    PORT --> MC
+    PORT --> GR
+    PORT --> FUT
+    MC --> OUT
+    GR --> OUT
+    FUT --> OUT
+    OUT --> API
+  end
+  FSRS[MemoryModel port → existing pure FSRS-6 transition and RSD]
+  X --> API
+  FSRS <--> MC
+  FSRS <--> GR
+  API --> UI
+  DB -->|actual card state changes / replan| X

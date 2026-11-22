@@ -1,0 +1,96 @@
+# Documentation index
+
+**Status:** Active. **Date:** 2026-11-22.
+
+Every Markdown document under `docs/` is linked here. Every ADR is also linked from the
+[ADR register](decisions/README.md). Start with [`../CLAUDE.md`](../CLAUDE.md) for the agent
+entry point.
+
+## Governance and baseline
+
+| Document | Purpose |
+|---|---|
+| [SDLC-GOVERNANCE.md](SDLC-GOVERNANCE.md) | Process authority: roles, slices, gates, evidence, change control |
+| [PROJECT-INITIALIZATION-REPORT.md](PROJECT-INITIALIZATION-REPORT.md) | Dated baseline audit, readiness matrix, risks, gaps |
+| [testing.md](testing.md) | Test layers, local gates, coverage expectations |
+| [glossary.md](glossary.md) | Shared terminology and metric definitions |
+
+## Product
+
+| Document | Purpose |
+|---|---|
+| [product/PROJECT_BRIEF.md](product/PROJECT_BRIEF.md) | Mission, objective, requirements, exclusions, success |
+
+## Architecture
+
+| Document | Purpose |
+|---|---|
+| [architecture/01_ARCHITECTURE.md](architecture/01_ARCHITECTURE.md) | Boundaries, adapters, runtime flows, swappability |
+| [architecture/02_CONTRACTS.md](architecture/02_CONTRACTS.md) | Versioned input/output contracts and validation |
+| [architecture/03_DATA_MAPPING.md](architecture/03_DATA_MAPPING.md) | Source-to-domain mapping and data-quality risks |
+| [architecture/04_BEHAVIOR_AND_MEMORY.md](architecture/04_BEHAVIOR_AND_MEMORY.md) | FSRS transition, outcome/cost estimation, uncertainty |
+| [architecture/05_MONTE_CARLO_ENGINE.md](architecture/05_MONTE_CARLO_ENGINE.md) | Event simulation, search, rolling replanning |
+| [architecture/06_ORCHESTRATION_AND_OBJECTIVES.md](architecture/06_ORCHESTRATION_AND_OBJECTIVES.md) | Other user questions from one engine |
+| [architecture/07_SCENARIOS_AND_EXAMPLES.md](architecture/07_SCENARIOS_AND_EXAMPLES.md) | 25k cards, 12-day horizon, 10 study days, 500 attempts |
+| [architecture/08_VALIDATION.md](architecture/08_VALIDATION.md) | Functional, statistical, comparative, performance criteria |
+| [architecture/09_INTEGRATION_AND_OPERATIONS.md](architecture/09_INTEGRATION_AND_OPERATIONS.md) | Integration, persistence ownership, safety |
+| [architecture/10_IMPLEMENTATION_PLAN.md](architecture/10_IMPLEMENTATION_PLAN.md) | Phased deliverables and definition of done |
+| [architecture/diagrams/system_architecture.mmd](architecture/diagrams/system_architecture.mmd) | Editable system diagram |
+| [architecture/diagrams/rolling_horizon_sequence.mmd](architecture/diagrams/rolling_horizon_sequence.mmd) | Editable replanning sequence |
+| [architecture/diagrams/inverse_workload.mmd](architecture/diagrams/inverse_workload.mmd) | Editable inverse-workload diagram |
+
+## Decisions
+
+| Document | Purpose |
+|---|---|
+| [decisions/README.md](decisions/README.md) | ADR register and status index |
+| [decisions/0001-independent-installable-library.md](decisions/0001-independent-installable-library.md) | Independent installable library |
+| [decisions/0002-replaceable-schedule-optimizer.md](decisions/0002-replaceable-schedule-optimizer.md) | Replaceable `ScheduleOptimizer` |
+| [decisions/0003-authoritative-fsrs-adapter.md](decisions/0003-authoritative-fsrs-adapter.md) | Authoritative FSRS-6 adapter |
+| [decisions/0004-objective-expected-recalled-cards.md](decisions/0004-objective-expected-recalled-cards.md) | Expected recalled cards objective |
+| [decisions/0005-read-only-simulation.md](decisions/0005-read-only-simulation.md) | Read-only simulation |
+| [decisions/0006-all-attempt-budget.md](decisions/0006-all-attempt-budget.md) | All-attempt budget |
+| [decisions/0007-scenario-variables.md](decisions/0007-scenario-variables.md) | Scenario variables |
+| [decisions/0008-rolling-replanning.md](decisions/0008-rolling-replanning.md) | Rolling replanning |
+| [decisions/0009-baseline-comparisons.md](decisions/0009-baseline-comparisons.md) | Baseline comparisons |
+| [decisions/0010-no-migration-v0.md](decisions/0010-no-migration-v0.md) | No migration for v0 |
+| [decisions/0011-baseline-definitions.md](decisions/0011-baseline-definitions.md) | Baseline definitions |
+| [decisions/0012-scheduling-fuzz.md](decisions/0012-scheduling-fuzz.md) | Scheduling fuzz |
+| [decisions/0013-live-submission-mode.md](decisions/0013-live-submission-mode.md) | Live submission mode |
+| [decisions/0014-replan-cadence.md](decisions/0014-replan-cadence.md) | Replan cadence |
+| [decisions/0015-time-budget-admission.md](decisions/0015-time-budget-admission.md) | Time-budget admission |
+| [decisions/0016-new-card-model.md](decisions/0016-new-card-model.md) | New-card model |
+| [decisions/0017-weighted-objective.md](decisions/0017-weighted-objective.md) | Weighted objective |
+| [decisions/0018-compute-budget.md](decisions/0018-compute-budget.md) | Compute budget |
+| [decisions/0019-model-pooling-calibration.md](decisions/0019-model-pooling-calibration.md) | Model pooling and calibration |
+| [decisions/0020-validation-strategy.md](decisions/0020-validation-strategy.md) | Validation strategy |
+| [decisions/0021-package-placement.md](decisions/0021-package-placement.md) | Package placement and distribution |
+| [decisions/0022-exam-time-resolution.md](decisions/0022-exam-time-resolution.md) | Exam time resolution |
+| [decisions/0023-local-sibling-integration.md](decisions/0023-local-sibling-integration.md) | Local sibling integration; `exam_revision` superseded |
+| [decisions/_source-12_ADRS_AND_OPEN_DECISIONS.md](decisions/_source-12_ADRS_AND_OPEN_DECISIONS.md) | Provenance copy of the original ADR table (delete after acceptance) |
+
+## Tasks
+
+| Document | Purpose |
+|---|---|
+| [tasks/slice-roadmap.md](tasks/slice-roadmap.md) | Milestones, slice table, handoff order, baseline |
+| [tasks/ownership.md](tasks/ownership.md) | Active workstreams, owned paths, integrator |
+| [tasks/handoff.md](tasks/handoff.md) | First coding-agent task (SLICE-00) |
+| [tasks/slices/README.md](tasks/slices/README.md) | Append-only slice-record template and log |
+
+## Contracts
+
+| Document | Purpose |
+|---|---|
+| [contracts/README.md](contracts/README.md) | Contract-asset rules and status |
+| [contracts/examples/scenario.json](contracts/examples/scenario.json) | Illustrative `ExamScenario` |
+| [contracts/examples/result.json](contracts/examples/result.json) | Illustrative (incomplete) `ScheduleResult` |
+
+## Reference
+
+| Document | Purpose |
+|---|---|
+| [reference/audit-traceability.md](reference/audit-traceability.md) | Audit-reported source map and caveats |
+| [reference/mc-exam-optimizer-audit.html](reference/mc-exam-optimizer-audit.html) | Original supplied audit |
+| [reference/architecture-infographic.png](reference/architecture-infographic.png) | Prior visual orientation (non-authoritative) |
+| [reference/parallel-delivery-program-report.md](reference/parallel-delivery-program-report.md) | `fsrs_cards` parallel-delivery playbook, with applicability note |

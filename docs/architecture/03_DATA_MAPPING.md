@@ -1,0 +1,72 @@
+# 03 — Existing data, mapping, and extraction
+
+**Evidence status:** The 22-Nov-2026 source-agent audit reports the following source locations and capabilities. They must be re-verified against the checked-out repository; the audit workspace lacked populated review data. See [`../reference/audit-traceability.md`](../reference/audit-traceability.md) and the original HTML report.
+
+## Source-to-neutral-contract mapping
+
+| Library field | Audit-reported FSRS Cards source | Required treatment |
+|---|---|---|
+| Card ID, deck/preset, state/step | `cards.card_id`, deck metadata, `preset_id`, `state`, `step` | Normalize to opaque immutable ID and enum; validate unique in scope |
+| S, D | `cards.stability`, `cards.difficulty` | Present in REVIEW; can be null in NEW; preserve floating precision |
+| Due/last review | `cards.due`, `cards.last_review` | UTC-aware datetimes; preserve study-day semantics |
+| Review counts/lapses | `cards.reps`, `cards.lapses` | Not equivalent to number of distinct cards or consumed app daily slots |
+| Exclusions | suspensions, burials, soft delete flags, scope tags | Filter by scenario policy; do not silently include blocked cards |
+| Per-card retention | card override → deck override → preset | Carry effective setting and provenance |
+| FSRS-6 parameters | `presets.parameters`, 21-element JSON | Per-preset snapshot; version/hash; no global assumption |
+| Steps and scheduling | preset learning/relearning seconds; max interval, fuzz | Model exact deterministic step rules and due normalization |
+| User calendar | `user_settings.timezone`, `day_start_hour` | Use existing `StudyCalendar`, including DST |
+| Review observation | `review_logs` rating, timestamps, state/step/S/D before/after | Preserve individual row order (timestamp/sequence/id), do not aggregate prematurely |
+| Actual elapsed | `elapsed_study_days`, `elapsed_engine_days` | Use stored engine inputs; do not reconstruct inaccurately |
+| Scheduled interval | `scheduled_interval_days/seconds` | Post-review due interval; historical *prior* due may be partial |
+| Review duration | `duration_ms` optional | Report coverage; use fallback if time optimization requested |
+| Parameter metadata | `preset_version`, `parameters_hash` | Full old weight vector may not exist after manual edits |
+| Session context | `review_session_items.source_kind` for session rows | Stream/manual provenance incomplete; mark unknown |
+| RSD | `resolve_rsd_values` with `retrievability_at` | Baseline under no intervening reviews; not a final optimized schedule evaluator |
+
+## Review history details
+The audit reports that all real review submissions go through the authoritative review service and log one row per successful submit. States `NEW`, `LEARNING`, `REVIEW`, `RELEARNING` and ratings 1–4 are recorded with before/after S and D, step transitions, timestamp and elapsed study/engine days. Same-day and pre-due actions are supported.
+
+**One attempt** = one submitted review rating. Serving/viewing/editing a card alone does not count. The legacy per-preset daily claim counts only certain NEW/REVIEW submissions, while LEARNING/RELEARNING and ahead/filtered activity can bypass claims; new optimizer budgets must count all submitted attempts.
+
+## Relearning-episode derivation
+- A REVIEW card rated Again typically marks a **lapse**; transition to RELEARNING if preset has steps.
+- Subsequent rows with RELEARNING state belong to the episode until `state_after=REVIEW`. Use sequence+timestamps+state/step, and identify incomplete episodes as censored rather than falsely assigning short costs.
+- Default one relearning step noted by audit: Again/Hard remain on step; Good/Easy can graduate; with multiple steps, Again resets, Hard holds, Good advances, Easy graduates. **Verify actual transition code for preset specifics.**
+- A preset with **empty relearning steps** may return directly to REVIEW and schedule a new interval after Again. Do not invent additional learning attempts.
+- Keep same-day minute-level scheduled due, step number and actual time; day-level rollup must not skip steps.
+- Card reset can break sequence continuity; detect discontinuities, do not assume every earlier log belongs to the current memory episode.
+
+## Real-data profiling report (first execution on populated library)
+Generate an offline **read-only** report for the user's chosen scope:
+- cards count by state, preset, deck, suspension/burial and non-null S/D.
+- logs count, date range, by rating and by state; lapses and completed/incomplete relearning episodes.
+- proportion with non-null duration; duration distribution by rating/state; extreme values.
+- per-preset weight hash/version coverage; rate of manual edits if detectable.
+- retrievability/grade calibration counts by R bins and review state; low-R / high-D sparsity.
+- possible resets, missing log tails, imports, deleted history, timestamp or sequence conflicts.
+- unique supported first-learning events / candidate new-card pool size.
+- privacy-safe aggregated output only, not card text or patient information.
+
+No actual data counts were available in the source agent's inspected workspace (the default SQLite file was 0 bytes). Do not report fitted probabilities until real data has been profiled.
+
+## Historical data reliability
+- **Undo:** may remove the latest log; this is valid user intention but affects past observations.
+- **Permanent deletion:** removes cards and logs; soft delete generally preserves rows.
+- **Reset:** sets card back to NEW without a reset-event log. Audit raised potential `(user,card,sequence)` collision after reset; explicitly test before depending on uninterrupted episode sequencing.
+- **Manual preset changes:** logs have weight hash/version but not always full historical vectors. Compute exact historical R only when weight reconstruction is possible; otherwise segment stable-hash periods or mark approximated.
+- **Schedule changes:** current due can be changed without a corresponding review. Prior due is not always reconstructable; avoid treating current due as original due at a historical grade.
+- **Imports:** imported logs or new cards may lack full prior history. Check provenance, not only row counts.
+- **Selection bias:** due-based historical observations are concentrated near target retrievability; off-policy early/late simulated reviews may extrapolate.
+- **Duration:** only optional; time constraint requires explicit fallback/quality warning.
+
+## Extraction plan
+1. Main app authenticates and applies scope/exclusion rules.
+2. Chunk card reads (the audit reports a 400-ID pattern in `list_rsd_inputs`); avoid giant `IN` lists.
+3. Join exact per-card preset and effective retention settings; map to neutral snapshots.
+4. Read review logs in streaming/page order for training and episode reconstruction; never load all raw logs into the interactive request memory if large.
+5. Compute/bind snapshot fingerprint from card/preset revisions, allowed scope, calendar and log watermark; include model artifact version and schema version separately.
+6. Pass **read-only** DTOs to the independent library; no ORM/session object must cross the boundary.
+7. Return warnings for incomplete histories and model domains with low support.
+
+## Audit-only metrics vs operational fields
+Historical observations are facts. Stability/difficulty are **estimates produced by FSRS** and change on reviews; RSD is a model forecast, not persisted ground truth. Grade probabilities, learned review-cost distributions, and policy values are **derived model artifacts**, not raw data fields to store on each historical log.

@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0-draft",
+  "status": "feasible",
+  "run_id": "illustrative-run-not-actual",
+  "scenario_id": "illustrative-25k-10days",
+  "snapshot_fingerprint": "illustrative-sha256-not-real",
+  "engine_id": "monte_carlo_v1",
+  "engine_version": "0.0.0-proposed",
+  "behavior_model_id": "fallback-example-not-fitted",
+  "seed": 20261122,
+  "exam_at": "2026-12-04T09:00:00-07:00",
+  "daily_plan": [
+    {
+      "study_date": "2026-11-22",
+      "planned_actions": [
+        {"card_id": "EXAMPLE-CARD-001", "action_type": "review", "priority": 1, "estimated_marginal_gain": null},
+        {"card_id": "EXAMPLE-CARD-002", "action_type": "review", "priority": 2, "estimated_marginal_gain": null}
+      ],
+      "expected_attempts": null,
+      "attempt_cap": 500,
+      "contingency": "On Again, replan or reserve attempts for relearning; later actions may be displaced."
+    }
+  ],
+  "predictions": {
+    "no_extra_review_expected_recalled_cards": null,
+    "optimized_expected_recalled_cards": null,
+    "delta_expected_cards": null,
+    "predictive_interval": null,
+    "simulation_mean_confidence_interval": null
+  },
+  "warnings": ["Schema illustration only. No optimizer was run; numeric forecasts intentionally omitted."]
+}

@@ -1,0 +1,10 @@
+flowchart TD
+  U[User target: gain >= X expected recalled cards] --> B[Choose workload candidate: max attempts/day or hours/day]
+  B --> S[Compose scenario with fixed snapshot, exam, dates]
+  S --> O{{ScheduleOptimizer.optimize}}
+  O --> E[Held-out stochastic evaluation: expected recall and uncertainty]
+  E --> F[Record workload/recall frontier]
+  F --> D{Target met reliably?}
+  D -->|No / too uncertain| B
+  D -->|Yes; improve lower bound| B
+  F --> R[Return lowest evaluated feasible workload + bracket/warnings]
