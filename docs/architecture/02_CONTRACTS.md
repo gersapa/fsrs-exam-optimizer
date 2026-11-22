@@ -1,6 +1,14 @@
 # 02 — Versioned input/output contracts (proposed)
 
 > Contract examples are **design proposals**, not implemented classes. An engineer should reconcile the exact types and the app's existing FSRS conventions before freezing API v1.
+>
+> **Verified against both siblings on 2026-11-22 (SLICE-00).** The DTOs map to the current
+> schema with four corrections: (1) `deck_id`/`tags` come from the `browser_cards` projection,
+> not `cards`; (2) fuzz is a boolean (`presets.enable_fuzzing`), not a policy enum; (3) user
+> card priority (`card_priorities.priority`, 1–5) is not an objective weight; (4) `source_kind`
+> exists only on session items, so it is optional and unknown for stream reviews. NEW cards
+> carry `step=0`, not `null`. See
+> [`../tasks/slices/2026-11-22-SLICE-00-verification.md`](../tasks/slices/2026-11-22-SLICE-00-verification.md).
 
 ## Essential DTOs
 
@@ -14,13 +22,13 @@
 - Optional `candidate_new_cards` in a separate pool with known eligibility and costs (do not treat unseen material as pre-learned).
 
 ### `CardMemoryState`
-`card_id` (stable opaque ID), `deck_id`, tags/scope metadata, `preset_id`, `state` enum `{NEW, LEARNING, REVIEW, RELEARNING}`, `step`, `stability`, `difficulty`, `due_at`, `last_review_at`, `created_at`, `reps`, `lapses`, override/retention source, suspended/buried/deleted flags (or pre-filtered), optional priority `weight`. Define null S/D for NEW; store timestamps as offset-aware UTC strings; do not invent RSD for new cards.
+`card_id` (stable opaque ID), `deck_id`, tags/scope metadata, `preset_id`, `state` enum `{NEW, LEARNING, REVIEW, RELEARNING}`, `step`, `stability`, `difficulty`, `due_at`, `last_review_at`, `created_at`, `reps`, `lapses`, override/retention source, suspended/buried/deleted flags (or pre-filtered), optional priority `weight`. Define null S/D for NEW; store timestamps as offset-aware UTC strings; do not invent RSD for new cards. `deck_id` and `tags` come from the application's `browser_cards` projection; `step` is `0` for NEW. A separate `user_priority` field may carry the app's 1–5 priority, but it is scope metadata — never the objective weight.
 
 ### `PresetConfig`
-`preset_id`, `version`, `parameters: float[21]`, `parameter_hash`, `learning_steps_seconds`, `relearning_steps_seconds`, `desired_retention`, `max_interval_days`, `fuzz_policy`, possible card/deck retention overrides. Validate each card's `preset_id` resolves. Historical logs can include hash even where full old weights unavailable.
+`preset_id`, `version`, `parameters: float[21]`, `parameter_hash`, `learning_steps_seconds`, `relearning_steps_seconds`, `desired_retention`, `max_interval_days`, `enable_fuzzing: bool`, `new_per_day`, `reviews_per_day`, possible card/deck/group retention overrides. Validate each card's `preset_id` resolves. Historical logs can include hash even where full old weights unavailable. `parameter_hash` is computed from the weights (sha256 prefix), not stored on the preset row.
 
 ### `ReviewObservation` (for model training only)
-`card_id`, chronological `review_time`, `study_day`, `rating`, `state_before`, `step_before`, `state_after`, `step_after`, `stability_before/after`, `difficulty_before/after`, `elapsed_study_days`, `elapsed_engine_days`, `scheduled_interval_days/seconds`, optional `duration_ms`, `preset_version`, `parameters_hash`, `effective_desired_retention`, timezone/day-start metadata, optional source/session context. Model training must tolerate partial/old records.
+`card_id`, chronological `review_time`, `study_day`, `rating`, `state_before`, `step_before`, `state_after`, `step_after`, `stability_before/after`, `difficulty_before/after`, `elapsed_study_days`, `elapsed_engine_days`, `scheduled_interval_days/seconds`, optional `duration_ms`, `preset_version`, `parameters_hash`, `effective_desired_retention`, timezone/day-start metadata, optional source/session context. Model training must tolerate partial/old records. `source_kind` is available only when the log is linked to a `review_session_items` row; stream reviews have none, so treat it as unknown rather than imputing it.
 
 ### `ExamScenario`
 - `scenario_id`, `exam_at` (timezone-aware instant), `plan_start_at`, `time_zone`, `day_start_hour`.

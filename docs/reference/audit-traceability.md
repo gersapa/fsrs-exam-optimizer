@@ -3,7 +3,17 @@
 ## Provenance and interpretation
 This file records source-agent findings from the uploaded report **“Monte Carlo Exam Optimizer Audit”**, dated **22 November 2026**, reportedly produced by read-only inspection of branch `rsd-retention-at-specific-date`, sibling packages `Kuremo/fsrs-full` and `exam_revision`, Alembic migrations, and app specifications. Original: [`mc-exam-optimizer-audit.html`](mc-exam-optimizer-audit.html). The concrete local checkouts are `D:\_Projects\fsrs_cards` (app) and `D:\_Projects\Kuremo\fsrs-full` (engine); the deadline planner `exam_revision` is superseded by this library and out of scope.
 
-**Do not mistake this for a fresh code inspection.** The separate coding agent must reconfirm paths and implementations at its current checked-out commit. The audited workspace's `data/library.sqlite` was **0 bytes**, so any statistical claims about actual review counts or grade distributions remain **UNVERIFIED**.
+**Verification status (2026-11-22, SLICE-00):** every path and function below was
+re-inspected at `fsrs_cards@055f41a` and `fsrs-full@6c2670a`. All citations resolve; only
+minor line offsets were found (for example `ports/scheduler_engine.py` class at `:15`, not
+`:14`; `elapsed.py` function at `:12`, not `:11`). One additional defect was confirmed by
+inspection: **reset/sequence collision** — `reset_card` sets `reps=0` while retaining logs,
+and the next review reuses `sequence=0` against a unique constraint. See finding F-01 in
+[`../tasks/slices/2026-11-22-SLICE-00-verification.md`](../tasks/slices/2026-11-22-SLICE-00-verification.md).
+
+The audited workspace's `data/library.sqlite` remains **0 bytes**, so any statistical claims
+about actual review counts or grade distributions remain **UNVERIFIED**. `exam_revision` is
+now out of scope and superseded by this library (ADR-0023).
 
 ## Reported engine and app source map
 | Audit-reported capability | File/function cited in audit | Readiness stated by audit |

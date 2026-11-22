@@ -31,4 +31,6 @@ Slice NN — <name>
 
 ## Records
 
-None yet. The repository is at the documentation baseline; no implementation slice has run.
+| Record | Status |
+|---|---|
+| [2026-11-22-SLICE-00-verification.md](2026-11-22-SLICE-00-verification.md) | Complete — read-only interface verification |

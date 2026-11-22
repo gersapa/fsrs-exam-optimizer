@@ -3,6 +3,12 @@
 ## Authoritative FSRS memory transition
 The app's existing FSRS-6 Rust engine is authoritative. Do not fork or reimplement its S/D update logic. The audit reports pure `review`, `preview`, `retrievability`, `retrievability_at`; schedule state includes `NEW/LEARNING/REVIEW/RELEARNING` and step progression.
 
+**Verified on 2026-11-22 (SLICE-00):** `fsrs_core` exposes exactly these operations on
+`SchedulerEngine` (`ports/scheduler_engine.py:15`) and a pure `PlanningMath` port
+(`ports/planning.py:17`) with `next_interval`, `retrievability_at`, and `fuzz_bounds`. The
+library should inject these rather than copy formulas. `preview` forces fuzzing off; the
+adapter should pass `fuzzing=False` for every simulated transition.
+
 A reference forgetting curve used by FSRS-6 is:
 
 `R(Δt,S) = (1 + F × Δt/S)^(-d)` where `d = w[20]`, `F = 0.9^(-1/d) − 1`.
@@ -26,6 +32,13 @@ For an initial REVIEW-state fallback:
 - For NEW/LEARNING/RELEARNING, use separate empirical first-rating / step-transition models; do **not** force REVIEW retrievability on all states.
 - Smooth/shrink sparse cells toward a global or per-state prior; never issue zeros solely because a grade did not appear in a small sample.
 - If no usable data, document generic fallback and mark outputs `uncalibrated`; do not represent defaults as the user's observed probabilities.
+
+**Verified fallback (2026-11-22):** `ForecastService._choose_rating`
+(`fsrs-full/.../application/forecast_service.py:1235`) implements exactly this REVIEW
+fallback (`P(Again)=1−R`, then a global H/G/E split) plus separate NEW and step-transition
+samplers. Its `SimulationProfile` defaults come from `fsrs 6.6.2`. `extract_profile` exists
+(`adapters/fsrs/simulation.py:259`) but is **not wired in the app**, so the current capability
+is a global, state-aware fallback — not a personalized conditional model.
 
 ### Extraction/fitting
 1. Build learning rows with **pre-review** state, S/D, actual elapsed, relevant hash and rating.

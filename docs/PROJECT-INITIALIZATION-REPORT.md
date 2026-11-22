@@ -46,24 +46,30 @@ built artifact.
 
 ## 3. Readiness matrix
 
-| Capability | Audit-reported source | Verified in current code | Status |
-|---|---|---|---|
-| FSRS-6 pure `review`/`preview`/`retrievability_at` | `fsrs-full` / `fsrs_core` | Not yet re-inspected line-by-line | **AUDIT REPORTED** |
-| Card state fields (S, D, state, step, due) | `fsrs_cards` ORM | Not yet re-inspected | **AUDIT REPORTED** |
-| Review-log fields and per-attempt rows | `fsrs_cards` | Not yet re-inspected | **AUDIT REPORTED** |
-| Study-day / timezone / DST calendar | `fsrs_cards` | Not yet re-inspected | **AUDIT REPORTED** |
-| RSD at a target study day | `fsrs_cards` content module | Not yet re-inspected | **AUDIT REPORTED** |
-| Authoritative review submission | `fsrs_cards` review service | Not yet re-inspected | **AUDIT REPORTED** |
-| Conditional grade model | — | — | **MISSING** |
-| All-attempt global capacity model | — | — | **MISSING** |
-| Event simulator / MC policy search | — | — | **MISSING** |
-| Library contracts and facade | — | Docs only | **PARTIAL** |
-| Populated real-profile evidence | — | Audit database was 0 bytes | **UNVERIFIED** |
-| Performance at 25k cards | — | — | **UNVERIFIED** |
+Updated 2026-11-22 after SLICE-00 read-only verification. See
+[`tasks/slices/2026-11-22-SLICE-00-verification.md`](tasks/slices/2026-11-22-SLICE-00-verification.md).
+
+| Capability | Verified location | Status |
+|---|---|---|
+| FSRS-6 pure `review`/`preview`/`retrievability` | `fsrs-full/.../ports/scheduler_engine.py:15`; `adapters/fsrs/engine.py:64` | **VERIFIED** |
+| Card state fields (S, D, state, step, due) | `fsrs_cards/.../fsrs_adapter/models.py:73` | **VERIFIED** |
+| Review-log fields and per-attempt rows | `.../fsrs_adapter/models.py:139` | **VERIFIED** |
+| Study-day / timezone / DST calendar | `fsrs-full/.../kernel/study_calendar.py:21` | **VERIFIED** |
+| RSD at a target study day | `fsrs_cards/.../modules/content/rsd.py:253` | **VERIFIED** |
+| Authoritative review submission | `.../modules/reviews/service.py:172`; `api.py:98` | **VERIFIED** |
+| Deck/tags/suspension/burial read model | `.../infrastructure/content/models.py:273,774,826` | **VERIFIED** |
+| Behavior fallback (`SimulationProfile`, `R` sampler) | `fsrs-full/.../domain/simulation.py`; `forecast_service.py:1235` | **VERIFIED (global fallback)** |
+| Profile extraction | `.../adapters/fsrs/simulation.py:259` | **AVAILABLE, NOT WIRED** |
+| Conditional grade model | — | **MISSING** |
+| All-attempt global capacity model | — | **MISSING** |
+| Event simulator / MC policy search | — | **MISSING** |
+| Library contracts and facade | Docs only | **PARTIAL** |
+| Populated real-profile evidence | `data/library.sqlite` still 0 bytes | **UNVERIFIED** |
+| Performance at 25k cards | — | **UNVERIFIED** |
 
 The audit traceability note is retained at
-[`reference/audit-traceability.md`](reference/audit-traceability.md); its paths and line
-numbers are **findings reported by a prior agent**, not re-verified in this session.
+[`reference/audit-traceability.md`](reference/audit-traceability.md); its paths were confirmed
+at the commits above during SLICE-00.
 
 ## 4. Documentation reorganization (2026-11-22)
 
@@ -91,7 +97,7 @@ New documents: `docs/README.md`, `docs/PROJECT-INITIALIZATION-REPORT.md`, `docs/
 
 | ID | Risk | Impact | Likelihood | Score | Mitigation | Verification | Owner | Status | Review |
 |---|---|---|---|---|---|---|---|---|---|
-| R-001 | Sibling checkouts drift from the audit; cited APIs no longer exist | 5 | 3 | 15 | Re-inspect both checkouts at Phase 0 before any adapter work | Documented diff against audit | Owner | Open | Phase 0 exit |
+| R-001 | Sibling checkouts drift from the audit; cited APIs no longer exist | 5 | 3 | 15 | Re-inspect both checkouts at Phase 0 before any adapter work | SLICE-00 verified every citation; minor line offsets only | Owner | **Closed** | 2026-11-22 |
 | R-002 | Empty audit database means no evidence of sufficient grade data | 5 | 4 | 20 | Read-only profile coverage report before statistical claims | G0 gate | Owner | Open | Phase 3 |
 | R-003 | FSRS parity cannot be reproduced across all states/ratings | 5 | 2 | 10 | Parity test against `fsrs_core` at a pinned commit | G1 gate | Owner | Open | Phase 1 |
 | R-004 | Monte Carlo cost at 25k cards exceeds interactive budget | 4 | 3 | 12 | Benchmark early; candidate shortlist; declared compute budget | ADR-0018 evidence | Owner | Open | Phase 5 |
@@ -101,6 +107,9 @@ New documents: `docs/README.md`, `docs/PROJECT-INITIALIZATION-REPORT.md`, `docs/
 | R-008 | Contract examples diverge from the normative result schema | 3 | 4 | 12 | Reconcile examples before freezing v1 | Contract test | Owner | Open | Phase 6 |
 | R-009 | New-card allocation invents gains without a first-learning model | 4 | 2 | 8 | Return `unsupported`/`insufficient_data` | Contract test | Owner | Open | Phase 6 |
 | R-010 | Documentation links/indexes drift after reorganization | 2 | 4 | 8 | `docs/README.md` index; future `docs:check` test | Link check | Owner | Open | Each slice |
+| R-011 | Reset sets `reps=0` but keeps logs; the next review reuses `sequence=0` against `UNIQUE(user_id, card_id, sequence)` and may fail | 4 | 3 | 12 | Treat reset as an episode break; app owner must add a regression test and choose a sequence policy | F-01 inspection; runtime test pending | Owner/app | Open | Before live integration |
+| R-012 | The app `planning` module still imports `exam_revision`; live integration would depend on the superseded planner | 4 | 5 | 20 | Replace/adapt `modules/planning` and keep app-owned plan persistence | Integration test with the new adapter | Owner | Open | Before SLICE-11 |
+| R-013 | Terminal R for NEW cards is undefined in the app RSD path (`None`) while the engine returns `0.0` | 3 | 4 | 12 | Define the rule in an ADR and test it | Terminal-reward test | Owner | Open | SLICE-01 |
 
 ## 6. Confirmed gaps
 
@@ -127,10 +136,17 @@ New documents: `docs/README.md`, `docs/PROJECT-INITIALIZATION-REPORT.md`, `docs/
 **No production files, sibling repositories, or user data were modified.** No optimizer code
 was implemented.
 
-## 8. Recommended next step
+## 8. Phase 0 outcome (2026-11-22)
 
-Run the read-only Phase 0 verification against `fsrs_cards@055f41a` and
-`fsrs-full@6c2670a`: confirm the audit's paths and interfaces, test the reset-sequence risk,
-confirm calendar/exam semantics, and profile a populated library read-only if the owner
-provides access. Then propose the first implementation slice (read-only FSRS adapter, snapshot
-contract, no-review RSD evaluator, greedy baseline).
+SLICE-00 is complete. Every audited path and interface was verified at the pinned commits;
+the audit had only minor line offsets. The DTOs map with four corrections (`browser_cards`
+join, boolean fuzz, priority separation, optional `source_kind`). Calendar, elapsed-day, and
+all-attempt semantics are confirmed. Three high/medium findings need attention before live
+integration: the reset/sequence defect (F-01), the `exam_revision` import in the app planning
+module (F-02), and terminal R for NEW cards (F-03). The app database is still 0 bytes, so no
+coverage or calibration claim is possible.
+
+**Recommended next step:** owner approval of SLICE-01 — a read-only vertical slice with the
+package skeleton, DTOs, ports, FSRS adapter, no-review RSD evaluator, and greedy baseline. No
+optimizer or live integration until SLICE-01 evidence is accepted. Full detail:
+[`tasks/slices/2026-11-22-SLICE-00-verification.md`](tasks/slices/2026-11-22-SLICE-00-verification.md).

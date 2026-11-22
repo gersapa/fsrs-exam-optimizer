@@ -85,6 +85,8 @@ entry point.
 | [decisions/0021-package-placement.md](decisions/0021-package-placement.md) | Package placement and distribution |
 | [decisions/0022-exam-time-resolution.md](decisions/0022-exam-time-resolution.md) | Exam time resolution |
 | [decisions/0023-local-sibling-integration.md](decisions/0023-local-sibling-integration.md) | Local sibling integration; `exam_revision` superseded |
+| [decisions/0024-reuse-fsrs-primitives.md](decisions/0024-reuse-fsrs-primitives.md) | Reuse `fsrs_core` behavior and planning primitives |
+| [decisions/0025-snapshot-read-model.md](decisions/0025-snapshot-read-model.md) | Snapshot extraction read model |
 | [decisions/_source-12_ADRS_AND_OPEN_DECISIONS.md](decisions/_source-12_ADRS_AND_OPEN_DECISIONS.md) | Provenance copy of the original ADR table (delete after acceptance) |
 
 ## Tasks
@@ -95,6 +97,7 @@ entry point.
 | [tasks/ownership.md](tasks/ownership.md) | Active workstreams, owned paths, integrator |
 | [tasks/handoff.md](tasks/handoff.md) | First coding-agent task (SLICE-00) |
 | [tasks/slices/README.md](tasks/slices/README.md) | Append-only slice-record template and log |
+| [tasks/slices/2026-11-22-SLICE-00-verification.md](tasks/slices/2026-11-22-SLICE-00-verification.md) | Phase 0 verification evidence and first-slice plan |
 
 ## Contracts
 

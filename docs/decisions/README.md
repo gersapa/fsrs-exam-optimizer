@@ -44,6 +44,8 @@ only as provenance.
 | ID | Decision | Status |
 |---|---|---|
 | [ADR-0023](0023-local-sibling-integration.md) | Integrate with local `fsrs_cards` and `fsrs-full`; supersede `exam_revision` | Accepted |
+| [ADR-0024](0024-reuse-fsrs-primitives.md) | Reuse `fsrs_core` behavior and planning primitives | Proposed |
+| [ADR-0025](0025-snapshot-read-model.md) | Snapshot extraction read model (`browser_cards` + `cards`/`presets`) | Proposed |
 
 ## Maintenance rule
 

@@ -324,9 +324,9 @@ Review cadence: evidence per slice, an audit per milestone, and periodic depende
 | A — Audit | **Complete (documentation baseline).** `docs/PROJECT-INITIALIZATION-REPORT.md` records the 2026-11-22 state. |
 | B — Structure | **Complete.** This document, the document index, ADR register, roadmap, and ownership register define the process. |
 | C — Specify | **In progress.** Contract proposals exist; requirement IDs and traceability are being added; open ADRs remain. |
-| D — Plan | **Seeded.** Slices for Phase 0–2 are recommended; the owner prioritizes. |
-| E — Validate | **Unproven.** No implementation or CI exists yet. |
-| F — Execute | **Blocked until Phase 0 evidence is approved.** Do not implement optimizers before boundary verification. |
+| D — Plan | **Seeded.** SLICE-00 is complete; SLICE-01 is ready for owner approval. |
+| E — Validate | **Phase 0 verified.** Sibling interfaces and DTO mapping confirmed 2026-11-22. No implementation or CI exists yet. |
+| F — Execute | **Blocked until SLICE-01 is approved.** Do not implement optimizers before the contract and parity slices pass. |
 
 ## Appendix A — Verification commands
 

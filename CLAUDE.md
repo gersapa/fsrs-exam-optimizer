@@ -28,6 +28,9 @@ same engine interface repeatedly.
 ## Status and authority
 
 - **Documentation phase; no implementation, tests, package, or CI exists.**
+- **SLICE-00 interface verification is complete (2026-11-22).** Both siblings were inspected
+  at the commits above; see
+  [`docs/tasks/slices/2026-11-22-SLICE-00-verification.md`](docs/tasks/slices/2026-11-22-SLICE-00-verification.md).
 - The 22 Nov 2026 audit reports **READY WITH LIMITATIONS**: FSRS-6 state and detailed logs
   exist; pure transitions and RSD exist; the conditional grade model, all-attempt simulator,
   optimizer, and rolling controller do not. The audited SQLite file was **0 bytes**, so

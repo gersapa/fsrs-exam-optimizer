@@ -23,6 +23,28 @@
 | Session context | `review_session_items.source_kind` for session rows | Stream/manual provenance incomplete; mark unknown |
 | RSD | `resolve_rsd_values` with `retrievability_at` | Baseline under no intervening reviews; not a final optimized schedule evaluator |
 
+## Verified schema notes (2026-11-22, SLICE-00)
+
+At `fsrs_cards@055f41a` and `fsrs-full@6c2670a`:
+
+- Authoritative memory state and `preset_id` are in `cards`; `cards` has **no** `deck_id` or
+  tags column.
+- `browser_cards` is the denormalized read projection for `deck_id`, `tags`, `suspended`,
+  `burial_until`, effective `retention`, and display fields. Use it for scope, but read S/D
+  and due from `cards`.
+- `card_suspensions`, `card_burials`, and `card_priorities` are separate tables;
+  `decks.retention_override` and `groups.retention_override` sit above the preset override.
+- Effective retention resolves as card override → deck/group override → preset
+  (`fsrs_core/application/effective_config.py:18`).
+- `presets` stores `enable_fuzzing` as a boolean, plus `new_per_day`/`reviews_per_day`.
+- `review_logs` matches the audit field list exactly. `source_kind` is **not** on the log; it
+  is on `review_session_items` and is absent for stream reviews.
+- `sequence` equals `card.reps` at insert. `reset_card` sets `reps=0` without deleting logs,
+  so the next review can collide with the unique `(user_id, card_id, sequence)` key. Treat a
+  reset as an episode discontinuity and do not assume monotonic sequence.
+- The application database at `data/library.sqlite` is still 0 bytes; no coverage claim is
+  possible.
+
 ## Review history details
 The audit reports that all real review submissions go through the authoritative review service and log one row per successful submit. States `NEW`, `LEARNING`, `REVIEW`, `RELEARNING` and ratings 1–4 are recorded with before/after S and D, step transitions, timestamp and elapsed study/engine days. Same-day and pre-due actions are supported.
 

@@ -7,13 +7,15 @@ date: "2026-11-22"
 
 # Slice roadmap
 
-**Baseline:** documentation-only repository at commit `TBD` (this initialization commit).
-`fsrs_cards` @ `055f41a`; `fsrs-full` @ `6c2670a` (both `master`). See
+**Baseline:** documentation-only repository at the initialization commit. `fsrs_cards` @
+`055f41a`; `fsrs-full` @ `6c2670a` (both `master`). See
 [`../PROJECT-INITIALIZATION-REPORT.md`](../PROJECT-INITIALIZATION-REPORT.md).
 
-**Current milestone:** M0 — Phase 0 boundary verification and first vertical slice approval.
+**Current milestone:** M1 — first read-only vertical slice (SLICE-01) awaiting owner approval.
 **Active workstreams:** none.
-**Last evidence:** none — no tests or builds exist yet.
+**Last evidence:** SLICE-00 verification complete — see
+[`slices/2026-11-22-SLICE-00-verification.md`](slices/2026-11-22-SLICE-00-verification.md).
+No implementation, build, or test run exists yet.
 
 ## Milestones
 
@@ -32,8 +34,8 @@ date: "2026-11-22"
 
 | Slice | Objective | Requirements / ADRs | Status |
 |---|---|---|---|
-| SLICE-00 | Read-only Phase 0 verification of `fsrs_cards` and `fsrs-full`; confirm audit paths, semantics, and drift | ADR-0023, R-001 | **Ready to start (owner approval required)** |
-| SLICE-01 | Package skeleton: `pyproject.toml`, `src/`, DTOs, ports, typed errors, schema versioning | REQ-API-001..005, ADR-0001 | Planned |
+| SLICE-00 | Read-only Phase 0 verification of `fsrs_cards` and `fsrs-full`; confirm audit paths, semantics, and drift | ADR-0023, R-001 | **Complete** (2026-11-22) |
+| SLICE-01 | Read-only vertical slice: package skeleton, DTOs, ports, typed errors, FSRS adapter, no-review evaluator, greedy baseline | REQ-API-001, REQ-MEM-001, REQ-SIM-001, REQ-OBJ-001, ADR-0001/0003/0005 | **Ready for owner approval** |
 | SLICE-02 | `MemoryModel` adapter over `fsrs_core` with parity tests | REQ-MEM-001, ADR-0003 | Planned |
 | SLICE-03 | Snapshot contract and no-write integration test | REQ-SIM-001, NFR-DATA-001 | Planned |
 | SLICE-04 | No-extra-review RSD evaluator and baseline result | REQ-OBJ-001, ADR-0011 | Planned |
@@ -47,12 +49,14 @@ date: "2026-11-22"
 
 ## Handoff order
 
-1. SLICE-00 — verification only; no production code.
+1. SLICE-00 — **complete**; verification only, no production code.
 2. Owner reviews the verification matrix and approves the first implementation slice.
-3. SLICE-01 then SLICE-02, each ending with evidence and a review pause.
+3. SLICE-01 (read-only adapter + baseline + greedy), then SLICE-02 (parity hardening), each
+   ending with evidence and a review pause.
 
-Do not begin SLICE-01 before SLICE-00 evidence is accepted. Do not implement optimizers before
-the contract and parity slices pass.
+Do not begin SLICE-01 until the owner accepts the SLICE-00 evidence. Do not implement
+optimizers before the contract and parity slices pass. F-01 (reset/sequence) and F-02
+(`exam_revision` import) must be resolved before any live integration.
 
 ## Open decisions blocking scope
 
