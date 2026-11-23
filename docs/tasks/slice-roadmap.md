@@ -7,7 +7,7 @@ date: "2026-11-22"
 
 # Slice roadmap
 
-**Baseline:** repository after SLICE-13 (2026-11-23).
+**Baseline:** repository after SLICE-12B (2026-11-23).
 `fsrs_cards` is pinned at `37ba588`; the current checkout is `7ac9307` (exam_revision retired,
 advisory optimizer integration committed) with one untracked workspace file. APP-PIN-01B
 re-verified the adapter and advisory plan flow, but a pin correction still requires owner
@@ -21,11 +21,10 @@ live/plan-aware queue mode. The detailed plan is
 [`four-policy-implementation-plan.md`](four-policy-implementation-plan.md).
 Real calibration (SLICE-07B) remains blocked on reset-safe history.
 **Active workstreams:** ADR decisions (owner review, one at a time).
-**Last evidence:** SLICE-13
-([`slices/2026-11-23-SLICE-13-f10-observations.md`](slices/2026-11-23-SLICE-13-f10-observations.md)):
-canonical `(review_time, sequence, log_id)` ordering and reset-episode segmentation are
-implemented and enforced in the calibration split; `ReviewObservation` carries `sequence` and
-`log_id`. 519 non-performance tests pass. The app-side F-01 fix remains open.
+**Last evidence:** SLICE-12B
+([`slices/2026-11-23-SLICE-12B-ledger-schema.md`](slices/2026-11-23-SLICE-12B-ledger-schema.md)):
+the persisted `ProgressLedger` now has a JSON Schema and a validated example, completing the
+six core payload schemas. 521 non-performance tests pass. The app-side F-01 fix remains open.
 
 ## Milestones
 
@@ -79,6 +78,7 @@ implemented and enforced in the calibration split; `ReviewObservation` carries `
 | SLICE-12 | JSON Schema assets for the four core v1 DTOs; regenerate and validate the contract examples | NFR-MAINT-001, 02_CONTRACTS | **Complete (2026-11-23)** |
 | SLICE-12A | Add the `BaselineForecast` schema and example; complete the public result schemas | NFR-MAINT-001, 02_CONTRACTS | **Complete (2026-11-23)** |
 | SLICE-13 | Canonical observation ordering and reset-episode segmentation (F-10 guardrail) | F-10, ADR-0003, REQ-BEH-001 | **Complete (2026-11-23)**; the app-side F-01 fix remains open |
+| SLICE-12B | Add the `ProgressLedger` schema and example; cover the persisted orchestration contract | NFR-MAINT-001, ADR-0030 | **Complete (2026-11-23)** |
 | SIBLING-FUZZ-REQUEST | Request a seedable fuzz draw from `fsrs-full` to unblock the ADR-0012 sensitivity preview | ADR-0012 | **Proposed (2026-11-23); awaiting sibling owner** |
 
 ## Transition
@@ -166,7 +166,7 @@ uv run pytest tests/performance -m slow
 uv run pytest tests/performance/test_four_policy_benchmark.py -m gate1b
 ```
 
-Per-slice gate: 519 passed. Performance: 6. GATE-1B: 1 passed, 1 failed on the staggered
+Per-slice gate: 521 passed. Performance: 6. GATE-1B: 1 passed, 1 failed on the staggered
 case's 600 s wall-clock guard (741.4 s) with policy numbers identical to the recorded run;
 the legacy case passed in 219.1 s. Historical GATE-1B timing remains 391.7 s primary / 207.6 s
 legacy. Records of completed slices are appended to [`slices/`](slices/README.md).

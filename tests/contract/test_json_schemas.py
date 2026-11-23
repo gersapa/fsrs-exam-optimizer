@@ -8,6 +8,7 @@ freshly generated payloads.
 from __future__ import annotations
 
 import json
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -15,9 +16,11 @@ import pytest
 from jsonschema import Draft202012Validator, FormatChecker
 
 from fsrs_exam_optimizer import (
+    ORCHESTRATION_SCHEMA_VERSION,
     POLICY_SCHEMA_VERSION,
     SCHEMA_VERSION,
     PolicyComparisonOptions,
+    ProgressLedger,
     compare_policies,
     no_extra_reviews,
     optimize_schedule,
@@ -34,6 +37,7 @@ EXAMPLE_SCHEMAS = (
     ("result.json", "schedule_result.schema.json"),
     ("baseline_forecast.json", "baseline_forecast.schema.json"),
     ("policy_comparison.json", "policy_comparison.schema.json"),
+    ("progress_ledger.json", "progress_ledger.schema.json"),
 )
 
 
@@ -90,16 +94,30 @@ def test_generated_payloads_validate_against_their_schemas() -> None:
     )
     _validate("policy_comparison.schema.json", comparison.to_dict())
 
+    ledger = ProgressLedger(
+        current_snapshot_fingerprint=snapshot.fingerprint(),
+        completed_review_ids=("log-1", "log-2"),
+        attempts_used_by_study_day={date(2026, 11, 22): 2},
+        seconds_used_by_study_day={date(2026, 11, 22): 30.5},
+        committed_new_cards_by_day={},
+    )
+    _validate("progress_ledger.schema.json", ledger.to_dict())
+
 
 def test_schema_versions_match_the_code_constants() -> None:
     snapshot_schema = _load(SCHEMAS / "memory_snapshot.schema.json")
     result_schema = _load(SCHEMAS / "schedule_result.schema.json")
     baseline_schema = _load(SCHEMAS / "baseline_forecast.schema.json")
     comparison_schema = _load(SCHEMAS / "policy_comparison.schema.json")
+    ledger_schema = _load(SCHEMAS / "progress_ledger.schema.json")
     assert snapshot_schema["properties"]["schema_version"]["const"] == SCHEMA_VERSION
     assert result_schema["properties"]["schema_version"]["const"] == SCHEMA_VERSION
     assert baseline_schema["properties"]["schema_version"]["const"] == SCHEMA_VERSION
     assert (
         comparison_schema["properties"]["schema_version"]["const"]
         == POLICY_SCHEMA_VERSION
+    )
+    assert (
+        ledger_schema["properties"]["schema_version"]["const"]
+        == ORCHESTRATION_SCHEMA_VERSION
     )

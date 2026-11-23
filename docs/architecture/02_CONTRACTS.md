@@ -85,7 +85,8 @@ canonical name.
   `seconds_used_by_study_day`, `committed_new_cards_by_day`, `last_real_review_at`,
   `current_snapshot_fingerprint`, `existing_plan_id`.
 - `to_dict()` carries `schema_version` and `from_dict()` validates it and parses ISO date keys;
-  unknown additive keys are ignored, so an app can persist and reload the ledger.
+  unknown additive keys are ignored, so an app can persist and reload the ledger. The payload
+  has a JSON Schema at [`../contracts/schemas/progress_ledger.schema.json`](../contracts/schemas/progress_ledger.schema.json).
 - Must be sourced from actual review logs or a strongly consistent app ledger; no simulated action increments the real ledger.
 - Idempotent reconciliation: review IDs are canonicalized and must be unique; the same ledger
   reconciles to the same remaining caps; no negative remaining capacities; historical/day locks
