@@ -106,7 +106,8 @@ uv run pytest tests/parity -q
 
 **Status 2026-11-23:** the advisory integration, advisory mode, explicit optimizer session, and
 reset-safe review sequences are committed at `c3781ed` (ADR-0033); 24 targeted app tests pass.
-Live mode remains blocked on an accepted ADR-0013 and an app-side budget/session design.
+Live mode remains gated on the app-side SLICE-11 work and its budget/session implementation;
+ADR-0013/0014 are accepted, so this is implementation sequencing, not an open decision.
 
 This can start once the public DTOs are frozen by SLICE-01.
 

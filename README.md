@@ -1,10 +1,13 @@
 # FSRS Exam Optimization Library
 
-**Status:** POLICY-01–04, GATE-1B, SLICE-08, SLICE-07A, SLICE-09, and SLICE-10 complete. The
-four-policy framework and five comparisons are implemented; Policy D uses bounded Monte Carlo;
-synthetic calibration, scenario comparison, an evaluated workload frontier, and future-only
-rolling replanning exist. New-card allocation is typed unsupported; real-data calibration
-remains pending.
+**Status:** Offline release candidate `0.1.0`. POLICY-01–04, the four-policy comparisons, bounded
+Monte Carlo Policy D, orchestration, rolling replanning, JSON Schemas, the fuzz preview, compute
+profiles, and the work-unit budget are implemented. All optimizer ADRs are accepted. **564
+non-performance tests and 6 performance tests pass.** New-card allocation and review-time
+budgets remain typed unsupported by decision; real-data calibration remains pending a populated
+reset-safe database. The app has the advisory integration and explicit optimizer session; live
+plan-aware queue mode (SLICE-11) is app-owned and not started in this repository. No CI and no
+license file yet.
 
 The existing read-only slice contains neutral contracts with canonical snapshot JSON, the
 `fsrs-core` adapter with hardened parity, a zero-write integration path, the no-review

@@ -80,9 +80,9 @@ tests pass.
 | SLICE-10C | Version/dependency/docs-index invariants | NFR-MAINT-001 | **Complete** |
 | SLICE-10D | Explicit `replan_at` future-only guard | REQ-API-005, ADR-0008/0030 | **Complete** |
 | SLICE-11 | Optional application adapter and live-mode ADR | ADR-0013 | Future |
-| ADR-DECISIONS-01 | Reconcile stale status lines, add the ADR-0017 proposal, and enforce weighted objective selection | ADR-0017, REQ-OBJ-001 | **Complete (2026-11-23)**; ADR decisions 0012–0022 still pending |
-| ADR-DECISIONS-02 | Record ADR-0012/0017/0022 decisions and add the implied modeling disclosures | ADR-0012/0017/0022, REQ-REP-001 | **Complete (2026-11-23)**; ADR-0013/0014/0015/0016/0018/0019/0020 remain open |
-| ADR-DECISIONS-03 | Record ADR-0015/0016/0019 decisions and cover the facade-level refusals | ADR-0015/0016/0019, REQ-BUD-001 | **Complete (2026-11-23)**; ADR-0013/0014/0018/0020 remain open |
+| ADR-DECISIONS-01 | Reconcile stale status lines, add the ADR-0017 proposal, and enforce weighted objective selection | ADR-0017, REQ-OBJ-001 | **Complete (2026-11-23)** |
+| ADR-DECISIONS-02 | Record ADR-0012/0017/0022 decisions and add the implied modeling disclosures | ADR-0012/0017/0022, REQ-REP-001 | **Complete (2026-11-23)** |
+| ADR-DECISIONS-03 | Record ADR-0015/0016/0019 decisions and cover the facade-level refusals | ADR-0015/0016/0019, REQ-BUD-001 | **Complete (2026-11-23)** |
 | ADR-DECISIONS-04 | Record ADR-0013/0014/0018/0020 decisions; close the ADR register | ADR-0013/0014/0018/0020 | **Complete (2026-11-23)**; no open ADR decisions |
 | ADR-0018-IMPLEMENTATION | Work-unit budget plus optional app-configured time guard, with partial-result labels | ADR-0018, REQ-REP-001 | **Complete (2026-11-23)** |
 | EVIDENCE-01 | Close F-11 (dual retrievability parity) and measure the Gate-1 25k Python memory envelope | ADR-0003, NFR-PERF-001 | **Complete (2026-11-23)** |
@@ -112,7 +112,7 @@ advisory preview → live cutover → cleanup. Phase 0 and the original Gate 1 p
 ADR-0029 the old Gate 1 (A vs greedy D) is insufficient, and GATE-1B is required before any
 cross-policy claim. Phase 2 (the app read-only adapter) may start in parallel with POLICY-01;
 it does not change review behavior. F-01 is fixed app-side at `c3781ed`; real-history fitting
-now waits on a populated reset-safe database. F-02 is removed at live cutover.
+now waits on a populated reset-safe database. F-02 is resolved with `exam_revision` retirement.
 
 ## Handoff order
 
@@ -137,8 +137,8 @@ now waits on a populated reset-safe database. F-02 is removed at live cutover.
     committed adapter, Gate 2 tests pass. APP-PIN-01B — **re-verified at `7ac9307`**.
     APP-PIN-01C — **pin corrected to `146c671` (ADR-0032)**. APP-PIN-01D — **pin corrected
     to `c3781ed` (ADR-0033)**; F-01 resolved app-side, 24 targeted app tests pass. SLICE-07B
-    waits for a populated database; SLICE-11 waits for the ADR-0013/0014 decisions and an
-    accepted budget/session design.
+    waits for a populated database; SLICE-11 is app-owned and waits for the app workstream
+    (ADR-0013/0014 are accepted).
 
 In parallel, APP-PIN-01D corrected the app pin to `c3781ed` after the reset-safe sequence fix
 landed. The detailed sequence is in
