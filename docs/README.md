@@ -174,6 +174,7 @@ entry point.
 | [tasks/slices/2026-11-23-ADR-0034-time-cap-boundary.md](tasks/slices/2026-11-23-ADR-0034-time-cap-boundary.md) | App time-cap boundary decision |
 | [tasks/slices/2026-11-23-CI-01-github-actions.md](tasks/slices/2026-11-23-CI-01-github-actions.md) | Fast GitHub Actions CI gate |
 | [tasks/slices/2026-11-23-CI-01A-private-sibling-token.md](tasks/slices/2026-11-23-CI-01A-private-sibling-token.md) | CI private-sibling token preflight |
+| [tasks/slices/2026-11-23-CI-01B-first-green-run.md](tasks/slices/2026-11-23-CI-01B-first-green-run.md) | First green CI run |
 | [tasks/slices/2026-11-23-APP-PIN-01C-pin-correction.md](tasks/slices/2026-11-23-APP-PIN-01C-pin-correction.md) | App pin corrected to `146c671` |
 | [tasks/slices/2026-11-23-APP-PIN-01D-f01-pin-correction.md](tasks/slices/2026-11-23-APP-PIN-01D-f01-pin-correction.md) | App pin corrected to `c3781ed`; F-01 resolved |
 
