@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import math
+import time
 from collections.abc import Mapping
 from hashlib import sha256
 from statistics import stdev
@@ -64,6 +65,8 @@ class PolicyEvaluator(Protocol):
         scenario: ExamScenario,
         policy: PolicyId,
         options: PolicyComparisonOptions,
+        *,
+        deadline_at: float | None = None,
     ) -> PolicyResult: ...
 
 
@@ -80,7 +83,10 @@ class NoReviewsEvaluator:
         scenario: ExamScenario,
         policy: PolicyId,
         options: PolicyComparisonOptions,
+        *,
+        deadline_at: float | None = None,
     ) -> PolicyResult:
+        del deadline_at  # deterministic projection has no search to bound
         if policy is not PolicyId.NO_REVIEWS:
             raise InvalidScenario("NoReviewsEvaluator only evaluates NO_REVIEWS")
         forecast = evaluate_no_extra_reviews(snapshot, scenario, self._memory)
@@ -156,8 +162,15 @@ def run_comparison(
             + ", ".join(policy.value for policy in evaluators)
         )
 
+    deadline_at = (
+        time.monotonic() + resolved_options.deadline_seconds
+        if resolved_options.deadline_seconds is not None
+        else None
+    )
     results = tuple(
-        evaluators[policy].evaluate(snapshot, scenario, policy, resolved_options)
+        evaluators[policy].evaluate(
+            snapshot, scenario, policy, resolved_options, deadline_at=deadline_at
+        )
         for policy in selected
     )
     by_policy = {result.policy: result for result in results}
@@ -186,6 +199,18 @@ def run_comparison(
     if resolved_options.evaluation_rollouts == 1:
         warnings.append(
             "single_rollout: no Monte Carlo confidence interval is estimated."
+        )
+    if resolved_options.work_unit_budget is not None:
+        warnings.append(
+            "work_unit_budget: a per-rollout cap of "
+            f"{resolved_options.work_unit_budget} simulated attempt(s) applies to "
+            "every stochastic policy."
+        )
+    if resolved_options.deadline_seconds is not None:
+        warnings.append(
+            "deadline_seconds: one wall-clock guard of "
+            f"{resolved_options.deadline_seconds:g}s is shared across this "
+            "comparison; a truncated result is machine-dependent."
         )
 
     shared = _shared_conditions_fingerprint(snapshot, scenario, resolved_options)
@@ -308,6 +333,8 @@ def _shared_conditions_fingerprint(
             "search_seed": options.search_seed,
             "search_rollouts": options.search_rollouts,
             "pairing": options.pairing,
+            "work_unit_budget": options.work_unit_budget,
+            "deadline_seconds": options.deadline_seconds,
         },
         sort_keys=True,
         separators=(",", ":"),

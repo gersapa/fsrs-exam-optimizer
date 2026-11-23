@@ -68,8 +68,14 @@ canonical name.
 - `replanning`: `{mode: static|rolling, trigger: review|day|manual, replan_budget}`.
 - `solver_options` via engine-specific namespace; `seed`, search/evaluation rollout counts and
   seeds, simulation count, compute budget and optional deadline. `OptimizerOptions` carries
-  `seed`, `search_rollouts`, `evaluation_rollouts`, `search_seed`, and `evaluation_seed`; the
-  Monte Carlo engine records both seeds separately in diagnostics and quality.
+  `seed`, `search_rollouts`, `evaluation_rollouts`, `search_seed`, `evaluation_seed`,
+  `work_unit_budget`, and `deadline_seconds`; the Monte Carlo engine records both seeds
+  separately in diagnostics and quality. `work_unit_budget` is a deterministic per-rollout cap
+  on simulated review attempts; `deadline_seconds` is an optional app-configured wall-clock
+  guard. Both default to `None` (ADR-0018). A hit stops the rollout, sets
+  `status=partial`, records `termination_reason` (`work_unit_budget` or `deadline`) and
+  `truncated=True`, and never presents the result as a full search. A deadline-truncated
+  result is machine-dependent and is labeled as such.
 
 ### `ProgressLedger` (rolling replanning)
 - Implemented fields: `completed_review_ids`, `attempts_used_by_study_day`,
@@ -134,7 +140,8 @@ Each `PolicyResult` contains:
 - `expected_exam_recall` (weighted and unweighted), with uncertainty (`mc_standard_error`,
   confidence interval, sample count) for stochastic policies;
 - `attempts_used` and `attempts_allowed`; `time_used` and `time_allowed` when a time model
-  exists; actual workload is never assumed to equal capacity;
+  exists; `work_units_used` and `work_units_allowed` when a compute budget is set; actual
+  workload is never assumed to equal capacity;
 - optional `daily_schedule` / plan for B, C, and D;
 - `rollout_recalls` when a stochastic evaluator supplies per-rollout values (used for paired
   comparison uncertainty);

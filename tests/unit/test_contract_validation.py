@@ -12,6 +12,8 @@ from fsrs_exam_optimizer import (
     InvalidMemorySnapshot,
     InvalidScenario,
     MemorySnapshot,
+    OptimizerOptions,
+    PolicyComparisonOptions,
     PresetConfig,
     Rating,
     ScheduleStatus,
@@ -88,6 +90,17 @@ def test_new_cards_are_valid() -> None:
     card = make_new_card(SUBJECT_ID)
     assert card.state is CardState.NEW
     assert card.stability is None
+
+
+def test_budget_options_require_positive_values() -> None:
+    with pytest.raises(InvalidScenario):
+        OptimizerOptions(work_unit_budget=0)
+    with pytest.raises(InvalidScenario):
+        OptimizerOptions(deadline_seconds=0.0)
+    with pytest.raises(InvalidScenario):
+        PolicyComparisonOptions(work_unit_budget=-1)
+    with pytest.raises(InvalidScenario):
+        PolicyComparisonOptions(deadline_seconds=-0.5)
 
 
 def test_scenario_requires_exam_after_start() -> None:

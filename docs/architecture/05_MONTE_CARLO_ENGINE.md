@@ -112,6 +112,15 @@ These exclude many downstream opportunity costs unless rolled out. Use for candi
 ## Speed and budgets
 A basic rollout with 5,000 attempts and 1,000 trajectories produces up to ~5 million review transitions, plus card-state updates and terminal RSD evaluation. This is **an upper-bound illustrative calculation**, not a validated runtime. Control costs with compact state arrays, cached FSRS preview where safe, bulk terminal evaluation, streaming statistics, candidate shortlist, process workers and explicit compute limits. Benchmark actual machine and Python↔Rust overhead before setting latency promises. Cancellation/progress belong to app/job integration layer.
 
+**Implemented compute ceilings (ADR-0018, 2026-11-23):** `work_unit_budget` caps simulated
+review attempts per rollout and is deterministic; the same cap applies to every rollout and
+policy so paired comparisons stay fair. `deadline_seconds` is an optional wall-clock guard,
+shared across one policy comparison; it stops further rollouts and, once expired, stops a
+rollout before its next attempt. A hit yields `status=partial`, a declared termination reason,
+`truncated=True`, and work-used/allowed fields. A deadline-truncated result is explicitly not
+reproducible across machines. The deterministic greedy engine reports that a stochastic search
+budget does not apply. Defaults remain `None`, preserving earlier behavior.
+
 ## Fuzz, max interval, due handling
 The audit reports real submissions may fuzz scheduled intervals, while preview/planner often disable fuzz. Decide deterministically (`fuzz=off` for comparison) versus stochastic schedule perturbation (`fuzz=on` in environment) by ADR, and document parity. Reuse actual due-policy normalization, max intervals and 0-day elapsed handling.
 

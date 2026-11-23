@@ -7,7 +7,7 @@ date: "2026-11-22"
 
 # Slice roadmap
 
-**Baseline:** repository after ADR-DECISIONS-04 (2026-11-23).
+**Baseline:** repository after ADR-0018-IMPLEMENTATION (2026-11-23).
 `fsrs_cards` is pinned at `37ba588`; the current checkout is `7ac9307` (exam_revision retired,
 advisory optimizer integration committed) with one untracked workspace file. APP-PIN-01B
 re-verified the adapter and advisory plan flow, but a pin correction still requires owner
@@ -21,10 +21,10 @@ live/plan-aware queue mode. The detailed plan is
 [`four-policy-implementation-plan.md`](four-policy-implementation-plan.md).
 Real calibration (SLICE-07B) remains blocked on reset-safe history.
 **Active workstreams:** ADR decisions (owner review, one at a time).
-**Last evidence:** ADR-DECISIONS-04
-([`slices/2026-11-23-ADR-DECISIONS-04-decisions.md`](slices/2026-11-23-ADR-DECISIONS-04-decisions.md)):
-ADR-0013, ADR-0014, ADR-0018, and ADR-0020 are accepted; no ADR decision remains open. Next is
-the ADR-0018 work-unit budget and optional time-guard implementation.
+**Last evidence:** ADR-0018-IMPLEMENTATION
+([`slices/2026-11-23-ADR-0018-implementation.md`](slices/2026-11-23-ADR-0018-implementation.md)):
+the work-unit budget and optional wall-clock guard are implemented with partial-result labels;
+497 non-performance tests and 5 performance tests pass. No ADR decision remains open.
 
 ## Milestones
 
@@ -73,7 +73,7 @@ the ADR-0018 work-unit budget and optional time-guard implementation.
 | ADR-DECISIONS-02 | Record ADR-0012/0017/0022 decisions and add the implied modeling disclosures | ADR-0012/0017/0022, REQ-REP-001 | **Complete (2026-11-23)**; ADR-0013/0014/0015/0016/0018/0019/0020 remain open |
 | ADR-DECISIONS-03 | Record ADR-0015/0016/0019 decisions and cover the facade-level refusals | ADR-0015/0016/0019, REQ-BUD-001 | **Complete (2026-11-23)**; ADR-0013/0014/0018/0020 remain open |
 | ADR-DECISIONS-04 | Record ADR-0013/0014/0018/0020 decisions; close the ADR register | ADR-0013/0014/0018/0020 | **Complete (2026-11-23)**; no open ADR decisions |
-| ADR-0018-IMPLEMENTATION | Work-unit budget plus optional app-configured time guard, with partial-result labels | ADR-0018, REQ-REP-001 | **Planned next** |
+| ADR-0018-IMPLEMENTATION | Work-unit budget plus optional app-configured time guard, with partial-result labels | ADR-0018, REQ-REP-001 | **Complete (2026-11-23)** |
 
 ## Transition
 
@@ -157,7 +157,7 @@ uv run pytest tests/performance -m slow
 uv run pytest tests/performance/test_four_policy_benchmark.py -m gate1b
 ```
 
-Per-slice gate: 492 passed. Performance: 5. GATE-1B: 1 passed, 1 failed on the staggered
+Per-slice gate: 497 passed. Performance: 5. GATE-1B: 1 passed, 1 failed on the staggered
 case's 600 s wall-clock guard (741.4 s) with policy numbers identical to the recorded run;
 the legacy case passed in 219.1 s. Historical GATE-1B timing remains 391.7 s primary / 207.6 s
 legacy. Records of completed slices are appended to [`slices/`](slices/README.md).

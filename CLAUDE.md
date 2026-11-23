@@ -37,9 +37,11 @@ Carlo rolling-horizon policy optimizer**; it supplies Policy D.
   (2026-11-23):** all four policies and five comparisons are implemented; Policy D is bounded
   Monte Carlo; synthetic calibration, scenario comparison, an evaluated workload frontier, and
   future-only rolling replanning and versioned ledger persistence exist; new-card allocation
-  is typed unsupported. **492 per-slice/property/statistical tests and 5 performance tests
+  is typed unsupported. **497 per-slice/property/statistical tests and 5 performance tests
   pass**; the latest GATE-1B re-run passed the legacy case and failed the staggered case's
-  600 s wall-clock guard (741.4 s) with identical policy numbers; ruff and mypy are clean. There
+  600 s wall-clock guard (741.4 s) with identical policy numbers; ruff and mypy are clean.
+  ADR-0018's deterministic work-unit budget and optional app-configured time guard are
+  implemented with partial-result labels. There
   is **no CI**, no real-data calibration, and no live app mode (the app's read-only adapter is
   committed; SLICE-11 is not started). **All previously open ADRs are now accepted; no decision
   remains open.** Deferred follow-ups (fuzz sensitivity preview, time admission, per-user

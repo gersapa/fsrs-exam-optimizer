@@ -148,6 +148,8 @@ class PolicyResult:
     provenance: PolicyProvenance
     time_used_seconds: float | None = None
     time_allowed_seconds: float | None = None
+    work_units_used: int | None = None
+    work_units_allowed: int | None = None
     attempts_by_day: Mapping[date, int] = field(default_factory=dict)
     daily_schedule: tuple[DailyPlan, ...] = ()
     warnings: tuple[str, ...] = ()
@@ -180,6 +182,16 @@ class PolicyResult:
             raise InvalidScenario("time_used_seconds cannot exceed time_allowed_seconds")
         object.__setattr__(self, "time_used_seconds", time_used)
         object.__setattr__(self, "time_allowed_seconds", time_allowed)
+        if self.work_units_used is not None and self.work_units_used < 0:
+            raise InvalidScenario("work_units_used must be non-negative")
+        if self.work_units_allowed is not None and self.work_units_allowed < 0:
+            raise InvalidScenario("work_units_allowed must be non-negative")
+        if (
+            self.work_units_used is not None
+            and self.work_units_allowed is not None
+            and self.work_units_used > self.work_units_allowed
+        ):
+            raise InvalidScenario("work_units_used cannot exceed work_units_allowed")
         by_day = dict(self.attempts_by_day)
         if any(count < 0 for count in by_day.values()):
             raise InvalidScenario("attempts_by_day values must be non-negative")
@@ -208,6 +220,8 @@ class PolicyResult:
             "attempts_allowed": self.attempts_allowed,
             "time_used_seconds": self.time_used_seconds,
             "time_allowed_seconds": self.time_allowed_seconds,
+            "work_units_used": self.work_units_used,
+            "work_units_allowed": self.work_units_allowed,
             "attempts_by_day": {
                 day.isoformat(): count
                 for day, count in sorted(self.attempts_by_day.items())
@@ -273,6 +287,8 @@ class PolicyComparisonOptions:
     search_seed: int | None = None
     evaluation_seed: int = 0
     pairing: PairingMethod = "paired_index"
+    work_unit_budget: int | None = None
+    deadline_seconds: float | None = None
 
     def __post_init__(self) -> None:
         if self.evaluation_rollouts < 1:
@@ -285,6 +301,12 @@ class PolicyComparisonOptions:
             raise InvalidScenario("search_seed must be non-negative")
         if self.evaluation_seed < 0:
             raise InvalidScenario("evaluation_seed must be non-negative")
+        if self.work_unit_budget is not None and int(self.work_unit_budget) < 1:
+            raise InvalidScenario("work_unit_budget must be at least one")
+        if self.deadline_seconds is not None:
+            _finite(self.deadline_seconds, "deadline_seconds")
+            if self.deadline_seconds <= 0.0:
+                raise InvalidScenario("deadline_seconds must be positive")
 
     def to_dict(self) -> dict[str, object]:
         return {
@@ -293,6 +315,8 @@ class PolicyComparisonOptions:
             "search_seed": self.search_seed,
             "evaluation_seed": self.evaluation_seed,
             "pairing": self.pairing,
+            "work_unit_budget": self.work_unit_budget,
+            "deadline_seconds": self.deadline_seconds,
         }
 
 

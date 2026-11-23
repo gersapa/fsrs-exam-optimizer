@@ -8,6 +8,7 @@ rollouts, then evaluates the selected mode with held-out evaluation seeds.
 from __future__ import annotations
 
 import json
+import time
 from collections.abc import Mapping
 from dataclasses import dataclass, replace
 from hashlib import sha256
@@ -20,6 +21,7 @@ from ..contracts.models import (
     OptimizerOptions,
     Predictions,
     ScheduleResult,
+    ScheduleStatus,
 )
 from ..contracts.policy import (
     PolicyComparisonOptions,
@@ -85,9 +87,11 @@ class MonteCarloPolicyEvaluator:
         scenario: ExamScenario,
         policy: PolicyId,
         options: PolicyComparisonOptions,
+        *,
+        deadline_at: float | None = None,
     ) -> PolicyResult:
         return self.evaluate_detailed(
-            snapshot, scenario, policy, options
+            snapshot, scenario, policy, options, deadline_at=deadline_at
         ).result
 
     def evaluate_detailed(
@@ -96,6 +100,8 @@ class MonteCarloPolicyEvaluator:
         scenario: ExamScenario,
         policy: PolicyId,
         options: PolicyComparisonOptions,
+        *,
+        deadline_at: float | None = None,
     ) -> MonteCarloEvaluation:
         search_seed = (
             options.search_seed
@@ -108,6 +114,8 @@ class MonteCarloPolicyEvaluator:
             search_seed=search_seed,
             evaluation_seed=search_seed,
             pairing="independent",
+            work_unit_budget=options.work_unit_budget,
+            deadline_seconds=options.deadline_seconds,
         )
         candidates: list[tuple[str, PolicyResult]] = []
         for mode in RANK_MODES:
@@ -115,7 +123,13 @@ class MonteCarloPolicyEvaluator:
             candidates.append(
                 (
                     mode,
-                    evaluator.evaluate(snapshot, scenario, policy, search_options),
+                    evaluator.evaluate(
+                        snapshot,
+                        scenario,
+                        policy,
+                        search_options,
+                        deadline_at=deadline_at,
+                    ),
                 )
             )
         # Deterministic tie-break by canonical mode order.
@@ -130,8 +144,16 @@ class MonteCarloPolicyEvaluator:
             search_seed=search_seed,
             evaluation_seed=options.evaluation_seed,
             pairing=options.pairing,
+            work_unit_budget=options.work_unit_budget,
+            deadline_seconds=options.deadline_seconds,
         )
-        result = evaluator.evaluate(snapshot, scenario, policy, evaluation_options)
+        result = evaluator.evaluate(
+            snapshot,
+            scenario,
+            policy,
+            evaluation_options,
+            deadline_at=deadline_at,
+        )
         provenance = PolicyProvenance(
             engine_id=ENGINE_ID,
             engine_version=__version__,
@@ -207,11 +229,22 @@ class MonteCarloOptimizer:
             search_seed=search_seed,
             evaluation_seed=evaluation_seed,
             pairing="paired_index",
+            work_unit_budget=options.work_unit_budget,
+            deadline_seconds=options.deadline_seconds,
+        )
+        deadline_at = (
+            time.monotonic() + options.deadline_seconds
+            if options.deadline_seconds is not None
+            else None
         )
         detailed = MonteCarloPolicyEvaluator(
             self._memory, self._grades, self._calendar
         ).evaluate_detailed(
-            snapshot, scenario, PolicyId.FULLY_OPTIMIZED, comparison_options
+            snapshot,
+            scenario,
+            PolicyId.FULLY_OPTIMIZED,
+            comparison_options,
+            deadline_at=deadline_at,
         )
         result = detailed.result
         baseline = evaluate_no_extra_reviews(snapshot, scenario, self._memory)
@@ -270,15 +303,30 @@ class MonteCarloOptimizer:
                 "evaluation_rollouts": options.evaluation_rollouts,
                 "search_seed": search_seed,
                 "evaluation_seed": evaluation_seed,
+                "work_unit_budget": options.work_unit_budget,
+                "deadline_seconds": options.deadline_seconds,
                 "estimate_kind": "monte_carlo",
             },
             quality={
                 "simulation_count": options.evaluation_rollouts,
                 "search_rollouts": options.search_rollouts,
                 "deterministic_estimate": False,
-                "termination_reason": "completed",
+                "termination_reason": (
+                    "completed"
+                    if result.status is not ScheduleStatus.PARTIAL
+                    else "budget_stop"
+                ),
+                "truncated": result.status is ScheduleStatus.PARTIAL,
                 "grading_model": "fallback_profile",
-                "budget_model": "sampled_attempts",
+                "budget_model": (
+                    "work_units"
+                    if options.work_unit_budget is not None
+                    else "sampled_attempts"
+                ),
+                "work_unit_budget": options.work_unit_budget,
+                "deadline_seconds": options.deadline_seconds,
+                "work_units_used": result.work_units_used,
+                "work_units_allowed": result.work_units_allowed,
                 "best_found": True,
             },
         )
@@ -293,15 +341,20 @@ def _run_id(
     evaluation_seed: int,
     chosen_mode: str,
 ) -> str:
+    option_payload: dict[str, object] = {
+        "search_rollouts": options.search_rollouts,
+        "evaluation_rollouts": options.evaluation_rollouts,
+    }
+    if options.work_unit_budget is not None:
+        option_payload["work_unit_budget"] = options.work_unit_budget
+    if options.deadline_seconds is not None:
+        option_payload["deadline_seconds"] = options.deadline_seconds
     payload = json.dumps(
         {
             "engine": [ENGINE_ID, __version__],
             "snapshot": snapshot_fingerprint,
             "scenario": scenario.to_dict(),
-            "options": {
-                "search_rollouts": options.search_rollouts,
-                "evaluation_rollouts": options.evaluation_rollouts,
-            },
+            "options": option_payload,
             "search_seed": search_seed,
             "evaluation_seed": evaluation_seed,
             "chosen_mode": chosen_mode,

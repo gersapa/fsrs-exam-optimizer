@@ -360,6 +360,14 @@ class GreedyOptimizer:
             FUZZ_DISCLOSURE,
             EXAM_TIME_DISCLOSURE,
         ]
+        if (
+            scenario.optimizer.work_unit_budget is not None
+            or scenario.optimizer.deadline_seconds is not None
+        ):
+            warnings.append(
+                "budget_not_applicable: the deterministic greedy engine has no "
+                "stochastic search; work_unit_budget and deadline_seconds are ignored."
+            )
         if not days:
             warnings.append(
                 "no_allowed_study_days: the scenario leaves no usable study day before "

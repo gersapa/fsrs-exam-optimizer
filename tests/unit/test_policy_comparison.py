@@ -78,7 +78,9 @@ class _FakeEvaluator:
     def __init__(self, results: Mapping[PolicyId, PolicyResult]) -> None:
         self._results = results
 
-    def evaluate(self, snapshot, scenario, policy, options):  # type: ignore[no-untyped-def]
+    def evaluate(  # type: ignore[no-untyped-def]
+        self, snapshot, scenario, policy, options, *, deadline_at=None
+    ):
         return self._results[policy]
 
 
