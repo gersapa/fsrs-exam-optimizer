@@ -54,6 +54,7 @@ Slice NN — <name>
 | [2026-11-23-SLICE-09-orchestration.md](2026-11-23-SLICE-09-orchestration.md) | Complete — scenario comparison, frontier, allocation refusal |
 | [2026-11-23-SLICE-10-rolling-replan.md](2026-11-23-SLICE-10-rolling-replan.md) | Complete — future-only rolling replanning with a progress ledger |
 | [2026-11-23-SLICE-10A-ledger-roundtrip.md](2026-11-23-SLICE-10A-ledger-roundtrip.md) | Complete — versioned ledger JSON round-trip |
+| [2026-11-23-SLICE-10B-typed-package.md](2026-11-23-SLICE-10B-typed-package.md) | Complete — `py.typed` marker ships in the wheel |
 | [2026-11-23-APP-PIN-01-reverification.md](2026-11-23-APP-PIN-01-reverification.md) | Complete — app re-verified at `2e86b2c`; re-pin pending owner approval |
 
 Records dated before FE DE ERRATAS 001 use the legacy baseline names (`NO_EXTRA_REVIEWS`,

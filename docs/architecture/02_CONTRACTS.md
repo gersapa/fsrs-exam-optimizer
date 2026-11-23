@@ -173,6 +173,8 @@ rolling_replan(snapshot, scenario, progress, *, policies=ALL_POLICIES, options=N
 
 ## Compatibility requirements
 - JSON-schema and protocol tests for v1; adapters tested against app exports.
+- The package ships `py.typed`; downstream mypy may import the public types without
+  `ignore_missing_imports`.
 - The `ScheduleOptimizer` interface cannot expose app database paths, card object ORM types, or HTTP request details.
 - Additive output extensions only in minor versions; changed objective/attempt semantics is a breaking major version.
 - Policy identifiers and their semantics are contract, not implementation detail. New policy
