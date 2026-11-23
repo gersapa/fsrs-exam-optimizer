@@ -927,6 +927,8 @@ class SimulationResult:
     termination_reason: Literal["completed", "work_unit_budget", "deadline"] = "completed"
     truncated: bool = False
     work_units_used: int = 0
+    fuzz_preview: bool = False
+    fuzz_seed: int | None = None
     actions_by_day: Mapping[date, tuple[str, ...]] = field(default_factory=dict)
     schema_version: str = SCHEMA_VERSION
 
@@ -939,6 +941,12 @@ class SimulationResult:
             raise InvalidScenario("a truncated result needs a termination reason")
         if not self.truncated and self.termination_reason != "completed":
             raise InvalidScenario("a completed result cannot report a stop reason")
+        if self.fuzz_seed is not None and self.fuzz_seed < 0:
+            raise InvalidScenario("fuzz_seed must be non-negative")
+        if self.fuzz_preview != (self.fuzz_seed is not None):
+            raise InvalidScenario(
+                "fuzz_preview and fuzz_seed must be supplied together"
+            )
         object.__setattr__(
             self, "attempts_by_day", MappingProxyType(dict(self.attempts_by_day))
         )
@@ -996,6 +1004,8 @@ class SimulationResult:
             "termination_reason": self.termination_reason,
             "truncated": self.truncated,
             "work_units_used": self.work_units_used,
+            "fuzz_preview": self.fuzz_preview,
+            "fuzz_seed": self.fuzz_seed,
         }
 
 

@@ -24,7 +24,11 @@ from fsrs_core.kernel.ids import CardId, PresetId, UserId
 from fsrs_core.kernel.study_calendar import StudyCalendar
 from fsrs_core.kernel.study_day import StudyDay
 
-from ..contracts.errors import InvalidMemorySnapshot, InvalidScenario
+from ..contracts.errors import (
+    InvalidMemorySnapshot,
+    InvalidScenario,
+    UnsupportedCapability,
+)
 from ..contracts.models import (
     CardMemoryState,
     CardState,
@@ -32,7 +36,7 @@ from ..contracts.models import (
     Rating,
     Transition,
 )
-from ..ports.memory import Elapsed
+from ..ports.memory import Elapsed, supports_fuzz_draw
 
 
 def _neutral_state(value: FsrsState) -> CardState:
@@ -166,9 +170,16 @@ class FsrsMemoryModel:
         rating: Rating,
         at: datetime,
         preset: PresetConfig,
+        *,
+        fuzz_draw: float | None = None,
     ) -> Transition:
         fsrs_card = self._card(card)
         elapsed = self._elapsed(fsrs_card, at)
+        if fuzz_draw is not None and not supports_fuzz_draw(self._engine):
+            raise UnsupportedCapability(
+                "the injected fsrs engine does not accept a seedable fuzz draw; "
+                "fsrs-full >= 0.4.1 is required for the fuzz sensitivity preview"
+            )
         try:
             outcome = self._engine.review(
                 fsrs_card,
@@ -177,7 +188,8 @@ class FsrsMemoryModel:
                 elapsed.study_days,
                 elapsed.engine_days,
                 self._effective_config(card, preset),
-                fuzzing=False,
+                fuzzing=fuzz_draw is not None,
+                fuzz_draw=fuzz_draw,
             )
         except FsrsCoreError as exc:
             raise InvalidMemorySnapshot(str(exc)) from exc

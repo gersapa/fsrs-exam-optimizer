@@ -20,6 +20,8 @@
     "evaluation_rollouts",
     "search_rollouts",
     "pairing",
+    "fuzz_preview",
+    "fuzz_seed",
     "warnings"
   ],
   "properties": {
@@ -62,6 +64,8 @@
     "evaluation_rollouts": { "type": "integer", "minimum": 1 },
     "search_rollouts": { "type": "integer", "minimum": 1 },
     "pairing": { "enum": ["paired_index", "independent", "keyed"] },
+    "fuzz_preview": { "type": "boolean" },
+    "fuzz_seed": { "type": ["integer", "null"], "minimum": 0 },
     "warnings": { "type": "array", "items": { "type": "string" } }
   },
   "$defs": {

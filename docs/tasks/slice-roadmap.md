@@ -7,11 +7,13 @@ date: "2026-11-22"
 
 # Slice roadmap
 
-**Baseline:** repository after SLICE-13B (2026-11-23).
+**Baseline:** repository after SLICE-14 (2026-11-23).
 `fsrs_cards` is pinned at `37ba588`; the current checkout is `7ac9307` (exam_revision retired,
 advisory optimizer integration committed) with one untracked workspace file. APP-PIN-01B
 re-verified the adapter and advisory plan flow, but a pin correction still requires owner
-approval. `fsrs-full` @ `70d897e` (0.4.0), both `master`. See
+approval. `fsrs-full` is documented at `70d897e` (0.4.0); the **current checkout is `5e3910e`
+(0.4.1), which exposes `fuzz_draw`**, and the preview is verified against it. Changing the
+documented sibling pin still requires owner approval; both siblings are `master`. See
 [`../PROJECT-INITIALIZATION-REPORT.md`](../PROJECT-INITIALIZATION-REPORT.md) and
 [`slices/2026-11-23-APP-PIN-01B-advisory-reverification.md`](slices/2026-11-23-APP-PIN-01B-advisory-reverification.md).
 
@@ -21,10 +23,11 @@ live/plan-aware queue mode. The detailed plan is
 [`four-policy-implementation-plan.md`](four-policy-implementation-plan.md).
 Real calibration (SLICE-07B) remains blocked on reset-safe history.
 **Active workstreams:** ADR decisions (owner review, one at a time).
-**Last evidence:** SLICE-13B
-([`slices/2026-11-23-SLICE-13B-observation-properties.md`](slices/2026-11-23-SLICE-13B-observation-properties.md)):
-property tests prove canonical sort idempotence/preservation and a reset-free episode partition.
-536 non-performance tests pass.
+**Last evidence:** SLICE-14
+([`slices/2026-11-23-SLICE-14-fuzz-preview.md`](slices/2026-11-23-SLICE-14-fuzz-preview.md)):
+the fuzz sensitivity preview is implemented against `fsrs-full` 0.4.1's `fuzz_draw`, is
+seed-reproducible, and stays separate from the primary comparison. 542 non-performance tests
+pass. The documented sibling pin remains `70d897e`/0.4.0 pending owner approval.
 
 ## Milestones
 
@@ -84,7 +87,8 @@ property tests prove canonical sort idempotence/preservation and a reset-free ep
 | SLICE-12D | Schemas for the training observation and the one-rollout simulation result | NFR-MAINT-001, REQ-BEH-001 | **Complete (2026-11-23)**; all twelve JSON-emitting DTOs covered |
 | SLICE-13A | Enforce reset-episode exclusion in calibration by default | F-10, REQ-BEH-001 | **Complete (2026-11-23)**; exploratory opt-out retained |
 | SLICE-13B | Property tests for canonical ordering and episode invariants | F-10, NFR-REL-001 | **Complete (2026-11-23)** |
-| SIBLING-FUZZ-REQUEST | Request a seedable fuzz draw from `fsrs-full` to unblock the ADR-0012 sensitivity preview | ADR-0012 | **Proposed (2026-11-23); awaiting sibling owner** |
+| SLICE-14 | ADR-0012 fuzz sensitivity preview with a seedable draw | ADR-0012, REQ-REP-001 | **Complete (2026-11-23)**; verified against `fsrs-full` 0.4.1 |
+| SIBLING-FUZZ-REQUEST | Request a seedable fuzz draw from `fsrs-full` to unblock the ADR-0012 sensitivity preview | ADR-0012 | **Landed in `fsrs-full` 0.4.1 (`5e3910e`)**; documented pin pending owner approval |
 
 ## Transition
 
@@ -147,7 +151,8 @@ already reset-safe if the adapter follows the guardrail above.
 ## Open decisions blocking scope
 
 **No ADR decision is open as of 2026-11-23.** ADR-0011 is superseded by ADR-0029. Accepted:
-ADR-0012 (deterministic fuzz-off; a labeled sensitivity preview is future work), ADR-0013
+ADR-0012 (deterministic fuzz-off; the labeled sensitivity preview is implemented in SLICE-14
+against `fsrs-full` 0.4.1), ADR-0013
 (advisory first; a direct optimizer session is required later), ADR-0014 (cheap next-card
 shortcut plus periodic full replans), ADR-0015 (time caps unsupported; admission deferred),
 ADR-0016 (no new cards), ADR-0017 (equal weights; explicit weights future), ADR-0018
@@ -155,10 +160,9 @@ ADR-0016 (no new cards), ADR-0017 (equal weights; explicit weights future), ADR-
 fallback; per-user fitting deferred), ADR-0020 (staged validation evidence), and ADR-0022
 (disclosed study-day exam-time resolution). Deferred follow-ups are tracked as future slices,
 not open decisions. None blocks POLICY-01..04 or the read-only adapter; live SLICE-11 remains
-app-owned and gated on the re-pin, F-01, and an app workstream. The ADR-0012 fuzz sensitivity
-preview is blocked on a small sibling change documented in
-[`fsrs-full-fuzz-draw-request.md`](fsrs-full-fuzz-draw-request.md): `fsrs-full` already supports
-an injected draw natively but does not expose it through the public Python engine.
+app-owned and gated on the re-pin, F-01, and an app workstream. The sibling fuzz-draw request
+landed in `fsrs-full` 0.4.1 (`5e3910e`); the documented pin remains 0.4.0 pending owner
+approval.
 
 ## Verification baseline
 
@@ -171,7 +175,7 @@ uv run pytest tests/performance -m slow
 uv run pytest tests/performance/test_four_policy_benchmark.py -m gate1b
 ```
 
-Per-slice gate: 536 passed. Performance: 6 slow. GATE-1B: the one-rollout memory test passed
+Per-slice gate: 542 passed. Performance: 6 slow. GATE-1B: the one-rollout memory test passed
 (55.6 MiB); in the last full re-run the legacy case passed and the staggered case failed its
 600 s wall-clock guard at 741.4 s with identical policy numbers. Historical GATE-1B timing
 remains 391.7 s primary / 207.6 s legacy. Records of completed slices are appended to

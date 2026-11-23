@@ -16,7 +16,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import date, datetime
 from hashlib import sha256
-from typing import Literal
+from typing import Literal, cast
 
 from ..contracts.errors import InvalidScenario, UnsupportedCapability
 from ..contracts.models import (
@@ -40,7 +40,7 @@ from ..domain import (
 )
 from ..ports.calendar import CalendarPort
 from ..ports.grades import GradeModel
-from ..ports.memory import MemoryModel
+from ..ports.memory import FuzzCapableMemoryModel, MemoryModel, supports_fuzz_draw
 from ..ports.policy import Policy, PolicyContext
 from ..version import __version__
 from .index import CandidateIndex
@@ -123,8 +123,17 @@ class EventSimulator:
         seed: int,
         work_unit_budget: int | None = None,
         deadline_at: float | None = None,
+        fuzz_seed: int | None = None,
     ) -> SimulationResult:
         _require_supported(scenario)
+        if fuzz_seed is not None and not supports_fuzz_draw(self._memory):
+            raise UnsupportedCapability(
+                "the injected memory model does not accept a seedable fuzz draw; "
+                "the fuzz sensitivity preview requires fsrs-full >= 0.4.1"
+            )
+        if fuzz_seed is not None and fuzz_seed < 0:
+            raise InvalidScenario("fuzz_seed must be non-negative")
+        fuzz_rng = random.Random(fuzz_seed) if fuzz_seed is not None else None
         days = effective_study_days(scenario, self._calendar)
         cards = eligible_cards(snapshot, scenario)
         presets = snapshot.presets
@@ -191,7 +200,19 @@ class EventSimulator:
                         previous.get(card_id),
                     )
                     rating = _sample(probabilities, rng)
-                    transition = self._memory.review(card, rating, at, preset)
+                    if fuzz_rng is None:
+                        transition = self._memory.review(card, rating, at, preset)
+                    else:
+                        draw = fuzz_rng.random()
+                        transition = cast(
+                            FuzzCapableMemoryModel, self._memory
+                        ).review(
+                            card,
+                            rating,
+                            at,
+                            preset,
+                            fuzz_draw=draw,
+                        )
                     states[card_id] = card_after(card, at, transition)
                     previous[card_id] = rating
                     grade_counts[rating.name] += 1
@@ -317,6 +338,11 @@ class EventSimulator:
             )
         if not days:
             warnings.append("no_allowed_study_days: no usable study day before the exam.")
+        if fuzz_rng is not None:
+            warnings.append(
+                "fuzz_sensitivity_preview: seeded fuzz draws perturb due dates; "
+                "this is a sensitivity check, not the primary comparison."
+            )
         if termination_reason == "work_unit_budget":
             warnings.append(
                 f"work_unit_budget: rollout stopped after {work_units} simulated "
@@ -337,6 +363,7 @@ class EventSimulator:
             grade_model=self._grades,
             memory_version=self._memory.engine_version,
             policy_id=policy.policy_id,
+            fuzz_seed=fuzz_seed,
         )
         return SimulationResult(
             run_id=run_id,
@@ -367,6 +394,8 @@ class EventSimulator:
             termination_reason=termination_reason,
             truncated=truncated,
             work_units_used=work_units,
+            fuzz_preview=fuzz_rng is not None,
+            fuzz_seed=fuzz_seed,
             actions_by_day={
                 day: tuple(card_ids) for day, card_ids in actions_by_day.items()
             },
@@ -381,19 +410,23 @@ def _run_id(
     grade_model: GradeModel,
     memory_version: str,
     policy_id: str,
+    fuzz_seed: int | None,
 ) -> str:
-    payload = json.dumps(
-        {
-            "snapshot": snapshot_fingerprint,
-            "scenario": scenario.to_dict(),
-            "seed": seed,
-            "engine": [ENGINE_ID, __version__],
-            "memory": ["fsrs_core", memory_version],
-            "grade_model": [grade_model.model_id, grade_model.model_version],
-            "policy": policy_id,
-        },
+    payload: dict[str, object] = {
+        "snapshot": snapshot_fingerprint,
+        "scenario": scenario.to_dict(),
+        "seed": seed,
+        "engine": [ENGINE_ID, __version__],
+        "memory": ["fsrs_core", memory_version],
+        "grade_model": [grade_model.model_id, grade_model.model_version],
+        "policy": policy_id,
+    }
+    if fuzz_seed is not None:
+        payload["fuzz_seed"] = fuzz_seed
+    encoded = json.dumps(
+        payload,
         sort_keys=True,
         separators=(",", ":"),
         ensure_ascii=False,
     )
-    return "sim-" + sha256(payload.encode("utf-8")).hexdigest()[:16]
+    return "sim-" + sha256(encoded.encode("utf-8")).hexdigest()[:16]

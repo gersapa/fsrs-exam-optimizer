@@ -125,6 +125,46 @@ def test_deadline_guard_truncates_before_the_first_attempt() -> None:
     assert any("deadline" in warning for warning in result.warnings)
 
 
+def test_fuzz_preview_is_reproducible_and_labeled() -> None:
+    snapshot = make_snapshot((make_review_card(SUBJECT_ID),))
+    scenario = make_scenario()
+    first = _simulator().simulate(
+        snapshot, scenario, SequencePolicy([SUBJECT_ID]), seed=11, fuzz_seed=5
+    )
+    second = _simulator().simulate(
+        snapshot, scenario, SequencePolicy([SUBJECT_ID]), seed=11, fuzz_seed=5
+    )
+    assert first == second
+    assert first.fuzz_preview is True
+    assert first.fuzz_seed == 5
+    assert any(
+        "fuzz_sensitivity_preview" in warning for warning in first.warnings
+    )
+
+
+def test_fuzz_preview_requires_a_capable_model() -> None:
+    class _NoFuzzModel:
+        engine_id = "no-fuzz"
+        engine_version = "1"
+
+        def review(self, card, rating, at, preset):  # type: ignore[no-untyped-def]
+            raise AssertionError("review should not be called")
+
+    simulator = EventSimulator(
+        _NoFuzzModel(),  # type: ignore[arg-type]
+        FixedGradeModel(Rating.GOOD),
+        CALENDAR,
+    )
+    with pytest.raises(UnsupportedCapability):
+        simulator.simulate(
+            make_snapshot((make_review_card(SUBJECT_ID),)),
+            make_scenario(),
+            SequencePolicy([SUBJECT_ID]),
+            seed=1,
+            fuzz_seed=1,
+        )
+
+
 def test_always_good_completes_a_learning_episode() -> None:
     card = make_learning_card(SUBJECT_ID)  # step 0 of two learning steps
     preset = make_preset()

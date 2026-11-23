@@ -159,6 +159,7 @@ entry point.
 | [tasks/slices/2026-11-23-SLICE-12D-observation-simulation-schemas.md](tasks/slices/2026-11-23-SLICE-12D-observation-simulation-schemas.md) | Observation and simulation result schemas |
 | [tasks/slices/2026-11-23-SLICE-13A-reset-exclusion.md](tasks/slices/2026-11-23-SLICE-13A-reset-exclusion.md) | Reset-episode exclusion enforced in calibration |
 | [tasks/slices/2026-11-23-SLICE-13B-observation-properties.md](tasks/slices/2026-11-23-SLICE-13B-observation-properties.md) | Observation ordering/episode property tests |
+| [tasks/slices/2026-11-23-SLICE-14-fuzz-preview.md](tasks/slices/2026-11-23-SLICE-14-fuzz-preview.md) | Fuzz sensitivity preview implementation |
 
 ## Contracts
 
@@ -175,6 +176,7 @@ entry point.
 | [contracts/examples/review_observation.json](contracts/examples/review_observation.json) | Generated `ReviewObservation` |
 | [contracts/examples/simulation_result.json](contracts/examples/simulation_result.json) | Generated `SimulationResult` |
 | [contracts/examples/policy_comparison.json](contracts/examples/policy_comparison.json) | Generated four-policy comparison |
+| [contracts/examples/policy_comparison_fuzz_preview.json](contracts/examples/policy_comparison_fuzz_preview.json) | Generated fuzz sensitivity preview |
 | [contracts/examples/scenario.json](contracts/examples/scenario.json) | Generated `ExamScenario` |
 | [contracts/examples/result.json](contracts/examples/result.json) | Generated synthetic `ScheduleResult` |
 | [contracts/schemas/memory_snapshot.schema.json](contracts/schemas/memory_snapshot.schema.json) | `MemorySnapshot` JSON Schema |

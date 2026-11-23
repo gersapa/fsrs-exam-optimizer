@@ -1,4 +1,4 @@
-"""Calendar parity and DST hardening against ``fsrs_core`` 0.4.0."""
+"""Calendar parity and DST hardening against ``fsrs_core`` 0.4.x."""
 
 from __future__ import annotations
 

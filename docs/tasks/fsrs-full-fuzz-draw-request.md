@@ -1,20 +1,21 @@
 ---
 title: "Sibling change request — expose a seedable fuzz draw in fsrs-full"
-summary: "Minimal, additive API change that unblocks the ADR-0012 fuzz sensitivity preview."
-status: "Proposed (not accepted by the sibling)"
+summary: "Landed in fsrs-full 0.4.1 (5e3910e); unblocked the ADR-0012 fuzz sensitivity preview."
+status: "Landed (2026-11-23)"
 date: "2026-11-23"
 ---
 
 # Sibling change request — expose a seedable fuzz draw in `fsrs-full`
 
-- **Requested of:** `D:\_Projects\Kuremo\fsrs-full` (`master` @ `70d897e`, 0.4.0).
-- **Requested by:** `fsrs-exam-optimizer`, ADR-0012 follow-up.
+- **Requested of:** `D:\_Projects\Kuremo\fsrs-full`.
+- **Status:** **Landed in 0.4.1**, feature commit `a95137a`, master `5e3910e`; the sibling suite
+  reports 538 passed / 1 skipped, parity 318 passed / 1 skipped, mypy and ruff clean.
+- **Requested by:** `fsrs-exam-optimizer`, ADR-0012 follow-up; implemented in SLICE-14.
 - **Why this repository cannot make it:** both siblings are read-only for this project
   ([`CLAUDE.md`](../../CLAUDE.md), ADR-0023). This document is the request; no sibling file was
-  modified.
-- **Blocks:** ADR-0012 Option 4 — the labeled "what if the due dates were nudged?" sensitivity
-  preview. Primary comparisons stay deterministic; the preview cannot be implemented
-  reproducibly without this.
+  modified from this repository.
+- **Blocks:** ADR-0012 Option 4 — resolved. The documented sibling pin remains `70d897e`/0.4.0
+  pending owner approval; the preview is verified against 0.4.1.
 
 ## Verified current state (2026-11-23)
 

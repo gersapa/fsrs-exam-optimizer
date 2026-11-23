@@ -365,7 +365,7 @@ def test_provenance_is_present(memory_model: FsrsMemoryModel) -> None:
     assert result.engine_id == "greedy_v1"
     assert result.engine_version
     assert result.memory_model_id == "fsrs_core"
-    assert result.memory_model_version == "0.4.0"
+    assert result.memory_model_version == "0.4.1"
     assert result.snapshot_fingerprint
     assert result.diagnostics["preset_parameter_hashes"]
     assert result.predictions.estimate_kind == "deterministic_good_proxy"

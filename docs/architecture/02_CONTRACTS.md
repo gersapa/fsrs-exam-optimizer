@@ -139,6 +139,9 @@ each listed attempt consumes one unit of the budget.
   count, pairing method.
 - `policies`: ordered canonical list; `policy_results`: ordered tuple (serialized as a list).
 - `comparisons`: all five names, each a value or `null` when one operand was not requested.
+- `fuzz_preview` and `fuzz_seed`: identify the seedable fuzz sensitivity path. The primary
+  comparison always has `fuzz_preview=false` and `fuzz_seed=null`; a preview is never presented
+  as the primary result.
 
 Each `PolicyResult` contains:
 
@@ -179,11 +182,18 @@ align. A negative difference is a valid result.
 ```python
 optimize_schedule(snapshot, scenario, *, optimizer='monte_carlo', options=None) -> ScheduleResult
 compare_policies(snapshot, scenario, policies=ALL_FOUR, *, options=None) -> PolicyComparison
+compare_policies_fuzz_preview(snapshot, scenario, policies=ALL_FOUR, *, fuzz_seed, options=None) -> PolicyComparison
 compare_scenarios(snapshot, scenarios, *, optimizer='monte_carlo', options=None) -> ScenarioComparison
 find_minimum_workload(snapshot, target, workload_bounds, *, optimizer='monte_carlo', options=None) -> WorkloadFrontier
 optimize_new_card_allocation(snapshot, candidate_pool, scenario, *, optimizer='monte_carlo', options=None) -> AllocationResult
 rolling_replan(snapshot, scenario, progress, *, policies=ALL_POLICIES, options=None) -> PolicyComparison
 ```
+
+`compare_policies_fuzz_preview` is the ADR-0012 sensitivity path: it samples a seedable fuzz
+draw per simulated attempt, is reproducible for the same `fuzz_seed`, and returns a
+`PolicyComparison` with `fuzz_preview=true` and `fuzz_seed`; the primary `compare_policies`
+remains unfuzzed. It requires an engine that accepts `fuzz_draw` (`fsrs-full` 0.4.1+) and
+otherwise fails with `UnsupportedCapability`.
 
 ## Compatibility requirements
 - JSON-schema and protocol tests for v1; adapters tested against app exports.

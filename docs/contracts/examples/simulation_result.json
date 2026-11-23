@@ -1,6 +1,6 @@
 {
   "schema_version": "0.1.0",
-  "run_id": "sim-423e8fd5216b4bc9",
+  "run_id": "sim-e0f1e08f649d4536",
   "scenario_id": "illustrative-3-card-example",
   "snapshot_fingerprint": "9be2b8ef99ce1cede35a625ecbfc0a4da85eb2066bb96c293ab721c1995d8ca9",
   "seed": 7,
@@ -8,7 +8,7 @@
   "engine_id": "event_simulator_v1",
   "engine_version": "0.1.0",
   "memory_model_id": "fsrs_core",
-  "memory_model_version": "0.4.0",
+  "memory_model_version": "0.4.1",
   "grade_model_id": "fixed",
   "grade_model_version": "1",
   "policy_id": "sequence",
@@ -45,5 +45,7 @@
   ],
   "termination_reason": "completed",
   "truncated": false,
-  "work_units_used": 1
+  "work_units_used": 1,
+  "fuzz_preview": false,
+  "fuzz_seed": null
 }

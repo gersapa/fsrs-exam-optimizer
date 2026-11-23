@@ -2,13 +2,14 @@
 
 from .calendar import CalendarPort
 from .grades import GradeModel
-from .memory import Elapsed, MemoryModel
+from .memory import Elapsed, FuzzCapableMemoryModel, MemoryModel, supports_fuzz_draw
 from .optimizer import OptimizationContext, ScheduleOptimizer
 from .policy import Policy, PolicyCandidate, PolicyContext, PolicyView
 
 __all__ = [
     "CalendarPort",
     "Elapsed",
+    "FuzzCapableMemoryModel",
     "GradeModel",
     "MemoryModel",
     "OptimizationContext",
@@ -17,4 +18,5 @@ __all__ = [
     "PolicyContext",
     "PolicyView",
     "ScheduleOptimizer",
+    "supports_fuzz_draw",
 ]

@@ -26,7 +26,9 @@ Carlo rolling-horizon policy optimizer**; it supplies Policy D.
   (`exam_revision` retired, schema 49); APP-PIN-01B re-verified it, but re-pinning requires
   owner approval — do not silently re-pin.**
 - Authoritative FSRS-6 engine: `D:\_Projects\Kuremo\fsrs-full`, `master` @ `70d897e`
-  (version 0.4.0).
+  (version 0.4.0, documented pin). **Current checkout is `5e3910e` (0.4.1), which exposes the
+  seedable `fuzz_draw`; the fuzz preview is verified against it. Changing the documented pin
+  still requires owner approval.**
 - `exam_revision` is out of scope and superseded. Never import, copy, or depend on it.
 - Both siblings are **read-only**. Do not build against a generic or online FSRS-6.
 **Detail:** ADR-0023 in [`docs/decisions/README.md`](docs/decisions/README.md).
@@ -37,18 +39,19 @@ Carlo rolling-horizon policy optimizer**; it supplies Policy D.
   (2026-11-23):** all four policies and five comparisons are implemented; Policy D is bounded
   Monte Carlo; synthetic calibration, scenario comparison, an evaluated workload frontier, and
   future-only rolling replanning and versioned ledger persistence exist; new-card allocation
-  is typed unsupported. **536 per-slice/property/statistical tests and 6 performance tests
+  is typed unsupported. **542 per-slice/property/statistical tests and 6 performance tests
   pass**; F-11 is closed, the Gate-1 25k workload measured 113.4 MiB and the GATE-1B
   four-policy one-rollout proxy measured 55.6 MiB peak Python allocation,
-  JSON Schemas for all twelve JSON-emitting DTOs are active, and the F-10 canonical observation
-  ordering/reset-episode guardrail is enforced in calibration;
+  JSON Schemas for all twelve JSON-emitting DTOs are active, the F-10 canonical observation
+  ordering/reset-episode guardrail is enforced in calibration, and the ADR-0012 fuzz
+  sensitivity preview is implemented (verified against `fsrs-full` 0.4.1);
   the latest GATE-1B re-run passed the legacy case and failed the staggered case's
   600 s wall-clock guard (741.4 s) with identical policy numbers; ruff and mypy are clean.
   ADR-0018's deterministic work-unit budget and optional app-configured time guard are
   implemented with partial-result labels. There
   is **no CI**, no real-data calibration, and no live app mode (the app's read-only adapter is
   committed; SLICE-11 is not started). **All previously open ADRs are now accepted; no decision
-  remains open.** Deferred follow-ups (fuzz sensitivity preview, time admission, per-user
+  remains open.** Deferred follow-ups (time admission, per-user
   calibration, a direct optimizer session) are tracked in the roadmap. See
   [`docs/tasks/slices/`](docs/tasks/slices/README.md).
 - **SLICE-00 interface verification is complete and re-verified (SLICE-00R, 2026-11-22)** at
@@ -94,7 +97,9 @@ Full text, rationale, and links: [`docs/architecture/00_INVARIANTS.md`](docs/arc
 `optimize_schedule` supports the greedy engine and the bounded `monte_carlo` engine;
 `no_extra_reviews` is the `NO_REVIEWS` evaluator. `compare_policies`, `compare_scenarios`,
 `find_minimum_workload`, and `rolling_replan` are implemented; `optimize_new_card_allocation`
-returns typed unsupported. `rolling_replan` accepts a `ProgressLedger` and returns a
+returns typed unsupported. `compare_policies_fuzz_preview` is the separately labeled,
+seed-reproducible ADR-0012 sensitivity path; the primary comparison stays unfuzzed.
+`rolling_replan` accepts a `ProgressLedger` and returns a
 policy-aware `PolicyComparison` for the remaining horizon (ADR-0030).
 `calibrate_grade_model` is available for synthetic validation only.
 **Detail:** [`docs/architecture/02_CONTRACTS.md`](docs/architecture/02_CONTRACTS.md).

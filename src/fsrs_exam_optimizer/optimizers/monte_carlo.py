@@ -76,10 +76,13 @@ class MonteCarloPolicyEvaluator:
         memory_model: MemoryModel,
         grade_model: GradeModel,
         calendar: CalendarPort,
+        *,
+        fuzz_seed: int | None = None,
     ) -> None:
         self._memory = memory_model
         self._grades = grade_model
         self._calendar = calendar
+        self._fuzz_seed = fuzz_seed
 
     def evaluate(
         self,
@@ -189,6 +192,7 @@ class MonteCarloPolicyEvaluator:
                 GreedyGainConfig(rank_mode=mode),  # type: ignore[arg-type]
             ),
             evaluator_id=ENGINE_ID,
+            fuzz_seed=self._fuzz_seed,
         )
 
 

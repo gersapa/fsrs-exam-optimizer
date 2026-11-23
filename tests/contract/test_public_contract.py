@@ -93,7 +93,7 @@ def test_baseline_forecast_shape(memory_model: FsrsMemoryModel) -> None:
     assert payload["unlearned_cards"] == 1
     assert payload["run_id"].startswith("baseline-")
     assert payload["memory_model_id"] == "fsrs_core"
-    assert payload["memory_model_version"] == "0.4.0"
+    assert payload["memory_model_version"] == "0.4.1"
     assert payload["parameter_hashes"]
     json.dumps(payload)
 

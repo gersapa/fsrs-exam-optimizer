@@ -123,7 +123,7 @@ dev = [
 
 [[package]]
 name = "fsrs-full"
-version = "0.4.0"
+version = "0.4.1"
 source = { editable = "../Kuremo/fsrs-full" }
 dependencies = [
     { name = "tzdata" },

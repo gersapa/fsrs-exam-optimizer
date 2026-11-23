@@ -61,7 +61,7 @@ def test_baseline_carries_full_provenance() -> None:
     assert forecast.engine_id == "no_extra_reviews_v1"
     assert forecast.engine_version == "0.1.0"
     assert forecast.memory_model_id == "fsrs_core"
-    assert forecast.memory_model_version == "0.4.0"
+    assert forecast.memory_model_version == "0.4.1"
     assert forecast.parameter_hashes == tuple(
         (preset_id, preset.parameter_hash)
         for preset_id, preset in sorted(snapshot.presets.items())
