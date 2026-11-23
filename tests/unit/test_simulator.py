@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+import time
+
 import pytest
 
 from fsrs_exam_optimizer import (
     InvalidScenario,
     NewCardPolicy,
     Rating,
+    ScheduleStatus,
     UnsupportedCapability,
     no_extra_reviews,
 )
@@ -85,6 +88,41 @@ def test_simulation_discloses_fuzz_and_exam_time_conventions() -> None:
     assert any(
         warning.startswith("exam_time_resolution") for warning in result.warnings
     )
+
+
+def test_work_unit_budget_truncates_the_rollout() -> None:
+    card = make_learning_card(SUBJECT_ID)  # two Good attempts to graduate
+    snapshot = make_snapshot((card,), preset=make_preset())
+    scenario = make_scenario(daily_attempt_cap=10, total_attempt_cap=10)
+    result = _simulator().simulate(
+        snapshot,
+        scenario,
+        SequencePolicy([SUBJECT_ID]),
+        seed=7,
+        work_unit_budget=1,
+    )
+    assert result.total_attempts == 1
+    assert result.work_units_used == 1
+    assert result.truncated is True
+    assert result.termination_reason == "work_unit_budget"
+    assert result.status is ScheduleStatus.PARTIAL
+    assert any("work_unit_budget" in warning for warning in result.warnings)
+
+
+def test_deadline_guard_truncates_before_the_first_attempt() -> None:
+    snapshot = make_snapshot((make_review_card(SUBJECT_ID),))
+    result = _simulator().simulate(
+        snapshot,
+        make_scenario(),
+        SequencePolicy([SUBJECT_ID]),
+        seed=7,
+        deadline_at=time.monotonic() - 1.0,
+    )
+    assert result.total_attempts == 0
+    assert result.truncated is True
+    assert result.termination_reason == "deadline"
+    assert result.status is ScheduleStatus.PARTIAL
+    assert any("deadline" in warning for warning in result.warnings)
 
 
 def test_always_good_completes_a_learning_episode() -> None:

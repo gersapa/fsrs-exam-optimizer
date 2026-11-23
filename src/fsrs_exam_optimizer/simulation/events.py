@@ -11,10 +11,12 @@ from __future__ import annotations
 import heapq
 import json
 import random
+import time
 from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import date, datetime
 from hashlib import sha256
+from typing import Literal
 
 from ..contracts.errors import InvalidScenario, UnsupportedCapability
 from ..contracts.models import (
@@ -88,6 +90,14 @@ class _Obligation:
         return (self.due, self.card_id) < (other.due, other.card_id)
 
 
+class _BudgetStop(Exception):
+    """Internal control flow: stop the rollout at a declared budget."""
+
+    def __init__(self, reason: Literal["work_unit_budget", "deadline"]) -> None:
+        super().__init__(reason)
+        self.reason = reason
+
+
 class EventSimulator:
     """One-policy, one-path stochastic simulation."""
 
@@ -111,6 +121,8 @@ class EventSimulator:
         policy: Policy,
         *,
         seed: int,
+        work_unit_budget: int | None = None,
+        deadline_at: float | None = None,
     ) -> SimulationResult:
         _require_supported(scenario)
         days = effective_study_days(scenario, self._calendar)
@@ -133,106 +145,138 @@ class EventSimulator:
         obligations: list[_Obligation] = []
         rng = random.Random(seed)
         total_remaining = scenario.total_attempt_cap
+        work_units = 0
+        termination_reason: Literal["completed", "work_unit_budget", "deadline"] = (
+            "completed"
+        )
+        truncated = False
+        used_today = 0
+        current_day: date | None = None
 
         def has_capacity(remaining_today: int | None) -> bool:
             if total_remaining is not None and total_remaining <= 0:
                 return False
             return remaining_today is None or remaining_today > 0
 
-        for day in days:
-            day_start = self._calendar.day_start(day)
-            if day_start < scenario.plan_start_at:
-                day_start = scenario.plan_start_at
-            remaining_today = daily_cap(scenario, day)
-            used_today = 0
-            index.begin_day(
-                day,
-                day_start,
-                {obligation.card_id for obligation in obligations},
-            )
+        def check_budget() -> None:
+            if work_unit_budget is not None and work_units >= work_unit_budget:
+                raise _BudgetStop("work_unit_budget")
+            if deadline_at is not None and time.monotonic() >= deadline_at:
+                raise _BudgetStop("deadline")
 
-            def attempt(card_id: str, at: datetime, day: date) -> None:
-                nonlocal used_today, total_remaining, remaining_today
-                card = states[card_id]
-                preset = presets[card.preset_id]
-                probabilities = self._grades.probabilities(
-                    card,
-                    at,
-                    preset,
-                    self._memory,
-                    previous.get(card_id),
+        try:
+            for day in days:
+                current_day = day
+                day_start = self._calendar.day_start(day)
+                if day_start < scenario.plan_start_at:
+                    day_start = scenario.plan_start_at
+                remaining_today = daily_cap(scenario, day)
+                used_today = 0
+                index.begin_day(
+                    day,
+                    day_start,
+                    {obligation.card_id for obligation in obligations},
                 )
-                rating = _sample(probabilities, rng)
-                transition = self._memory.review(card, rating, at, preset)
-                states[card_id] = card_after(card, at, transition)
-                previous[card_id] = rating
-                grade_counts[rating.name] += 1
-                used_today += 1
-                index.remove(card_id)
-                actions_by_day.setdefault(day, []).append(card_id)
-                if remaining_today is not None:
-                    remaining_today -= 1
-                if total_remaining is not None:
-                    total_remaining -= 1
-                if transition.state_after in (CardState.LEARNING, CardState.RELEARNING):
-                    if card_id in objective_ids and transition.due_at < scenario.exam_at:
-                        heapq.heappush(
-                            obligations,
-                            _Obligation(due=transition.due_at, card_id=card_id),
-                        )
 
-            # 1. Overdue learning/relearning obligations, submitted at day start.
-            while has_capacity(remaining_today) and obligations:
-                obligation = obligations[0]
-                if obligation.due > day_start:
-                    break
-                heapq.heappop(obligations)
-                if obligation.due >= scenario.exam_at:
-                    continue
-                attempt(obligation.card_id, day_start, day)
+                def attempt(card_id: str, at: datetime, day: date) -> None:
+                    nonlocal used_today, total_remaining, remaining_today, work_units
+                    check_budget()
+                    card = states[card_id]
+                    preset = presets[card.preset_id]
+                    probabilities = self._grades.probabilities(
+                        card,
+                        at,
+                        preset,
+                        self._memory,
+                        previous.get(card_id),
+                    )
+                    rating = _sample(probabilities, rng)
+                    transition = self._memory.review(card, rating, at, preset)
+                    states[card_id] = card_after(card, at, transition)
+                    previous[card_id] = rating
+                    grade_counts[rating.name] += 1
+                    used_today += 1
+                    work_units += 1
+                    index.remove(card_id)
+                    actions_by_day.setdefault(day, []).append(card_id)
+                    if remaining_today is not None:
+                        remaining_today -= 1
+                    if total_remaining is not None:
+                        total_remaining -= 1
+                    if transition.state_after in (
+                        CardState.LEARNING,
+                        CardState.RELEARNING,
+                    ):
+                        if (
+                            card_id in objective_ids
+                            and transition.due_at < scenario.exam_at
+                        ):
+                            heapq.heappush(
+                                obligations,
+                                _Obligation(due=transition.due_at, card_id=card_id),
+                            )
 
-            # 2. Policy-selected extra reviews, all at the day-start instant.
-            refused: set[str] = set()
-            while has_capacity(remaining_today):
-                available = index.available & objective_ids
-                if not available:
-                    break
-                context = PolicyContext(
-                    now=day_start,
-                    study_day=day,
-                    eligible_card_ids=available,
-                    remaining_today=remaining_today,
-                    remaining_total=total_remaining,
-                    view=index.view(day_start, day),
-                )
-                chosen = policy.choose(context)
-                if chosen is None:
-                    break
-                if chosen not in states:
-                    raise InvalidScenario(f"policy selected unknown card {chosen!r}")
-                if chosen not in available:
-                    if chosen in refused:
+                # 1. Overdue learning/relearning obligations, submitted at day start.
+                while has_capacity(remaining_today) and obligations:
+                    obligation = obligations[0]
+                    if obligation.due > day_start:
                         break
-                    refused.add(chosen)
-                    continue
-                attempt(chosen, day_start, day)
+                    heapq.heappop(obligations)
+                    if obligation.due >= scenario.exam_at:
+                        continue
+                    attempt(obligation.card_id, day_start, day)
 
-            # 3. Obligations that fall later on this same study day.
-            while has_capacity(remaining_today) and obligations:
-                obligation = obligations[0]
-                due_day = self._calendar.study_day(obligation.due)
-                if due_day > day:
+                # 2. Policy-selected extra reviews, all at the day-start instant.
+                refused: set[str] = set()
+                while has_capacity(remaining_today):
+                    available = index.available & objective_ids
+                    if not available:
+                        break
+                    context = PolicyContext(
+                        now=day_start,
+                        study_day=day,
+                        eligible_card_ids=available,
+                        remaining_today=remaining_today,
+                        remaining_total=total_remaining,
+                        view=index.view(day_start, day),
+                    )
+                    chosen = policy.choose(context)
+                    if chosen is None:
+                        break
+                    if chosen not in states:
+                        raise InvalidScenario(
+                            f"policy selected unknown card {chosen!r}"
+                        )
+                    if chosen not in available:
+                        if chosen in refused:
+                            break
+                        refused.add(chosen)
+                        continue
+                    attempt(chosen, day_start, day)
+
+                # 3. Obligations that fall later on this same study day.
+                while has_capacity(remaining_today) and obligations:
+                    obligation = obligations[0]
+                    due_day = self._calendar.study_day(obligation.due)
+                    if due_day > day:
+                        break
+                    heapq.heappop(obligations)
+                    at = obligation.due if due_day == day else day_start
+                    if at >= scenario.exam_at:
+                        continue
+                    attempt(obligation.card_id, at, day)
+
+                if used_today:
+                    attempts_by_day[day] = used_today
+                if total_remaining is not None and total_remaining <= 0:
                     break
-                heapq.heappop(obligations)
-                at = obligation.due if due_day == day else day_start
-                if at >= scenario.exam_at:
-                    continue
-                attempt(obligation.card_id, at, day)
-
-            if used_today:
-                attempts_by_day[day] = used_today
-            if total_remaining is not None and total_remaining <= 0:
-                break
+        except _BudgetStop as stop:
+            termination_reason = stop.reason
+            truncated = True
+            if used_today and current_day is not None:
+                attempts_by_day[current_day] = (
+                    attempts_by_day.get(current_day, 0) + used_today
+                )
 
         per_card: dict[str, float] = {}
         weighted = 0.0
@@ -273,6 +317,17 @@ class EventSimulator:
             )
         if not days:
             warnings.append("no_allowed_study_days: no usable study day before the exam.")
+        if termination_reason == "work_unit_budget":
+            warnings.append(
+                f"work_unit_budget: rollout stopped after {work_units} simulated "
+                f"attempt(s) at the per-rollout cap of {work_unit_budget}; the result "
+                "is truncated and is not a full search."
+            )
+        elif termination_reason == "deadline":
+            warnings.append(
+                "deadline: rollout stopped at the wall-clock guard; this result is "
+                "machine-dependent and not reproducible across machines."
+            )
 
         snapshot_fingerprint = snapshot.fingerprint()
         run_id = _run_id(
@@ -288,7 +343,9 @@ class EventSimulator:
             scenario_id=scenario.scenario_id,
             snapshot_fingerprint=snapshot_fingerprint,
             seed=seed,
-            status=ScheduleStatus.FEASIBLE,
+            status=(
+                ScheduleStatus.PARTIAL if truncated else ScheduleStatus.FEASIBLE
+            ),
             engine_id=self.engine_id,
             engine_version=self.engine_version,
             memory_model_id=self._memory.engine_id,
@@ -307,6 +364,9 @@ class EventSimulator:
             grade_counts=grade_counts,
             per_card_recall=per_card,
             warnings=tuple(warnings),
+            termination_reason=termination_reason,
+            truncated=truncated,
+            work_units_used=work_units,
             actions_by_day={
                 day: tuple(card_ids) for day, card_ids in actions_by_day.items()
             },

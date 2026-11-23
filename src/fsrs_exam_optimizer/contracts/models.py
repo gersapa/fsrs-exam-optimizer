@@ -585,13 +585,21 @@ class Replanning:
 
 @dataclass(frozen=True, slots=True)
 class OptimizerOptions:
-    """Engine-neutral options. Unsupported keys are not silently ignored."""
+    """Engine-neutral options. Unsupported keys are not silently ignored.
+
+    ``work_unit_budget`` caps simulated review attempts per rollout and is
+    deterministic. ``deadline_seconds`` is an optional wall-clock guard; a
+    deadline-truncated result is machine-dependent and is labeled as partial.
+    Both default to ``None`` (today's behavior).
+    """
 
     seed: int | None = None
     search_rollouts: int = 1
     evaluation_rollouts: int = 3
     search_seed: int | None = None
     evaluation_seed: int | None = None
+    work_unit_budget: int | None = None
+    deadline_seconds: float | None = None
 
     def __post_init__(self) -> None:
         for name in ("search_rollouts", "evaluation_rollouts"):
@@ -602,6 +610,12 @@ class OptimizerOptions:
             value = getattr(self, name)
             if value is not None and value < 0:
                 raise InvalidScenario(f"{name} must be non-negative")
+        if self.work_unit_budget is not None and int(self.work_unit_budget) < 1:
+            raise InvalidScenario("work_unit_budget must be at least one")
+        if self.deadline_seconds is not None:
+            _finite(self.deadline_seconds, "deadline_seconds", InvalidScenario)
+            if self.deadline_seconds <= 0.0:
+                raise InvalidScenario("deadline_seconds must be positive")
 
 
 @dataclass(frozen=True, slots=True)
@@ -910,10 +924,21 @@ class SimulationResult:
     grade_counts: Mapping[str, int]
     per_card_recall: Mapping[str, float]
     warnings: tuple[str, ...]
+    termination_reason: Literal["completed", "work_unit_budget", "deadline"] = "completed"
+    truncated: bool = False
+    work_units_used: int = 0
     actions_by_day: Mapping[date, tuple[str, ...]] = field(default_factory=dict)
     schema_version: str = SCHEMA_VERSION
 
     def __post_init__(self) -> None:
+        if self.work_units_used < 0:
+            raise InvalidScenario("work_units_used must be non-negative")
+        if self.work_units_used > self.total_attempts:
+            raise InvalidScenario("work_units_used cannot exceed total_attempts")
+        if self.truncated and self.termination_reason == "completed":
+            raise InvalidScenario("a truncated result needs a termination reason")
+        if not self.truncated and self.termination_reason != "completed":
+            raise InvalidScenario("a completed result cannot report a stop reason")
         object.__setattr__(
             self, "attempts_by_day", MappingProxyType(dict(self.attempts_by_day))
         )
@@ -968,6 +993,9 @@ class SimulationResult:
                 for day, card_ids in sorted(self.actions_by_day.items())
             },
             "warnings": list(self.warnings),
+            "termination_reason": self.termination_reason,
+            "truncated": self.truncated,
+            "work_units_used": self.work_units_used,
         }
 
 

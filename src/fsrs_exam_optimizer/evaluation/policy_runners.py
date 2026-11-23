@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+import time
 from collections.abc import Callable
 from datetime import date
 from statistics import stdev
@@ -12,6 +13,7 @@ from ..contracts.models import (
     ExamScenario,
     MemorySnapshot,
     PlannedAction,
+    ScheduleStatus,
     SimulationResult,
 )
 from ..contracts.policy import (
@@ -56,9 +58,21 @@ class SimulatedPolicyEvaluator:
         scenario: ExamScenario,
         policy: PolicyId,
         options: PolicyComparisonOptions,
+        *,
+        deadline_at: float | None = None,
     ) -> PolicyResult:
+        if deadline_at is None and options.deadline_seconds is not None:
+            deadline_at = time.monotonic() + options.deadline_seconds
         simulations: list[SimulationResult] = []
+        stopped_early = False
         for rollout in range(options.evaluation_rollouts):
+            if (
+                rollout > 0
+                and deadline_at is not None
+                and time.monotonic() >= deadline_at
+            ):
+                stopped_early = True
+                break
             simulator = EventSimulator(self._memory, self._grades, self._calendar)
             simulations.append(
                 simulator.simulate(
@@ -66,6 +80,8 @@ class SimulatedPolicyEvaluator:
                     scenario,
                     self._factory(snapshot, scenario),
                     seed=options.evaluation_seed + rollout,
+                    work_unit_budget=options.work_unit_budget,
+                    deadline_at=deadline_at,
                 )
             )
 
@@ -76,16 +92,47 @@ class SimulatedPolicyEvaluator:
         attempts_used = sum(attempts_by_day.values())
         uncertainty = _policy_uncertainty(recalls, options)
         first = simulations[0]
+        truncated = stopped_early or any(result.truncated for result in simulations)
+        work_units_used = sum(result.work_units_used for result in simulations)
+        work_units_allowed = (
+            options.work_unit_budget * len(simulations)
+            if options.work_unit_budget is not None
+            else None
+        )
         warnings = list(first.warnings)
+        for result in simulations[1:]:
+            for warning in result.warnings:
+                if warning not in warnings:
+                    warnings.append(warning)
         if options.evaluation_rollouts > 1:
             warnings.append(
                 "representative_rollout_schedule: the daily schedule is from the "
                 "first evaluation rollout, not an expected plan."
             )
+        if options.work_unit_budget is not None:
+            warnings.append(
+                "work_unit_budget: per-rollout cap of "
+                f"{options.work_unit_budget} simulated attempt(s), applied to every "
+                f"policy; total allowed across {len(simulations)} rollout(s) is "
+                f"{work_units_allowed}."
+            )
+        if options.deadline_seconds is not None:
+            warnings.append(
+                "deadline_seconds: wall-clock guard of "
+                f"{options.deadline_seconds:g}s; a deadline-truncated result is "
+                "machine-dependent and not reproducible across machines."
+            )
+        if truncated:
+            warnings.append(
+                "truncated_result: at least one rollout or the evaluation stopped at "
+                "a budget; this estimate is partial."
+            )
 
         return PolicyResult(
             policy=policy,
-            status=first.status,
+            status=(
+                ScheduleStatus.PARTIAL if truncated else first.status
+            ),
             weighted_recall=_mean(recalls),
             unweighted_recall=_mean(unweighted),
             mean_terminal_recall=_mean(means),
@@ -104,6 +151,8 @@ class SimulatedPolicyEvaluator:
             daily_schedule=_schedule_from(first, scenario),
             warnings=tuple(warnings),
             rollout_recalls=recalls,
+            work_units_used=work_units_used,
+            work_units_allowed=work_units_allowed,
         )
 
 

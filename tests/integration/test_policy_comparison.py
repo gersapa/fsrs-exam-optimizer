@@ -10,6 +10,7 @@ from fsrs_exam_optimizer import (
     NewCardPolicy,
     PolicyComparisonOptions,
     PolicyId,
+    ScheduleStatus,
     UnsupportedCapability,
     compare_policies,
 )
@@ -50,6 +51,63 @@ def test_compare_policies_refuses_new_card_introduction(
     )
     with pytest.raises(UnsupportedCapability):
         compare_policies(_snapshot(), scenario, memory_model=memory_model)
+
+
+def test_work_unit_budget_marks_policy_results_partial(
+    memory_model: FsrsMemoryModel,
+) -> None:
+    options = PolicyComparisonOptions(evaluation_rollouts=2, work_unit_budget=1)
+    comparison = compare_policies(
+        _snapshot(), make_scenario(), options=options, memory_model=memory_model
+    )
+    assert any(
+        "work_unit_budget" in warning for warning in comparison.warnings
+    )
+    for result in comparison.policy_results:
+        if result.policy is PolicyId.NO_REVIEWS:
+            assert result.status is ScheduleStatus.FEASIBLE
+            continue
+        assert result.status is ScheduleStatus.PARTIAL
+        assert result.work_units_allowed == 2
+        assert result.work_units_used is not None
+        assert result.work_units_used <= result.work_units_allowed
+        assert any(
+            "truncated_result" in warning for warning in result.warnings
+        )
+
+
+def test_deadline_marks_policy_results_partial(
+    memory_model: FsrsMemoryModel,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Make the wall-clock guard deterministic: the comparison starts at t=0
+    # with a 1 ms guard, while the simulator sees t=10 s and stops immediately.
+    class _Clock:
+        def __init__(self, value: float) -> None:
+            self.value = value
+
+        def monotonic(self) -> float:
+            return self.value
+
+    monkeypatch.setattr(
+        "fsrs_exam_optimizer.evaluation.policy_comparison.time", _Clock(0.0)
+    )
+    monkeypatch.setattr(
+        "fsrs_exam_optimizer.evaluation.policy_runners.time", _Clock(10.0)
+    )
+    monkeypatch.setattr(
+        "fsrs_exam_optimizer.simulation.events.time", _Clock(10.0)
+    )
+    options = PolicyComparisonOptions(evaluation_rollouts=2, deadline_seconds=0.001)
+    comparison = compare_policies(
+        _snapshot(), make_scenario(), options=options, memory_model=memory_model
+    )
+    assert any("deadline_seconds" in warning for warning in comparison.warnings)
+    for result in comparison.policy_results:
+        if result.policy is PolicyId.NO_REVIEWS:
+            continue
+        assert result.status is ScheduleStatus.PARTIAL
+        assert result.work_units_used == 0
 
 
 def test_compare_no_reviews_and_regular_fsrs(
