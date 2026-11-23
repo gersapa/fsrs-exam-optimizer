@@ -96,7 +96,7 @@ evidence.
 | G1 | **Passed (Gate 1, 2026-11-22).** 4 states × 4 ratings plus adversarial transitions, preview, retrievability, RSD, elapsed, parameter hashes, calendar/DST across six zones, empty step lists, maximum-interval caps, and configuration bounds match 0.4.0; zero-write integration, import boundaries, a provenance-bearing `NO_REVIEWS` result, the ADR-0026 terminal rule for every state, episode-aware attempt budgets, and the original 25k/10-day benchmark are proven. |
 | G2 | **Passed for supported capabilities (SLICE-06).** Forced-path and Hypothesis property tests prove every simulated rating costs one attempt, daily/total caps are never exceeded, blackouts are never reviewed, learning/relearning obligations defer correctly, and forced Again/Good chains behave. Time caps and new-card introduction are refused (`UnsupportedCapability`) rather than approximated. |
 | G3 | **Passed with limitations (POLICY-01–04, GATE-1B, SLICE-08).** All four policies share one contract and the five deltas are computed; A is deterministic and B/C/D are simulated with paired/independent uncertainty. Policy D uses a bounded finite-policy Monte Carlo search with separated search/evaluation seeds. GATE-1B was re-run. Limitations: synthetic data, uncalibrated model, finite search, five-rollout pilot. |
-| G4 | **Not started.** No orchestration capabilities. |
+| G4 | **Passed with limitations (SLICE-09).** Scenario comparison shares one snapshot/model; the workload frontier reports evaluated points, the first feasible point, a bracket, and an explicit infeasible status; new-card allocation is typed unsupported. No certified minimum, no real data. |
 | G5 | **Not started.** No application adapter. |
 
 SLICE-01 evidence: [`tasks/slices/2026-11-22-SLICE-01-readonly-vertical-slice.md`](tasks/slices/2026-11-22-SLICE-01-readonly-vertical-slice.md).
@@ -114,3 +114,4 @@ POLICY-04 evidence: [`tasks/slices/2026-11-22-POLICY-04-full-optimized.md`](task
 GATE-1B evidence: [`tasks/slices/2026-11-23-GATE-1B-four-policy-benchmark.md`](tasks/slices/2026-11-23-GATE-1B-four-policy-benchmark.md).
 SLICE-08 evidence: [`tasks/slices/2026-11-23-SLICE-08-monte-carlo.md`](tasks/slices/2026-11-23-SLICE-08-monte-carlo.md).
 SLICE-07A evidence: [`tasks/slices/2026-11-23-SLICE-07A-synthetic-calibration.md`](tasks/slices/2026-11-23-SLICE-07A-synthetic-calibration.md).
+SLICE-09 evidence: [`tasks/slices/2026-11-23-SLICE-09-orchestration.md`](tasks/slices/2026-11-23-SLICE-09-orchestration.md).

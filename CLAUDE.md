@@ -32,13 +32,13 @@ Carlo rolling-horizon policy optimizer**; it supplies Policy D.
 
 ## Status and authority
 
-- **POLICY-01–04, GATE-1B, SLICE-08, and SLICE-07A are complete (2026-11-23):** all four
-  policies and five comparisons are implemented; Policy D is a bounded Monte Carlo search;
-  SLICE-07A adds chronological splits, a smoothed state/step grade fit, held-out
-  log-loss/Brier/reliability bins, and a synthetic-only artifact. GATE-1B primary
-  `E_D−E_B` +391.83 [383.66, 400.01]. **428 per-slice/property/statistical tests, 5 performance
-  tests, and 2 GATE-1B tests pass**; ruff and mypy are clean. There is **no CI** and no
-  real-data calibration. See [`docs/tasks/slices/`](docs/tasks/slices/README.md).
+- **POLICY-01–04, GATE-1B, SLICE-08, SLICE-07A, and SLICE-09 are complete (2026-11-23):** all
+  four policies and five comparisons are implemented; Policy D is bounded Monte Carlo; synthetic
+  calibration, scenario comparison, and an evaluated workload frontier exist; new-card
+  allocation is typed unsupported. **444 per-slice/property/statistical tests, 5 performance
+  tests, and 2 GATE-1B tests pass**; ruff and mypy are clean. There is **no CI**, no
+  rolling-replan implementation, and no real-data calibration. See
+  [`docs/tasks/slices/`](docs/tasks/slices/README.md).
 - **SLICE-00 interface verification is complete and re-verified (SLICE-00R, 2026-11-22)** at
   the commits above, including `fsrs-full` 0.4.0. See
   [`docs/tasks/slices/2026-11-22-SLICE-00-verification.md`](docs/tasks/slices/2026-11-22-SLICE-00-verification.md)
@@ -80,11 +80,10 @@ Full text, rationale, and links: [`docs/architecture/00_INVARIANTS.md`](docs/arc
 ## Public capabilities
 
 `optimize_schedule` supports the greedy engine and the bounded `monte_carlo` engine;
-`no_extra_reviews` is the `NO_REVIEWS` evaluator. `compare_policies` is implemented for all four
-policies; `calibrate_grade_model` is available for synthetic validation only. `compare_scenarios`,
-`find_minimum_workload`, `optimize_new_card_allocation`, and `rolling_replan` remain design-level
-versioned contracts. A new-card request without a pool or first-learning model returns
-`unsupported`/`insufficient_data`, never fabricated gains.
+`no_extra_reviews` is the `NO_REVIEWS` evaluator. `compare_policies`, `compare_scenarios`, and
+`find_minimum_workload` are implemented; `optimize_new_card_allocation` returns typed
+unsupported; `rolling_replan` remains a design-level contract.
+`calibrate_grade_model` is available for synthetic validation only.
 **Detail:** [`docs/architecture/02_CONTRACTS.md`](docs/architecture/02_CONTRACTS.md).
 
 ## Benchmark

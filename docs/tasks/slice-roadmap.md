@@ -12,16 +12,15 @@ date: "2026-11-22"
 and requires APP-PIN-01 re-verification before any app adapter work. `fsrs-full` @ `70d897e`
 (0.4.0), both `master`. See [`../PROJECT-INITIALIZATION-REPORT.md`](../PROJECT-INITIALIZATION-REPORT.md).
 
-**Current milestone:** SLICE-09 policy-aware orchestration next; SLICE-07A synthetic
-calibration is complete. The detailed plan is
-[`four-policy-implementation-plan.md`](four-policy-implementation-plan.md). Real calibration
-(SLICE-07B) remains blocked on reset-safe history.
+**Current milestone:** SLICE-10 rolling replanning next; SLICE-09 orchestration is complete.
+The detailed plan is [`four-policy-implementation-plan.md`](four-policy-implementation-plan.md).
+Real calibration (SLICE-07B) remains blocked on reset-safe history.
 **Active workstreams:** none.
-**Last evidence:** SLICE-07A synthetic calibration
-([`slices/2026-11-23-SLICE-07A-synthetic-calibration.md`](slices/2026-11-23-SLICE-07A-synthetic-calibration.md)):
-428 per-slice/property/statistical tests, 5 performance tests, and 2 GATE-1B tests pass;
-chronological splits, smoothed state/step grade fit, held-out log loss/Brier, reliability bins,
-artifact round-trip, and synthetic-only labelling are verified.
+**Last evidence:** SLICE-09 orchestration
+([`slices/2026-11-23-SLICE-09-orchestration.md`](slices/2026-11-23-SLICE-09-orchestration.md)):
+444 per-slice/property/statistical tests, 5 performance tests, and 2 GATE-1B tests pass;
+scenario comparison, evaluated workload frontier with `E_D−E_B` default, and typed new-card
+refusal are implemented.
 
 ## Milestones
 
@@ -57,8 +56,8 @@ artifact round-trip, and synthetic-only labelling are verified.
 | SLICE-07 | Grade/relearning behavior model with calibration report | REQ-BEH-001, ADR-0019 | **Blocked — needs reset-safe history or an explicit synthetic-calibration decision** |
 | SLICE-07A | Synthetic calibration pipeline validation (explicitly not personalized) | REQ-BEH-001, ADR-0019 | **Complete** |
 | SLICE-08 | Monte Carlo policy search for `FULLY_OPTIMIZED`; paired four-policy comparison | ADR-0002, ADR-0018, ADR-0029 | **Complete** |
-| SLICE-09 | Orchestration: scenarios, frontier, allocation, all per policy | REQ-API-002..004, ADR-0029 | **Next** |
-| SLICE-10 | Rolling replanning with progress ledger | REQ-API-005, ADR-0008 | Planned |
+| SLICE-09 | Orchestration: scenarios, frontier, allocation, all per policy | REQ-API-002..004, ADR-0029 | **Complete** |
+| SLICE-10 | Rolling replanning with progress ledger | REQ-API-005, ADR-0008 | **Next** |
 | SLICE-11 | Optional application adapter and live-mode ADR | ADR-0013 | Future |
 
 ## Transition
@@ -85,7 +84,8 @@ removed at live cutover.
 9. GATE-1B — **passed with limitations**; paired four-policy benchmark, 5 rollouts.
 10. SLICE-08 — **complete**; bounded Monte Carlo Policy D with held-out evaluation.
 11. SLICE-07A — **complete**; synthetic calibration pipeline validation, explicitly not personalized.
-12. SLICE-09 — policy-aware scenarios, frontier, allocation; then SLICE-10 and SLICE-07B when data allows.
+12. SLICE-09 — **complete**; policy-aware scenarios, evaluated frontier, typed allocation refusal.
+13. SLICE-10 — rolling replanning with progress ledger; then SLICE-07B when data allows.
 
 In parallel, APP-PIN-01 re-verifies the app at `58336d6` before any Phase 2 adapter work. The
 detailed sequence is in [`four-policy-implementation-plan.md`](four-policy-implementation-plan.md).
@@ -127,6 +127,6 @@ uv run pytest tests/performance -m slow
 uv run pytest tests/performance/test_four_policy_benchmark.py -m gate1b
 ```
 
-Per-slice gate: 428 passed. Performance: 5; GATE-1B: 2. GATE-1B primary (Monte Carlo D) took
+Per-slice gate: 444 passed. Performance: 5; GATE-1B: 2. GATE-1B primary (Monte Carlo D) took
 391.7 s; legacy 207.6 s. Records of completed slices are appended to
 [`slices/`](slices/README.md).

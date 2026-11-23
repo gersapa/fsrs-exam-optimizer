@@ -9,16 +9,14 @@
 > schema `0.1.0` (SLICE-03). `BaselineForecast` carries its own schema, deterministic run ID,
 > explicit `baseline`/`denominator` labels, and full engine/model/parameter/snapshot provenance
 > (SLICE-04). `SimulationResult` and the `GradeModel`/`Policy` ports are implemented for
-> simulation (SLICE-06). **POLICY-01–04 (2026-11-22)** implement policy identity/comparison,
-> `REGULAR_FSRS`, `FSRS_PLUS_OPTIMIZED`, and a greedy `FULLY_OPTIMIZED`; the default
-> `compare_policies` returns all four results and five comparisons. `POLICY_SCHEMA_VERSION` is
-> `0.2.0`. Monte Carlo replacement of Policy D and the four-policy benchmark remain pending.
-> The remaining capabilities (`compare_scenarios`,
-> `find_minimum_workload`, `optimize_new_card_allocation`, `rolling_replan`) are not
-> implemented. Field names in code are additive-safe versions of this proposal; JSON Schema
-> files do not exist yet. Current code still exposes the legacy `baseline` field and
-> `no_extra_reviews` only; the canonical `policies` field, `PolicyComparison`, and canonical
-> policy IDs are specified for POLICY-01.
+> simulation (SLICE-06). **POLICY-01–04, GATE-1B, SLICE-08, SLICE-07A, and SLICE-09
+> (2026-11-23)** implement policy identity/comparison, all four policies, bounded Monte Carlo
+> Policy D, synthetic calibration DTOs, scenario comparison, and an evaluated workload
+> frontier. The default `compare_policies` returns all four results and five comparisons;
+> `optimize_new_card_allocation` is typed unsupported. `POLICY_SCHEMA_VERSION` is `0.2.0`.
+> Only `rolling_replan` remains unimplemented. Field names in code are additive-safe versions
+> of this proposal; JSON Schema files do not exist yet. Policy selection remains a
+> `compare_policies` argument; `ExamScenario` retains its legacy optional `baseline` field.
 >
 > **Verified against both siblings on 2026-11-22 (SLICE-00).** The DTOs map to the current
 > schema with four corrections: (1) `deck_id`/`tags` come from the `browser_cards` projection,
