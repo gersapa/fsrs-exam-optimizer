@@ -8,14 +8,79 @@ date: "2026-11-22"
 
 - **Status:** Open
 - **Date:** 2026-11-22
+- **Proposal added:** 2026-11-23. This is decision material, not an accepted choice.
+
+## Context
+
+The current simulator rejects `daily_time_cap_seconds` and `total_time_cap_seconds` with
+`UnsupportedCapability`. `ProgressLedger.seconds_used_by_study_day` is recorded but does not
+constrain a plan. There is still no verified duration distribution for reviews or
+learning/relearning attempts.
+
+A time budget is harder than an attempt budget because cost is known only after the grade and
+the transition. Admission must be conservative without pretending a completed review took zero
+time.
 
 ## Options
 
-1. Admit a sampled cost at a conservative upper quantile.
-2. Use a deterministic estimate with a runtime guard.
-3. Schedule sequentially and stop before the next attempt would exceed the cap.
+### Option 1 — Conservative upper-quantile admission
 
-## Acceptance
+Before an attempt, require an estimated upper bound (for example a high quantile of the cost
+distribution) to fit the remaining daily and total time. If it does not fit, stop the day.
 
-No realized cap violation in tests. If no usable duration model exists, return
-`UnsupportedCapability` unless an explicit fallback is enabled.
+- Never violates the realized cap if the upper bound is valid.
+- May leave usable capacity unused and can stop early on uncertain estimates.
+- Needs a defensible duration model and quantile choice.
+
+### Option 2 — Deterministic estimate with a runtime guard
+
+Admit using a point estimate; if the realized duration would exceed the cap, stop before the
+next attempt and record the attempted-but-not-completed state according to a declared rule.
+
+- Uses capacity more fully in expectation.
+- Requires an explicit semantics for an attempt that starts but cannot finish; that is a real
+  user-facing event, not a simulation detail.
+- Risk of cap violation if the guard is applied after the cost is already incurred.
+
+### Option 3 — Sequential stop-before-next
+
+Process actions in order and admit the next attempt only if its modeled cost fits; otherwise
+stop the day. No precomputed schedule is treated as guaranteed.
+
+- Simple and honest for an advisory plan.
+- Still needs a cost model; without one, must fail closed.
+- May interact with learning/relearning steps that cannot be deferred.
+
+### Option 4 — Hybrid (recommended when a model exists)
+
+Use a deterministic estimate for ordering/admission, a conservative guard for the hard cap,
+and an explicit fallback flag when no duration model exists. Never silently convert a time cap
+into an attempt-only cap.
+
+## Recommendation (proposal, not accepted)
+
+Keep time caps **unsupported by default** in v0. Enable them only after a duration model is
+verified, using sequential stop-before-next admission plus a conservative guard. If a scenario
+requests time caps without a model and without an explicit fallback, return
+`UnsupportedCapability`. This preserves the current truthful behavior.
+
+## Decision questions for the owner
+
+1. Is the time cap a hard user-facing limit or a planning target?
+2. What duration model and upper quantile are acceptable?
+3. What happens when an attempt starts but cannot complete within the cap?
+4. Does a daily time cap or a total time cap take precedence when both are set?
+5. Is a fallback mode allowed, and what does it disclose?
+6. Should time used by abandoned/cancelled attempts count?
+
+## Library implications
+
+The simulator needs a duration/cost port and an admission policy; `PolicyResult` already has
+`time_used_seconds`/`time_allowed_seconds`. `ProgressLedger.seconds_used_by_study_day` can then
+reduce remaining time caps. Until this ADR is accepted, the current typed refusal is the safe
+behavior.
+
+## Consequences of leaving this open
+
+Time-cap scenarios remain unsupported; attempt-based planning, rolling replanning, and the
+four-policy comparison continue unchanged.

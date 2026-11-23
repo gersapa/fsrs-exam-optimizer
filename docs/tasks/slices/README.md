@@ -58,6 +58,7 @@ Slice NN — <name>
 | [2026-11-23-SLICE-10C-release-hygiene.md](2026-11-23-SLICE-10C-release-hygiene.md) | Complete — version/dependency/docs-index invariants |
 | [2026-11-23-ADR-0013-proposal.md](2026-11-23-ADR-0013-proposal.md) | Complete — live-mode options; ADR-0013 remains open |
 | [2026-11-23-ADR-0014-proposal.md](2026-11-23-ADR-0014-proposal.md) | Complete — replan-cadence options; ADR-0014 remains open |
+| [2026-11-23-ADR-0015-proposal.md](2026-11-23-ADR-0015-proposal.md) | Complete — time-budget options; ADR-0015 remains open |
 | [2026-11-23-APP-PIN-01-reverification.md](2026-11-23-APP-PIN-01-reverification.md) | Complete — app re-verified at `2e86b2c`; re-pin pending owner approval |
 
 Records dated before FE DE ERRATAS 001 use the legacy baseline names (`NO_EXTRA_REVIEWS`,

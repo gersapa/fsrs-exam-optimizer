@@ -131,6 +131,7 @@ entry point.
 | [tasks/slices/2026-11-23-SLICE-10C-release-hygiene.md](tasks/slices/2026-11-23-SLICE-10C-release-hygiene.md) | SLICE-10C release-metadata and docs-index evidence |
 | [tasks/slices/2026-11-23-ADR-0013-proposal.md](tasks/slices/2026-11-23-ADR-0013-proposal.md) | ADR-0013 live-mode options proposal |
 | [tasks/slices/2026-11-23-ADR-0014-proposal.md](tasks/slices/2026-11-23-ADR-0014-proposal.md) | ADR-0014 replan-cadence options proposal |
+| [tasks/slices/2026-11-23-ADR-0015-proposal.md](tasks/slices/2026-11-23-ADR-0015-proposal.md) | ADR-0015 time-budget options proposal |
 | [tasks/slices/2026-11-23-APP-PIN-01-reverification.md](tasks/slices/2026-11-23-APP-PIN-01-reverification.md) | APP-PIN-01 application re-verification |
 
 ## Contracts
