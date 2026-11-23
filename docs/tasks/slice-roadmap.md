@@ -127,8 +127,9 @@ ADR-0011 is superseded by ADR-0029. ADR-0012 (fuzz), ADR-0015 (time admission), 
 cards), ADR-0018 (compute budget), ADR-0019 (model pooling), and ADR-0022 (exam time
 resolution) remain open. ADR-0013 now has an options proposal (advisory app-owned ledger first,
 explicit optimizer session second) but remains open and blocks live integration. ADR-0014 now
-has a hybrid-cadence proposal but remains open. None blocks POLICY-01..04 or the read-only
-adapter; ADR-0015 and ADR-0016 block time-cap and new-card policy variants respectively.
+has a hybrid-cadence proposal but remains open. ADR-0015 now has a time-admission proposal but
+remains open. None blocks POLICY-01..04 or the read-only adapter; ADR-0015 and ADR-0016 block
+time-cap and new-card policy variants respectively.
 
 ## Verification baseline
 
