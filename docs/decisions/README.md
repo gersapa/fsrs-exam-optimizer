@@ -22,21 +22,25 @@ only as provenance.
 | [ADR-0009](0009-baseline-comparisons.md) | Compare lowest-RSD, greedy gain/cost, and standard policy | Accepted | Verify the value of MC beyond simple heuristics |
 | [ADR-0010](0010-no-migration-v0.md) | No database migration for the first offline v0 | Accepted | Existing logging is reportedly sufficient |
 | [ADR-0012](0012-scheduling-fuzz.md) | Deterministic fuzz off for comparisons; a labeled sensitivity preview is a future slice | Accepted (2026-11-23) | Reproducible, comparable policy results |
-| [ADR-0017](0017-weighted-objective.md) | Equal weights (`w = 1`) in v0; explicit auditable weights are future work | Accepted (2026-11-23) | No trusted weight source yet |
-| [ADR-0022](0022-exam-time-resolution.md) | Study-day resolution at the exam instant, disclosed in warnings | Accepted (2026-11-23) | Matches the authoritative engine; exact-time work deferred |
+| [ADR-0013](0013-live-submission-mode.md) | Advisory mode with an app-owned ledger first; a direct optimizer session is required later | Accepted (2026-11-23) | Lowest-risk path; explicit session is the later target |
+| [ADR-0014](0014-replan-cadence.md) | Cheap next-card shortcut plus periodic full replans | Accepted (2026-11-23) | Freshness without blocking the next card |
 | [ADR-0015](0015-time-budget-admission.md) | Time caps unsupported in v0; the admission feature is deferred for review | Accepted (2026-11-23) | No verified duration model; truthful refusal |
 | [ADR-0016](0016-new-card-model.md) | No new-card introduction in v0; allocation stays typed unsupported | Accepted (2026-11-23) | No pool, first-learning model, or agreed denominator |
+| [ADR-0017](0017-weighted-objective.md) | Equal weights (`w = 1`) in v0; explicit auditable weights are future work | Accepted (2026-11-23) | No trusted weight source yet |
+| [ADR-0018](0018-compute-budget.md) | Deterministic work-unit budget plus an optional app-configured time guard | Accepted (2026-11-23) | Reproducible caps; honest partial results |
 | [ADR-0019](0019-model-pooling-calibration.md) | Generic uncalibrated fallback now; per-user fitting deferred | Accepted (2026-11-23) | No reset-safe populated history; no personal claim |
+| [ADR-0020](0020-validation-strategy.md) | Staged evidence: offline, shadow, then optional randomized comparison | Accepted (2026-11-23) | Never overclaim from simulation |
+| [ADR-0022](0022-exam-time-resolution.md) | Study-day resolution at the exam instant, disclosed in warnings | Accepted (2026-11-23) | Matches the authoritative engine; exact-time work deferred |
 
 ## Open decisions to resolve before freezing API v1
 
 | ID | Decision | Status |
 |---|---|---|
 | [ADR-0011](0011-baseline-definitions.md) | Baseline definitions | Superseded by ADR-0029 |
-| [ADR-0013](0013-live-submission-mode.md) | Real submission mode and budget authority | Open — options proposal added 2026-11-23; decision required |
-| [ADR-0014](0014-replan-cadence.md) | Replan cadence | Open — options proposal added 2026-11-23; decision required |
-| [ADR-0018](0018-compute-budget.md) | Compute budget and performance envelope | Open — options proposal added 2026-11-23; decision required |
-| [ADR-0020](0020-validation-strategy.md) | Validation strategy | Open — options proposal added 2026-11-23; decision required |
+
+**No decision is open as of 2026-11-23.** Deferred follow-ups — fuzz sensitivity preview,
+time-budget admission, per-user calibration, and a direct optimizer session — are tracked in
+the roadmap and their accepted ADRs; they are not open decisions.
 
 ## Repository-boundary decisions
 

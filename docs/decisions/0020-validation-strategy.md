@@ -1,14 +1,27 @@
 ---
 title: "ADR-0020 — Validation strategy"
-status: "Open"
+status: "Accepted"
 date: "2026-11-22"
 ---
 
 # ADR-0020 — Validation strategy
 
-- **Status:** Open
-- **Date:** 2026-11-22
-- **Proposal added:** 2026-11-23. This is decision material, not an accepted choice.
+- **Status:** Accepted (2026-11-23; Option 4)
+- **Proposal added:** 2026-11-23. The decision below is the owner's choice.
+
+## Decision (2026-11-23)
+
+**Option 4 — staged hybrid evidence.**
+
+- Stage 1: offline correctness and synthetic benchmarks (current; GATE-1B is the strongest
+  current evidence and is explicitly synthetic).
+- Stage 2: shadow evaluation beside normal scheduling, without changing what the user reviews;
+  compare predicted and observed near-exam recall at checkpoints. Confounded by the normal
+  schedule, so it tests calibration and ranking, not causal benefit.
+- Stage 3: opt-in randomized or quasi-experimental comparison only where feasible and ethical;
+  it needs consent, a pre-registered endpoint, sample-size planning, and a stopping rule.
+- Claims never exceed the stage reached. Simulation alone never justifies a real-recall claim;
+  negative and null results are reported.
 
 ## Context
 

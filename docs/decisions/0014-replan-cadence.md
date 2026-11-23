@@ -1,14 +1,28 @@
 ---
 title: "ADR-0014 — Replan cadence"
-status: "Open"
+status: "Accepted"
 date: "2026-11-22"
 ---
 
 # ADR-0014 — Replan cadence
 
-- **Status:** Open
-- **Date:** 2026-11-22
-- **Proposal added:** 2026-11-23. This is decision material, not an accepted choice.
+- **Status:** Accepted (2026-11-23; Option 4 hybrid)
+- **Proposal added:** 2026-11-23. The decision below is the owner's choice.
+
+## Decision (2026-11-23)
+
+**Option 4 — cheap next-card decisions with periodic full replans.**
+
+- After each real rating: update the ledger, re-check eligibility and snapshot freshness, and
+  choose the next card with a cheap surrogate (existing plan order, greedy gain, or Policy B
+  ordering). The next card never waits for a full Monte Carlo search.
+- Run a full `rolling_replan` asynchronously at study-day start, on an explicit user request,
+  after a material snapshot/scenario change, and/or after a bounded number of attempts.
+- If a full replan is running, serve the last safe plan only after re-validation; if it is
+  stale or the budget is exhausted, fall back to ordinary due scheduling.
+- Explicit service targets (next-card latency, full-replan budget/timeout, maximum plan age)
+  are app-side settings to be fixed before SLICE-11. The library remains cadence-agnostic and
+  runs no background service.
 
 ## Context
 
