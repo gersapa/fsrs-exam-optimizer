@@ -1,7 +1,7 @@
 ---
 title: "Contract assets"
-status: "Draft"
-date: "2026-11-22"
+status: "Active"
+date: "2026-11-23"
 ---
 
 # Contract assets
@@ -11,27 +11,32 @@ contract description is [`../architecture/02_CONTRACTS.md`](../architecture/02_C
 
 | Asset | Purpose | Status |
 |---|---|---|
-| [`examples/snapshot.json`](examples/snapshot.json) | Synthetic `MemorySnapshot` payload | Parsed and round-trip-tested; fingerprint pinned |
-| [`examples/policy_comparison.json`](examples/policy_comparison.json) | Illustrative `PolicyComparison` shape | Draft; structure follows POLICY-01, null values, no run occurred |
-| [`examples/scenario.json`](examples/scenario.json) | Illustrative `ExamScenario` payload | Draft, not validated against a schema |
-| [`examples/result.json`](examples/result.json) | Illustrative `ScheduleResult` payload | Draft; intentionally incomplete (no run occurred) |
-| `schemas/` | JSON Schema files for v1 DTOs | **Not created**; requires implementation |
+| [`examples/snapshot.json`](examples/snapshot.json) | Synthetic `MemorySnapshot` payload | Parsed and round-trip-tested; validated against the schema |
+| [`examples/policy_comparison.json`](examples/policy_comparison.json) | `PolicyComparison` payload | Generated from current code; validated against the schema |
+| [`examples/scenario.json`](examples/scenario.json) | `ExamScenario` payload | Generated from current code; validated against the schema |
+| [`examples/result.json`](examples/result.json) | `ScheduleResult` payload | Generated from a synthetic greedy run; validated against the schema |
+| [`schemas/memory_snapshot.schema.json`](schemas/memory_snapshot.schema.json) | JSON Schema for `MemorySnapshot.to_dict()` (schema `0.1.0`) | Active |
+| [`schemas/exam_scenario.schema.json`](schemas/exam_scenario.schema.json) | JSON Schema for `ExamScenario.to_dict()` | Active |
+| [`schemas/schedule_result.schema.json`](schemas/schedule_result.schema.json) | JSON Schema for `ScheduleResult.to_dict()` (schema `0.1.0`) | Active |
+| [`schemas/policy_comparison.schema.json`](schemas/policy_comparison.schema.json) | JSON Schema for `PolicyComparison.to_dict()` (schema `0.2.0`) | Active |
 
 The Python DTOs exist since SLICE-01 in `src/fsrs_exam_optimizer/contracts/models.py`.
 POLICY-01 adds the policy contracts in `contracts/policy_ids.py` and `contracts/policy.py`.
 `MemorySnapshot.to_dict()` / `MemorySnapshot.from_dict()` implement the snapshot contract
-(SLICE-03), and `tests/contract/test_snapshot_roundtrip.py` validates the example. The
-scenario and policy-comparison examples are **illustrative** and not generated from current
-code; the result example remains an unvalidated draft. Creating `schemas/` is still a
-documentation gap.
+(SLICE-03). The scenario, result, and policy-comparison examples are now generated from the
+current `to_dict()` output and validated against the schemas in
+`tests/contract/test_json_schemas.py`; they remain illustrative, never empirical.
 
 ## Rules
 
-- Examples are illustrative, never empirical forecasts and never real user data.
+- Examples are synthetic, never empirical forecasts and never real user data.
 - Policy names and comparison values follow ADR-0029; `policy_comparison.json` shows the
   required four-policy shape and the five comparisons, with the primary `optimized_vs_regular`.
-- When a schema is frozen, add the JSON Schema here and a contract test that validates every
-  example.
-- Additive changes are minor versions; changed attempt/objective semantics are major.
-- `examples/result.json` must be reconciled with the full `ScheduleResult` field list in
-  `02_CONTRACTS.md` before schema v1 is declared stable (tracked as a documentation gap).
+- **Schema v1 candidate is frozen for the four core payloads.** Additive changes are allowed by
+  the schemas (`additionalProperties: true`); removing or retyping a field requires a new schema
+  version and a contract note.
+- Changed attempt/objective semantics are still a breaking major change.
+- Every example must validate against its schema; run
+  `uv run pytest tests/contract/test_json_schemas.py`.
+- `BaselineForecast` has no JSON Schema yet; it is a candidate for the next contract increment.
+

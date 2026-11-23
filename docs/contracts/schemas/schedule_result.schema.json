@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fsrs-exam-optimizer/contracts/schedule_result-0.1.0.schema.json",
+  "title": "ScheduleResult",
+  "description": "Canonical JSON object emitted by ScheduleResult.to_dict() at schema 0.1.0. Additive fields are allowed.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "schema_version",
+    "run_id",
+    "scenario_id",
+    "snapshot_fingerprint",
+    "status",
+    "engine_id",
+    "engine_version",
+    "memory_model_id",
+    "memory_model_version",
+    "seed",
+    "exam_at",
+    "daily_plan",
+    "predictions",
+    "warnings",
+    "diagnostics",
+    "quality"
+  ],
+  "properties": {
+    "schema_version": { "const": "0.1.0" },
+    "run_id": { "type": "string", "minLength": 1 },
+    "scenario_id": { "type": "string", "minLength": 1 },
+    "snapshot_fingerprint": { "type": "string", "minLength": 1 },
+    "status": {
+      "enum": [
+        "feasible",
+        "infeasible",
+        "partial",
+        "unsupported",
+        "stale",
+        "insufficient_data"
+      ]
+    },
+    "engine_id": { "type": "string", "minLength": 1 },
+    "engine_version": { "type": "string", "minLength": 1 },
+    "memory_model_id": { "type": "string", "minLength": 1 },
+    "memory_model_version": { "type": "string", "minLength": 1 },
+    "seed": { "type": ["integer", "null"] },
+    "exam_at": { "type": "string", "format": "date-time" },
+    "daily_plan": { "type": "array", "items": { "$ref": "#/$defs/daily_plan" } },
+    "predictions": { "$ref": "#/$defs/predictions" },
+    "warnings": { "type": "array", "items": { "type": "string" } },
+    "diagnostics": { "type": "object" },
+    "quality": { "type": "object" }
+  },
+  "$defs": {
+    "planned_action": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["card_id", "action_type", "priority", "estimated_marginal_gain"],
+      "properties": {
+        "card_id": { "type": "string", "minLength": 1 },
+        "action_type": { "const": "review" },
+        "priority": { "type": "integer", "minimum": 1 },
+        "estimated_marginal_gain": { "type": ["number", "null"] }
+      }
+    },
+    "daily_plan": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "study_date",
+        "planned_actions",
+        "expected_attempts",
+        "attempt_cap",
+        "remaining_budget",
+        "contingency"
+      ],
+      "properties": {
+        "study_date": { "type": "string", "format": "date" },
+        "planned_actions": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/planned_action" }
+        },
+        "expected_attempts": { "type": "integer", "minimum": 0 },
+        "attempt_cap": { "type": ["integer", "null"], "minimum": 0 },
+        "remaining_budget": { "type": ["integer", "null"], "minimum": 0 },
+        "contingency": { "type": "string" }
+      }
+    },
+    "predictions": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "estimate_kind",
+        "baseline",
+        "denominator",
+        "no_extra_review_weighted_recall",
+        "no_extra_review_unweighted_recall",
+        "optimized_weighted_recall",
+        "optimized_unweighted_recall",
+        "delta_weighted_recall",
+        "delta_fraction_of_baseline",
+        "mean_terminal_recall",
+        "eligible_cards",
+        "unlearned_cards",
+        "cards_not_selected"
+      ],
+      "properties": {
+        "estimate_kind": {
+          "enum": ["deterministic_good_proxy", "monte_carlo"]
+        },
+        "baseline": { "const": "no_extra_reviews" },
+        "denominator": { "const": "all_eligible_cards" },
+        "no_extra_review_weighted_recall": { "type": "number" },
+        "no_extra_review_unweighted_recall": { "type": "number" },
+        "optimized_weighted_recall": { "type": "number" },
+        "optimized_unweighted_recall": { "type": "number" },
+        "delta_weighted_recall": { "type": "number" },
+        "delta_fraction_of_baseline": { "type": ["number", "null"] },
+        "mean_terminal_recall": { "type": "number" },
+        "eligible_cards": { "type": "integer", "minimum": 0 },
+        "unlearned_cards": { "type": "integer", "minimum": 0 },
+        "cards_not_selected": { "type": "integer", "minimum": 0 }
+      }
+    }
+  }
+}
