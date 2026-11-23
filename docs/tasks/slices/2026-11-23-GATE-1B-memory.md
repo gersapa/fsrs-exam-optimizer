@@ -64,3 +64,9 @@ uv run pytest tests/performance/test_four_policy_benchmark.py -m gate1b -k memor
 ## Status
 
 **Complete.** Timing and Python memory have both been measured for GATE-1B.
+
+**Correction (2026-11-23, clean release run):** the staggered wall-clock failure recorded here
+was environment-sensitive. A quiet-machine run passed all three GATE-1B tests — staggered
+454.5 s (< 600), legacy 190.5 s (< 240), memory proxy 55.5 MiB — and a five-rollout memory
+profile measured 61.7 MiB, with identical policy numbers. See
+[`GATE-1B-RELEASE-RUN`](2026-11-23-GATE-1B-release-run.md).
