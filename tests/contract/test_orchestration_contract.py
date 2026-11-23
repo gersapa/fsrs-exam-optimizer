@@ -23,6 +23,8 @@ def test_orchestration_names_are_exported() -> None:
         "compare_scenarios",
         "find_minimum_workload",
         "optimize_new_card_allocation",
+        "rolling_replan",
+        "ProgressLedger",
         "ScenarioComparison",
         "WorkloadFrontier",
         "WorkloadTarget",

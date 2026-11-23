@@ -73,7 +73,7 @@ and decision policy `π`:
 | REQ-API-002 | `compare_scenarios(snapshot, scenarios, *, engine_id, options) -> ScenarioComparison` | Paired, seeded comparison with intervals |
 | REQ-API-003 | `find_minimum_workload(snapshot, target, search_space, *, engine_id, options) -> WorkloadFrontier` | Infeasible target returns typed status |
 | REQ-API-004 | `optimize_new_card_allocation(...) -> AllocationResult` | Missing pool/model returns `unsupported`/`insufficient_data` |
-| REQ-API-005 | `rolling_replan(snapshot, scenario, progress, *, engine_id, options) -> ScheduleResult` | Future-only changes; idempotent ledger |
+| REQ-API-005 | `rolling_replan(snapshot, scenario, progress, *, policies, options) -> PolicyComparison` (ADR-0030) | Future-only changes; idempotent ledger; stale snapshot rejected |
 | REQ-MEM-001 | FSRS-6 authority through `MemoryModel` adapter | Parity for all ratings/states vs `fsrs_core` |
 | REQ-SIM-001 | Read-only event simulation | Zero writes; immutable inputs |
 | REQ-BUD-001 | Hard all-attempt budgets (daily, total, optional time) | No simulated day exceeds any cap |
@@ -95,11 +95,11 @@ and decision policy `π`:
 
 | ID | Gap |
 |---|---|
-| G-001 | SLICE-01–06 implement A and a greedy D prototype; `REGULAR_FSRS`, `FSRS_PLUS_OPTIMIZED`, and `compare_policies` are not implemented (POLICY-01..04). |
+| G-001 | Four policies, five comparisons, `compare_policies`, orchestration, and rolling replanning are implemented (2026-11-23); the application adapter and real-data calibration remain. |
 | G-002 | Real-profile review coverage is unverified (audit database was empty). |
-| G-003 | Calibrated grade model and Monte Carlo search are absent; the event simulator and fallback grade model exist. |
+| G-003 | Only synthetic calibration is validated; no real fitted grade model. Bounded Monte Carlo Policy D and the fallback grade model exist. |
 | G-004 | Requirement IDs were backfilled on 2026-11-22; traceability to tests is partial. |
-| G-005 | Gate 1 passed only for A vs greedy D; GATE-1B four-policy benchmark is pending. |
+| G-005 | GATE-1B passed with limitations; no policy-superiority claim is established. No CI exists. |
 
 ## Classification of variables
 

@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import json
 import math
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from datetime import date, datetime
+from hashlib import sha256
 from types import MappingProxyType
 from typing import Literal
 
@@ -187,9 +190,100 @@ class AllocationResult:
         }
 
 
+@dataclass(frozen=True, slots=True)
+class ProgressLedger:
+    """Actual completed reviews and consumed capacity supplied by the application."""
+
+    current_snapshot_fingerprint: str
+    completed_review_ids: tuple[str, ...] = ()
+    attempts_used_by_study_day: Mapping[date, int] = field(default_factory=dict)
+    seconds_used_by_study_day: Mapping[date, float] = field(default_factory=dict)
+    committed_new_cards_by_day: Mapping[date, int] = field(default_factory=dict)
+    last_real_review_at: datetime | None = None
+    existing_plan_id: str | None = None
+
+    def __post_init__(self) -> None:
+        if not self.current_snapshot_fingerprint.strip():
+            raise InvalidScenario("current_snapshot_fingerprint must not be empty")
+        completed = tuple(sorted(str(item) for item in self.completed_review_ids))
+        if len(completed) != len(set(completed)):
+            raise InvalidScenario("completed_review_ids must be unique")
+        object.__setattr__(self, "completed_review_ids", completed)
+        attempts = _non_negative_int_map(self.attempts_used_by_study_day, "attempts")
+        seconds = _non_negative_float_map(self.seconds_used_by_study_day, "seconds")
+        new_cards = _non_negative_int_map(
+            self.committed_new_cards_by_day, "committed_new_cards"
+        )
+        object.__setattr__(self, "attempts_used_by_study_day", MappingProxyType(attempts))
+        object.__setattr__(self, "seconds_used_by_study_day", MappingProxyType(seconds))
+        object.__setattr__(self, "committed_new_cards_by_day", MappingProxyType(new_cards))
+        if self.last_real_review_at is not None and (
+            self.last_real_review_at.tzinfo is None
+            or self.last_real_review_at.utcoffset() is None
+        ):
+            raise InvalidScenario("last_real_review_at must be timezone-aware")
+
+    def fingerprint(self) -> str:
+        payload = json.dumps(
+            self.to_dict(),
+            sort_keys=True,
+            separators=(",", ":"),
+            ensure_ascii=False,
+        )
+        return sha256(payload.encode("utf-8")).hexdigest()[:16]
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "current_snapshot_fingerprint": self.current_snapshot_fingerprint,
+            "completed_review_ids": list(self.completed_review_ids),
+            "attempts_used_by_study_day": {
+                day.isoformat(): count
+                for day, count in sorted(self.attempts_used_by_study_day.items())
+            },
+            "seconds_used_by_study_day": {
+                day.isoformat(): value
+                for day, value in sorted(self.seconds_used_by_study_day.items())
+            },
+            "committed_new_cards_by_day": {
+                day.isoformat(): count
+                for day, count in sorted(self.committed_new_cards_by_day.items())
+            },
+            "last_real_review_at": (
+                self.last_real_review_at.isoformat()
+                if self.last_real_review_at is not None
+                else None
+            ),
+            "existing_plan_id": self.existing_plan_id,
+        }
+
+
+def _non_negative_int_map(value: Mapping[date, int], label: str) -> dict[date, int]:
+    result: dict[date, int] = {}
+    for day, count in value.items():
+        if isinstance(day, datetime) or not isinstance(day, date):
+            raise InvalidScenario(f"{label} keys must be dates")
+        if count < 0:
+            raise InvalidScenario(f"{label} values must be non-negative")
+        result[day] = int(count)
+    return result
+
+
+def _non_negative_float_map(value: Mapping[date, float], label: str) -> dict[date, float]:
+    result: dict[date, float] = {}
+    for day, number in value.items():
+        if isinstance(day, datetime) or not isinstance(day, date):
+            raise InvalidScenario(f"{label} keys must be dates")
+        number = float(number)
+        if not math.isfinite(number) or number < 0:
+            raise InvalidScenario(f"{label} values must be finite and non-negative")
+        result[day] = number
+    return result
+
+
 __all__ = [
     "ORCHESTRATION_SCHEMA_VERSION",
     "AllocationResult",
+    "ProgressLedger",
     "ScenarioComparison",
     "WorkloadFrontier",
     "WorkloadFrontierPoint",

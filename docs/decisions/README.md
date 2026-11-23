@@ -50,6 +50,7 @@ only as provenance.
 | [ADR-0027](0027-sibling-pins-0-4-0.md) | Sibling pins updated to `fsrs-full` 0.4.0 | Accepted |
 | [ADR-0028](0028-dependency-topology.md) | Dependency topology and the shared `fsrs-full` diamond | Accepted |
 | [ADR-0029](0029-four-policy-evaluation.md) | Four-policy evaluation framework (`NO_REVIEWS`, `REGULAR_FSRS`, `FSRS_PLUS_OPTIMIZED`, `FULLY_OPTIMIZED`); primary `E_D − E_B` | Accepted |
+| [ADR-0030](0030-rolling-replan-policy-aware.md) | `rolling_replan` returns the policy-aware `PolicyComparison` for the remaining horizon | Accepted |
 
 > **Current pins:** ADR-0027 supersedes the pin values quoted in ADR-0003 and ADR-0023. Those
 > records remain historical; use `fsrs_cards@37ba588` and `fsrs-full@70d897e` (0.4.0).

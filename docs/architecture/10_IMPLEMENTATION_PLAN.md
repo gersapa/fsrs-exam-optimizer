@@ -65,6 +65,9 @@
 - `find_minimum_workload` for declared recall targets versus a named policy/delta.
 - `optimize_new_card_allocation` only if candidate pool and first-learning time/cost model exist; keep denominators comparable across policies.
 - `rolling_replan` from real progress ledger and new snapshot; choose daily vs after-each-review strategies.
+- **Status 2026-11-23:** implemented through SLICE-10. Scenario comparison and the evaluated
+  frontier are policy-aware; allocation is typed unsupported; rolling replanning is future-only,
+  stale-safe, and returns a `PolicyComparison` (ADR-0030).
 - Deliver: full API docs, examples, stable schema v1 candidate and comparison harness.
 - **Exit:** engine swap requires no orchestration changes; scenario queries work and errors are explicit.
 

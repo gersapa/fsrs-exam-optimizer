@@ -93,6 +93,7 @@ entry point.
 | [decisions/0027-sibling-pins-0-4-0.md](decisions/0027-sibling-pins-0-4-0.md) | Sibling pins updated to `fsrs-full` 0.4.0 |
 | [decisions/0028-dependency-topology.md](decisions/0028-dependency-topology.md) | Dependency topology and the shared `fsrs-full` diamond |
 | [decisions/0029-four-policy-evaluation.md](decisions/0029-four-policy-evaluation.md) | Four-policy evaluation framework (FE DE ERRATAS 001) |
+| [decisions/0030-rolling-replan-policy-aware.md](decisions/0030-rolling-replan-policy-aware.md) | Rolling replanning returns a policy-aware comparison |
 | [decisions/_source-12_ADRS_AND_OPEN_DECISIONS.md](decisions/_source-12_ADRS_AND_OPEN_DECISIONS.md) | Provenance copy of the original ADR table (delete after acceptance) |
 
 ## Tasks
