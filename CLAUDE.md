@@ -98,6 +98,7 @@ lowest-RSD, greedy gain/attempt, and Monte Carlo search.
 | Phases and deliverables | [`docs/architecture/10_IMPLEMENTATION_PLAN.md`](docs/architecture/10_IMPLEMENTATION_PLAN.md) |
 | Decisions and open questions | [`docs/decisions/README.md`](docs/decisions/README.md) |
 | Current slice and handoff | [`docs/tasks/slice-roadmap.md`](docs/tasks/slice-roadmap.md) |
+| App transition from `exam_revision` | [`docs/tasks/transition-plan.md`](docs/tasks/transition-plan.md) |
 | Work ownership | [`docs/tasks/ownership.md`](docs/tasks/ownership.md) |
 | Process authority | [`docs/SDLC-GOVERNANCE.md`](docs/SDLC-GOVERNANCE.md) |
 

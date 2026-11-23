@@ -49,6 +49,13 @@ No implementation, build, or test run exists yet.
 | SLICE-10 | Rolling replanning with progress ledger | REQ-API-005, ADR-0008 | Planned |
 | SLICE-11 | Optional application adapter and live-mode ADR | ADR-0013 | Future |
 
+## Transition
+
+The app-side migration from `exam_revision` is sequenced in
+[`transition-plan.md`](transition-plan.md): library offline → read-only adapter → shadow →
+advisory preview → live cutover → cleanup. F-01 must be fixed before real-history fitting;
+F-02 is removed at live cutover.
+
 ## Handoff order
 
 1. SLICE-00 — **complete**; verification only, no production code.
