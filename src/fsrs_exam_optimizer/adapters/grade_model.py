@@ -1,7 +1,7 @@
 """Fallback grade model built from ``fsrs-full``'s documented profile defaults.
 
 This model is deliberately uncalibrated: it reproduces the generic learner
-profile shipped by ``fsrs 6.6.2`` (via ``fsrs-full`` 0.4.0), with the REVIEW
+profile shipped by ``fsrs 6.6.2`` (via ``fsrs-full`` 0.4.x), with the REVIEW
 fallback ``P(Again) = 1 - R`` and a Hard/Good/Easy split proportional to ``R``.
 It is not a personalized behavior model and is labelled as such in results.
 """

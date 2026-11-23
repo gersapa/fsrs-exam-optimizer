@@ -9,7 +9,7 @@ description = "Exam-oriented FSRS scheduling optimizer over fsrs-full"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
-    "fsrs-full>=0.4.0,<0.5",
+    "fsrs-full>=0.4.1,<0.5",
     "tzdata>=2025.2",
 ]
 

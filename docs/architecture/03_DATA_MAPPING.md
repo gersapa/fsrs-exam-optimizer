@@ -25,7 +25,7 @@
 
 ## Verified schema notes (2026-11-22, SLICE-00)
 
-At `fsrs_cards@37ba588` and `fsrs-full@70d897e` (0.4.0):
+At `fsrs_cards@37ba588` and `fsrs-full@5e3910e` (0.4.1):
 
 - Authoritative memory state and `preset_id` are in `cards`; `cards` has **no** `deck_id` or
   tags column.

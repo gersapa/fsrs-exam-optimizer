@@ -140,7 +140,8 @@ the application or an ORM. Full rules: `docs/architecture/11_DEPENDENCY_MAP.md`.
 - `fsrs_cards` and `fsrs-full` are read-only editable path dependencies for development and verification.
 - Record the verified commits in the initialization report and update them deliberately:
   - `fsrs_cards` — `master` @ `37ba588` (verified 2026-11-22).
-  - `fsrs-full` — `master` @ `70d897e`, version 0.4.0 (verified 2026-11-22).
+  - `fsrs-full` — `master` @ `5e3910e`, version 0.4.1 (re-pinned 2026-11-23, ADR-0031;
+    verified 2026-11-22 at 0.4.0).
 - CI and reproducible runs must pin commits, not floating branches, and the pin must match the committed lockfile.
 - Before upgrading a sibling: read its documentation and changelog, run its tests, run this library's parity and contract tests, update the lockfile, and record the new commits.
 - Do not vendor, fork, or patch a sibling unless an ADR explicitly approves it.
@@ -326,7 +327,7 @@ Review cadence: evidence per slice, an audit per milestone, and periodic depende
 | B — Structure | **Complete.** This document, the document index, ADR register, roadmap, and ownership register define the process. |
 | C — Specify | **In progress.** Contracts v0 are implemented for the FSRS adapter, simulator, all four policies, orchestration, and rolling replanning; open ADRs remain decision material. |
 | D — Plan | **Seeded.** SLICE-00 through SLICE-10D, POLICY-01..04, and GATE-1B are complete; the remaining plan is ADR resolution, optional capability slices, and SLICE-11. |
-| E — Validate | **Phase 0 verified and re-verified.** Sibling interfaces and DTO mapping confirmed 2026-11-22, including `fsrs-full` 0.4.0. SLICE-01–10D pass locally; there is no CI. |
+| E — Validate | **Phase 0 verified and re-verified.** Sibling interfaces and DTO mapping confirmed 2026-11-22 at `fsrs-full` 0.4.0, re-pinned to 0.4.1 on 2026-11-23 (ADR-0031). SLICE-01–14 pass locally; there is no CI. |
 | F — Execute | **Active.** Foundations, parity, snapshot/no-write, baseline, budgets, simulator, policies, orchestration, and rolling replanning are complete. Next: owner decisions on the open ADRs, then any accepted capability slice. Do not claim policy superiority beyond GATE-1B. |
 
 ## Appendix A — Verification commands

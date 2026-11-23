@@ -91,3 +91,8 @@ uv run pytest tests/unit tests/contract tests/parity tests/architecture tests/in
 
 **Complete.** ADR-0012's remaining implementation item is delivered; only the pin decision and
 app-side work remain.
+
+**Correction (2026-11-23):** the owner approved the re-pin; `fsrs-full` is now pinned at
+`5e3910e` (0.4.1) with a `>=0.4.1,<0.5` floor under ADR-0031 and
+[`SIBLING-PIN-01`](2026-11-23-SIBLING-PIN-01-0-4-1.md). The statements above describe the state
+at delivery time.

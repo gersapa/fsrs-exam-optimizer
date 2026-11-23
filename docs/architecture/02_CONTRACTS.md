@@ -28,7 +28,8 @@
 > not `cards`; (2) fuzz is a boolean (`presets.enable_fuzzing`), not a policy enum; (3) user
 > card priority (`card_priorities.priority`, 1–5) is not an objective weight; (4) `source_kind`
 > exists only on session items, so it is optional and unknown for stream reviews. NEW cards
-> carry `step=0`, not `null`. See
+> carry `step=0`, not `null`. **Re-verified against `fsrs-full` 0.4.1 (`5e3910e`) on
+> 2026-11-23 (ADR-0031); the 0.4.0 observations remain historical.** See
 > [`../tasks/slices/2026-11-22-SLICE-00-verification.md`](../tasks/slices/2026-11-22-SLICE-00-verification.md).
 
 ## Essential DTOs

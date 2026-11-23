@@ -25,10 +25,9 @@ Carlo rolling-horizon policy optimizer**; it supplies Policy D.
   **current checkout is `7ac9307` with the advisory optimizer integration committed
   (`exam_revision` retired, schema 49); APP-PIN-01B re-verified it, but re-pinning requires
   owner approval — do not silently re-pin.**
-- Authoritative FSRS-6 engine: `D:\_Projects\Kuremo\fsrs-full`, `master` @ `70d897e`
-  (version 0.4.0, documented pin). **Current checkout is `5e3910e` (0.4.1), which exposes the
-  seedable `fuzz_draw`; the fuzz preview is verified against it. Changing the documented pin
-  still requires owner approval.**
+- Authoritative FSRS-6 engine: `D:\_Projects\Kuremo\fsrs-full`, `master` @ `5e3910e`
+  (version 0.4.1). The dependency floor is `fsrs-full>=0.4.1,<0.5`; ADR-0031 records the
+  re-pin from 0.4.0/`70d897e` and the seedable `fuzz_draw` it provides.
 - `exam_revision` is out of scope and superseded. Never import, copy, or depend on it.
 - Both siblings are **read-only**. Do not build against a generic or online FSRS-6.
 **Detail:** ADR-0023 in [`docs/decisions/README.md`](docs/decisions/README.md).
@@ -55,7 +54,8 @@ Carlo rolling-horizon policy optimizer**; it supplies Policy D.
   calibration, a direct optimizer session) are tracked in the roadmap. See
   [`docs/tasks/slices/`](docs/tasks/slices/README.md).
 - **SLICE-00 interface verification is complete and re-verified (SLICE-00R, 2026-11-22)** at
-  the commits above, including `fsrs-full` 0.4.0. See
+  the commits above, including `fsrs-full` 0.4.0; the engine was re-pinned to 0.4.1 on
+  2026-11-23 (ADR-0031). See
   [`docs/tasks/slices/2026-11-22-SLICE-00-verification.md`](docs/tasks/slices/2026-11-22-SLICE-00-verification.md)
   and [`docs/tasks/slices/2026-11-22-SLICE-00R-reverification.md`](docs/tasks/slices/2026-11-22-SLICE-00R-reverification.md).
 - The 22 Nov 2026 audit reports **READY WITH LIMITATIONS**: FSRS-6 state and detailed logs

@@ -11,7 +11,7 @@ This plan assumes the verified state of 2026-11-23:
 
 - `fsrs_cards@37ba588` is still the owner pin; the current checkout is `7ac9307`, with
   `exam_revision` and `modules/planning` retired and the advisory integration committed
-  (APP-PIN-01B re-verified). `fsrs-full@70d897e` (0.4.0).
+  (APP-PIN-01B re-verified). `fsrs-full@5e3910e` (0.4.1; re-pinned 2026-11-23, ADR-0031).
 - The optimizer library implements SLICE-01–10D: package, contracts, adapter, all four policies,
   bounded Monte Carlo, orchestration, and rolling replanning.
 - The app has the read-only adapter, advisory plan store, manual rolling replan, and staleness
@@ -36,7 +36,7 @@ comparison. No application behavior changes.
 | Item | Decision needed | Recommended default |
 |---|---|---|
 | Package name/version | Distribution and import name | `fsrs-exam-optimizer` / `fsrs_exam_optimizer`, `0.1.0` |
-| `fsrs-full` range | Compatibility window | `>=0.4.0,<0.5`; exact pin in release |
+| `fsrs-full` range | Compatibility window | `>=0.4.1,<0.5`; exact pin in release |
 | Adapter location | App module vs separate package | `fsrs_cards/apps/api/src/fsrs_cards_api/infrastructure/exam_optimizer/` |
 | Plan persistence | Reuse `revision_*` vs new tables | Reuse behind an app adapter; new schema only with an app ADR |
 | F-01 | Fix or explicitly accept | Fix sequence monotonicity before any real-history fit |
@@ -46,7 +46,7 @@ comparison. No application behavior changes.
 
 **Status 2026-11-22: PASSED.** ADR-0021/0024/0025/0026 accepted; ADR-0027/0028 already
 accepted. Package `fsrs-exam-optimizer` / `fsrs_exam_optimizer` `0.1.0`, `fsrs-full`
-`>=0.4.0,<0.5`. F-01 assigned to the app workstream for a fix in `fsrs_cards`. Evidence:
+`>=0.4.1,<0.5`. F-01 assigned to the app workstream for a fix in `fsrs_cards`. Evidence:
 [`slices/2026-11-22-TRANSITION-P0-gate0.md`](slices/2026-11-22-TRANSITION-P0-gate0.md).
 
 ## Phase 1 — Build the library offline (SLICE-01–05)

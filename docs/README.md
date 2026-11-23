@@ -94,6 +94,7 @@ entry point.
 | [decisions/0028-dependency-topology.md](decisions/0028-dependency-topology.md) | Dependency topology and the shared `fsrs-full` diamond |
 | [decisions/0029-four-policy-evaluation.md](decisions/0029-four-policy-evaluation.md) | Four-policy evaluation framework (FE DE ERRATAS 001) |
 | [decisions/0030-rolling-replan-policy-aware.md](decisions/0030-rolling-replan-policy-aware.md) | Rolling replanning returns a policy-aware comparison |
+| [decisions/0031-sibling-pins-0-4-1.md](decisions/0031-sibling-pins-0-4-1.md) | Sibling pin updated to `fsrs-full` 0.4.1 |
 | [decisions/_source-12_ADRS_AND_OPEN_DECISIONS.md](decisions/_source-12_ADRS_AND_OPEN_DECISIONS.md) | Provenance copy of the original ADR table (delete after acceptance) |
 
 ## Tasks
@@ -160,6 +161,7 @@ entry point.
 | [tasks/slices/2026-11-23-SLICE-13A-reset-exclusion.md](tasks/slices/2026-11-23-SLICE-13A-reset-exclusion.md) | Reset-episode exclusion enforced in calibration |
 | [tasks/slices/2026-11-23-SLICE-13B-observation-properties.md](tasks/slices/2026-11-23-SLICE-13B-observation-properties.md) | Observation ordering/episode property tests |
 | [tasks/slices/2026-11-23-SLICE-14-fuzz-preview.md](tasks/slices/2026-11-23-SLICE-14-fuzz-preview.md) | Fuzz sensitivity preview implementation |
+| [tasks/slices/2026-11-23-SIBLING-PIN-01-0-4-1.md](tasks/slices/2026-11-23-SIBLING-PIN-01-0-4-1.md) | Re-pin `fsrs-full` to 0.4.1 |
 
 ## Contracts
 

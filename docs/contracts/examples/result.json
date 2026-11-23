@@ -1,13 +1,13 @@
 {
   "schema_version": "0.1.0",
-  "run_id": "run-f293a9ba1ffee12b",
+  "run_id": "run-3b22421c95e05355",
   "scenario_id": "illustrative-3-card-example",
   "snapshot_fingerprint": "c029dbeb27130b47af17a334512612c76ac61c7522cfb4023a9580db8612846f",
   "status": "feasible",
   "engine_id": "greedy_v1",
   "engine_version": "0.1.0",
   "memory_model_id": "fsrs_core",
-  "memory_model_version": "0.4.0",
+  "memory_model_version": "0.4.1",
   "seed": null,
   "exam_at": "2026-12-04T16:00:00+00:00",
   "daily_plan": [

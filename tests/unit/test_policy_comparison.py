@@ -31,7 +31,7 @@ PROVENANCE = PolicyProvenance(
     engine_id="test",
     engine_version="1",
     memory_model_id="fsrs_core",
-    memory_model_version="0.4.0",
+    memory_model_version="0.4.1",
     grade_model_id="fixed",
     grade_model_version="1",
 )

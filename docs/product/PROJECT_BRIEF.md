@@ -42,8 +42,8 @@ and decision policy `π`:
 ## Integration targets
 
 - **Application and data source:** `D:\_Projects\fsrs_cards`.
-- **FSRS-6 engine:** `D:\_Projects\Kuremo\fsrs-full` (`fsrs_core`), `master` @ `70d897e`
-  (0.4.0), verified 2026-11-22.
+- **FSRS-6 engine:** `D:\_Projects\Kuremo\fsrs-full` (`fsrs_core`), `master` @ `5e3910e`
+  (0.4.1), re-pinned 2026-11-23 (ADR-0031).
 - **Superseded:** `D:\_Projects\Kuremo\exam_revision`; this library replaces its deadline
   planning role. It is not a dependency.
 - **Topology:** `fsrs_cards` uses `fsrs-full` directly and will use this library; this library

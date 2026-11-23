@@ -100,7 +100,7 @@ investigate real profile coverage first. Optional event/mode instrumentation is 
 | Repository | Path | Verified commit | Role |
 |---|---|---|---|
 | Application and data source | `D:\_Projects\fsrs_cards` | pinned `master` @ `37ba588`; current checkout `7ac9307`, advisory integration committed and APP-PIN-01B re-verified, re-pin pending owner approval | Owns DB, review persistence, adapters, UI |
-| FSRS-6 engine | `D:\_Projects\Kuremo\fsrs-full` | `master` @ `70d897e` (0.4.0) | Authoritative `fsrs_core` transitions |
+| FSRS-6 engine | `D:\_Projects\Kuremo\fsrs-full` | `master` @ `5e3910e` (0.4.1) | Authoritative `fsrs_core` transitions |
 
 - `exam_revision` is out of scope and superseded (ADR-0023).
 - Both siblings are read-only. Never modify them from this repository.
@@ -116,7 +116,7 @@ fsrs_cards ──► fsrs-exam-optimizer ──► fsrs-full (fsrs_core)
 - The app imports `fsrs_core` directly for review submission, RSD, and forecasting; the
   optimizer imports it through adapters.
 - One `fsrs-full` distribution per environment; never two versions of the native extension.
-- The optimizer declares `fsrs-full>=0.4.0,<0.5`; the app lockfile must resolve inside it.
+- The optimizer declares `fsrs-full>=0.4.1,<0.5`; the app lockfile must resolve inside it.
 - The app injects its shared `RustFsrsEngine` into the optimizer; the optimizer's public API
   exposes neutral DTOs only.
 - Full rules: [`11_DEPENDENCY_MAP.md`](11_DEPENDENCY_MAP.md).

@@ -7,27 +7,25 @@ date: "2026-11-22"
 
 # Slice roadmap
 
-**Baseline:** repository after SLICE-14 (2026-11-23).
+**Baseline:** repository after SIBLING-PIN-01 (2026-11-23).
 `fsrs_cards` is pinned at `37ba588`; the current checkout is `7ac9307` (exam_revision retired,
 advisory optimizer integration committed) with one untracked workspace file. APP-PIN-01B
-re-verified the adapter and advisory plan flow, but a pin correction still requires owner
-approval. `fsrs-full` is documented at `70d897e` (0.4.0); the **current checkout is `5e3910e`
-(0.4.1), which exposes `fuzz_draw`**, and the preview is verified against it. Changing the
-documented sibling pin still requires owner approval; both siblings are `master`. See
+re-verified the adapter and advisory plan flow, but an app pin correction still requires owner
+approval. **`fsrs-full` is pinned at `5e3910e` (0.4.1)** under ADR-0031; the dependency floor is
+`>=0.4.1,<0.5`, and the fuzz preview is verified against it. Both siblings are `master`. See
 [`../PROJECT-INITIALIZATION-REPORT.md`](../PROJECT-INITIALIZATION-REPORT.md) and
 [`slices/2026-11-23-APP-PIN-01B-advisory-reverification.md`](slices/2026-11-23-APP-PIN-01B-advisory-reverification.md).
 
 **Current milestone:** M5 orchestration and the advisory app integration are complete. Next:
-owner decisions on ADR-0013/0014 (and the remaining open ADRs), an approved re-pin, then SLICE-11
-live/plan-aware queue mode. The detailed plan is
+app-side SLICE-11 live/plan-aware queue mode (owner-gated on the app re-pin, F-01, and an app
+workstream). The detailed plan is
 [`four-policy-implementation-plan.md`](four-policy-implementation-plan.md).
 Real calibration (SLICE-07B) remains blocked on reset-safe history.
-**Active workstreams:** ADR decisions (owner review, one at a time).
-**Last evidence:** SLICE-14
-([`slices/2026-11-23-SLICE-14-fuzz-preview.md`](slices/2026-11-23-SLICE-14-fuzz-preview.md)):
-the fuzz sensitivity preview is implemented against `fsrs-full` 0.4.1's `fuzz_draw`, is
-seed-reproducible, and stays separate from the primary comparison. 542 non-performance tests
-pass. The documented sibling pin remains `70d897e`/0.4.0 pending owner approval.
+**Active workstreams:** none.
+**Last evidence:** SIBLING-PIN-01
+([`slices/2026-11-23-SIBLING-PIN-01-0-4-1.md`](slices/2026-11-23-SIBLING-PIN-01-0-4-1.md)):
+`fsrs-full` is re-pinned to `5e3910e` (0.4.1) and the dependency floor is `>=0.4.1,<0.5`;
+the engine suite, parity, and this library's 542 tests are clean.
 
 ## Milestones
 
@@ -88,6 +86,7 @@ pass. The documented sibling pin remains `70d897e`/0.4.0 pending owner approval.
 | SLICE-13A | Enforce reset-episode exclusion in calibration by default | F-10, REQ-BEH-001 | **Complete (2026-11-23)**; exploratory opt-out retained |
 | SLICE-13B | Property tests for canonical ordering and episode invariants | F-10, NFR-REL-001 | **Complete (2026-11-23)** |
 | SLICE-14 | ADR-0012 fuzz sensitivity preview with a seedable draw | ADR-0012, REQ-REP-001 | **Complete (2026-11-23)**; verified against `fsrs-full` 0.4.1 |
+| SIBLING-PIN-01 | Re-pin `fsrs-full` to 0.4.1 (`5e3910e`) and raise the dependency floor | ADR-0031 | **Complete (2026-11-23)** |
 | SIBLING-FUZZ-REQUEST | Request a seedable fuzz draw from `fsrs-full` to unblock the ADR-0012 sensitivity preview | ADR-0012 | **Landed in `fsrs-full` 0.4.1 (`5e3910e`)**; documented pin pending owner approval |
 
 ## Transition
@@ -160,9 +159,8 @@ ADR-0016 (no new cards), ADR-0017 (equal weights; explicit weights future), ADR-
 fallback; per-user fitting deferred), ADR-0020 (staged validation evidence), and ADR-0022
 (disclosed study-day exam-time resolution). Deferred follow-ups are tracked as future slices,
 not open decisions. None blocks POLICY-01..04 or the read-only adapter; live SLICE-11 remains
-app-owned and gated on the re-pin, F-01, and an app workstream. The sibling fuzz-draw request
-landed in `fsrs-full` 0.4.1 (`5e3910e`); the documented pin remains 0.4.0 pending owner
-approval.
+app-owned and gated on the app re-pin, F-01, and an app workstream. The sibling fuzz-draw
+request landed in `fsrs-full` 0.4.1 (`5e3910e`), now the pinned engine (ADR-0031).
 
 ## Verification baseline
 
