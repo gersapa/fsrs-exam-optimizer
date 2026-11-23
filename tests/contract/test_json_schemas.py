@@ -36,7 +36,18 @@ from fsrs_exam_optimizer import (
     optimize_new_card_allocation,
     optimize_schedule,
 )
-from tests.support import SUBJECT_ID, make_review_card, make_scenario, make_snapshot
+from fsrs_exam_optimizer.adapters.fsrs import FsrsCalendar, FsrsMemoryModel
+from fsrs_exam_optimizer.simulation import EventSimulator
+from tests.support import (
+    DAY_START_HOUR,
+    SUBJECT_ID,
+    TIME_ZONE,
+    FixedGradeModel,
+    SequencePolicy,
+    make_review_card,
+    make_scenario,
+    make_snapshot,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 SCHEMAS = ROOT / "docs" / "contracts" / "schemas"
@@ -53,6 +64,8 @@ EXAMPLE_SCHEMAS = (
     ("workload_frontier.json", "workload_frontier.schema.json"),
     ("allocation_result.json", "allocation_result.schema.json"),
     ("calibration_report.json", "calibration_report.schema.json"),
+    ("review_observation.json", "review_observation.schema.json"),
+    ("simulation_result.json", "simulation_result.schema.json"),
 )
 
 
@@ -164,6 +177,24 @@ def test_generated_payloads_validate_against_their_schemas() -> None:
     _, report = calibrate_grade_model(observations, minimum_observations=50)
     _validate("calibration_report.schema.json", report.to_dict())
 
+    observation = ReviewObservation(
+        card_id=SUBJECT_ID,
+        review_time=datetime(2026, 11, 17, tzinfo=UTC),
+        study_day=date(2026, 11, 17),
+        rating=Rating.GOOD,
+        state_before=CardState.REVIEW,
+        state_after=CardState.REVIEW,
+    )
+    _validate("review_observation.schema.json", observation.to_dict())
+
+    calendar = FsrsCalendar(TIME_ZONE, DAY_START_HOUR)
+    simulation = EventSimulator(
+        FsrsMemoryModel(calendar, SUBJECT_ID),
+        FixedGradeModel(Rating.GOOD),
+        calendar,
+    ).simulate(snapshot, scenario, SequencePolicy([SUBJECT_ID]), seed=3)
+    _validate("simulation_result.schema.json", simulation.to_dict())
+
 
 def test_schema_versions_match_the_code_constants() -> None:
     snapshot_schema = _load(SCHEMAS / "memory_snapshot.schema.json")
@@ -196,4 +227,8 @@ def test_schema_versions_match_the_code_constants() -> None:
     assert (
         calibration_schema["properties"]["schema_version"]["const"]
         == CALIBRATION_SCHEMA_VERSION
+    )
+    simulation_schema = _load(SCHEMAS / "simulation_result.schema.json")
+    assert (
+        simulation_schema["properties"]["schema_version"]["const"] == SCHEMA_VERSION
     )
