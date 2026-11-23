@@ -152,6 +152,7 @@ entry point.
 | [tasks/slices/2026-11-23-APP-PIN-01B-advisory-reverification.md](tasks/slices/2026-11-23-APP-PIN-01B-advisory-reverification.md) | APP-PIN-01B advisory-integration re-verification |
 | [tasks/slices/2026-11-23-SLICE-12-json-schemas.md](tasks/slices/2026-11-23-SLICE-12-json-schemas.md) | JSON Schema assets and regenerated contract examples |
 | [tasks/slices/2026-11-23-SLICE-12A-baseline-schema.md](tasks/slices/2026-11-23-SLICE-12A-baseline-schema.md) | BaselineForecast schema and example |
+| [tasks/slices/2026-11-23-SLICE-13-f10-observations.md](tasks/slices/2026-11-23-SLICE-13-f10-observations.md) | F-10 observation ordering and reset episodes |
 
 ## Contracts
 

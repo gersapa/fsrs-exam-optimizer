@@ -37,9 +37,10 @@ Carlo rolling-horizon policy optimizer**; it supplies Policy D.
   (2026-11-23):** all four policies and five comparisons are implemented; Policy D is bounded
   Monte Carlo; synthetic calibration, scenario comparison, an evaluated workload frontier, and
   future-only rolling replanning and versioned ledger persistence exist; new-card allocation
-  is typed unsupported. **510 per-slice/property/statistical tests and 6 performance tests
+  is typed unsupported. **519 per-slice/property/statistical tests and 6 performance tests
   pass**; F-11 is closed, the Gate-1 25k workload measured 113.4 MiB peak Python allocation,
-  and JSON Schemas for the five core v1 DTOs are active;
+  JSON Schemas for the five core v1 DTOs are active, and the F-10 canonical observation
+  ordering/reset-episode guardrail is implemented;
   the latest GATE-1B re-run passed the legacy case and failed the staggered case's
   600 s wall-clock guard (741.4 s) with identical policy numbers; ruff and mypy are clean.
   ADR-0018's deterministic work-unit budget and optional app-configured time guard are

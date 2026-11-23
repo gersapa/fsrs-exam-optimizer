@@ -36,6 +36,8 @@ class ReviewObservation:
     rating: Rating
     state_before: CardState
     state_after: CardState
+    sequence: int | None = None
+    log_id: str | None = None
     step_before: int | None = None
     step_after: int | None = None
     stability_before: float | None = None
@@ -59,6 +61,10 @@ class ReviewObservation:
             raise InvalidScenario("card_id must not be empty")
         if self.review_time.tzinfo is None or self.review_time.utcoffset() is None:
             raise InvalidScenario("review_time must be timezone-aware")
+        if self.sequence is not None and self.sequence < 0:
+            raise InvalidScenario("sequence must be non-negative")
+        if self.log_id is not None and not self.log_id.strip():
+            raise InvalidScenario("log_id must not be empty when supplied")
         if self.elapsed_study_days < 0 or self.elapsed_engine_days < 0:
             raise InvalidScenario("elapsed days must be non-negative")
         for name in (
@@ -85,6 +91,8 @@ class ReviewObservation:
             "rating": self.rating.name,
             "state_before": self.state_before.name,
             "state_after": self.state_after.name,
+            "sequence": self.sequence,
+            "log_id": self.log_id,
             "step_before": self.step_before,
             "step_after": self.step_after,
             "stability_before": self.stability_before,
@@ -103,6 +111,33 @@ class ReviewObservation:
             "day_start_hour": self.day_start_hour,
             "source_kind": self.source_kind,
         }
+
+
+@dataclass(frozen=True, slots=True)
+class ObservationEpisode:
+    """One uninterrupted history episode for one card.
+
+    A new episode starts at an initial introduction or at a detected reset
+    (``state_before == NEW`` after prior observations, or a restarted
+    ``sequence``). Calibration must never train across an episode boundary.
+    """
+
+    card_id: str
+    index: int
+    observations: tuple[ReviewObservation, ...]
+    starts_at_reset: bool = False
+
+    def __post_init__(self) -> None:
+        if not self.card_id.strip():
+            raise InvalidScenario("card_id must not be empty")
+        if self.index < 0:
+            raise InvalidScenario("episode index must be non-negative")
+        observations = tuple(self.observations)
+        if not observations:
+            raise InvalidScenario("an episode must contain observations")
+        if any(item.card_id != self.card_id for item in observations):
+            raise InvalidScenario("episode observations must share one card_id")
+        object.__setattr__(self, "observations", observations)
 
 
 @dataclass(frozen=True, slots=True)
@@ -197,5 +232,6 @@ __all__ = [
     "CalibrationBin",
     "CalibrationLabel",
     "CalibrationReport",
+    "ObservationEpisode",
     "ReviewObservation",
 ]
