@@ -56,6 +56,7 @@ Slice NN — <name>
 | [2026-11-23-SLICE-10A-ledger-roundtrip.md](2026-11-23-SLICE-10A-ledger-roundtrip.md) | Complete — versioned ledger JSON round-trip |
 | [2026-11-23-SLICE-10B-typed-package.md](2026-11-23-SLICE-10B-typed-package.md) | Complete — `py.typed` marker ships in the wheel |
 | [2026-11-23-SLICE-10C-release-hygiene.md](2026-11-23-SLICE-10C-release-hygiene.md) | Complete — version/dependency/docs-index invariants |
+| [2026-11-23-SLICE-10D-replan-instant.md](2026-11-23-SLICE-10D-replan-instant.md) | Complete — explicit `replan_at` closes the future-only gap |
 | [2026-11-23-ADR-0013-proposal.md](2026-11-23-ADR-0013-proposal.md) | Complete — live-mode options; ADR-0013 remains open |
 | [2026-11-23-ADR-0014-proposal.md](2026-11-23-ADR-0014-proposal.md) | Complete — replan-cadence options; ADR-0014 remains open |
 | [2026-11-23-ADR-0015-proposal.md](2026-11-23-ADR-0015-proposal.md) | Complete — time-budget options; ADR-0015 remains open |

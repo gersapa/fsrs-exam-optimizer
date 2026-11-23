@@ -85,11 +85,12 @@ canonical name.
   a time model. Committed new cards are recorded with an explicit unsupported warning.
 
 ### `rolling_replan` (ADR-0008, ADR-0030)
-`rolling_replan(snapshot, scenario, progress, *, policies=ALL_POLICIES, options=None, ...)`
-returns a `PolicyComparison` for the remaining horizon:
+`rolling_replan(snapshot, scenario, progress, *, policies=ALL_POLICIES, options=None,
+replan_at=None, ...)` returns a `PolicyComparison` for the remaining horizon:
 - rejects a ledger whose `current_snapshot_fingerprint` differs from the supplied snapshot with
   `StaleSnapshot`;
-- advances `plan_start_at` to the later of the scenario start and `last_real_review_at`;
+- advances `plan_start_at` to the latest of the scenario start, `last_real_review_at`, and the
+  optional caller-supplied `replan_at`;
 - drops elapsed study days and subtracts consumed attempts from remaining daily and total caps,
   clamping at zero;
 - never replays completed reviews; memory comes from the refreshed snapshot;

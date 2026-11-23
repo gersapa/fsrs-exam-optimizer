@@ -8,6 +8,7 @@ Requests for capabilities that are not implemented raise
 from __future__ import annotations
 
 from collections.abc import Sequence
+from datetime import datetime
 
 from .adapters.fsrs import FsrsCalendar, FsrsMemoryModel
 from .adapters.grade_model import ProfileGradeModel
@@ -162,6 +163,7 @@ def rolling_replan(
     *,
     policies: Sequence[str | PolicyId] = ALL_POLICIES,
     options: PolicyComparisonOptions | None = None,
+    replan_at: datetime | None = None,
     memory_model: MemoryModel | None = None,
     calendar: CalendarPort | None = None,
     grade_model: GradeModel | None = None,
@@ -171,6 +173,8 @@ def rolling_replan(
     The supplied snapshot must match ``progress.current_snapshot_fingerprint``;
     a mismatch raises :class:`StaleSnapshot`. Completed reviews are never
     replayed, and consumed attempts are subtracted from the remaining budget.
+    ``replan_at`` is the caller's actual replan instant; it prevents actions
+    from being placed before the present even when no review has occurred.
     Results keep the four-policy comparison shape and carry ledger provenance.
     """
     resolved_memory, resolved_calendar = _resolve_ports(
@@ -188,6 +192,7 @@ def rolling_replan(
         policies=policies,
         options=_orchestration_options(options),
         calendar=resolved_calendar,
+        replan_at=replan_at,
     )
 
 

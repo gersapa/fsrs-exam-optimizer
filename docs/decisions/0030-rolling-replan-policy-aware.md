@@ -37,6 +37,7 @@ rolling_replan(
     *,
     policies=ALL_POLICIES,
     options=None,
+    replan_at=None,
     memory_model=None,
     calendar=None,
     grade_model=None,
@@ -47,9 +48,10 @@ rolling_replan(
   comes from the freshly supplied snapshot; completed reviews are never replayed.
 - The function validates `progress.current_snapshot_fingerprint == snapshot.fingerprint()` and
   raises `StaleSnapshot` on mismatch.
-- It advances `plan_start_at` to `max(scenario.plan_start_at, progress.last_real_review_at)`,
-  removes elapsed study days, subtracts `attempts_used_by_study_day` from each remaining daily
-  cap and from the total cap, and clamps at zero. Time budgets remain unsupported.
+- It advances `plan_start_at` to the latest of the scenario start, `last_real_review_at`, and
+  the optional caller-supplied `replan_at`, removes elapsed study days, subtracts
+  `attempts_used_by_study_day` from each remaining daily cap and from the total cap, and clamps
+  at zero. Time budgets remain unsupported.
 - It evaluates the requested policies on that remaining horizon, so the application can read
   each policy's `daily_schedule` and select one. `FULLY_OPTIMIZED` remains the default advisory
   policy when the caller requests all four.

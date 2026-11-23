@@ -15,7 +15,7 @@ the adapter and its Gate 2 tests, but a pin correction still requires owner appr
 [`../PROJECT-INITIALIZATION-REPORT.md`](../PROJECT-INITIALIZATION-REPORT.md) and
 [`slices/2026-11-23-APP-PIN-01A-adapter-reverification.md`](slices/2026-11-23-APP-PIN-01A-adapter-reverification.md).
 
-**Current milestone:** M5 orchestration is complete through SLICE-10C. The app adapter is
+**Current milestone:** M5 orchestration is complete through SLICE-10D. The app adapter is
 committed and Gate 2 passes. Next: a clean app tree and owner-approved pin/ADR decisions before
 SLICE-11. The detailed plan is
 [`four-policy-implementation-plan.md`](four-policy-implementation-plan.md).
@@ -66,6 +66,7 @@ writes occurred. The library suite remains at 480 passing tests.
 | SLICE-10A | Versioned `ProgressLedger` JSON round-trip | REQ-API-005, ADR-0008/0030 | **Complete** |
 | SLICE-10B | `py.typed` marker in source and wheel | NFR-MAINT-001 | **Complete** |
 | SLICE-10C | Version/dependency/docs-index invariants | NFR-MAINT-001 | **Complete** |
+| SLICE-10D | Explicit `replan_at` future-only guard | REQ-API-005, ADR-0008/0030 | **Complete** |
 | SLICE-11 | Optional application adapter and live-mode ADR | ADR-0013 | Future |
 
 ## Transition
@@ -96,7 +97,8 @@ removed at live cutover.
 13. SLICE-10 — **complete**; `ProgressLedger`, future-only reconciliation, stale rejection, and
     policy-aware rolling results.
 14. SLICE-10A/B/C — **complete**; ledger round-trip, `py.typed`, and release/docs-index guards.
-15. APP-PIN-01 — **re-verified at `2e86b2c`**; owner approval is still required to change the
+15. SLICE-10D — **complete**; explicit `replan_at` keeps a later replan future-only.
+16. APP-PIN-01 — **re-verified at `2e86b2c`**; owner approval is still required to change the
     pin. APP-PIN-01A — **re-verified at `b877a99`**; committed adapter, Gate 2 tests pass, clean
     tree and owner approval still required. SLICE-07B waits for data; SLICE-11 waits for the
     ADR-0013/0014 decisions and a clean app target.
@@ -146,6 +148,6 @@ uv run pytest tests/performance -m slow
 uv run pytest tests/performance/test_four_policy_benchmark.py -m gate1b
 ```
 
-Per-slice gate: 480 passed. Performance: 5; GATE-1B: 2. GATE-1B primary (Monte Carlo D) took
+Per-slice gate: 483 passed. Performance: 5; GATE-1B: 2. GATE-1B primary (Monte Carlo D) took
 391.7 s; legacy 207.6 s. Records of completed slices are appended to
 [`slices/`](slices/README.md).
