@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from collections.abc import Mapping, Sequence
 from dataclasses import replace
-from datetime import date
+from datetime import date, datetime
 from hashlib import sha256
 
 from ..contracts.errors import InvalidScenario, StaleSnapshot, UnsupportedCapability
@@ -24,12 +24,15 @@ def reconcile_scenario(
     progress: ProgressLedger,
     *,
     calendar: CalendarPort,
+    replan_at: datetime | None = None,
 ) -> tuple[ExamScenario, tuple[str, ...]]:
     """Return the remaining-horizon scenario and reconciliation warnings.
 
     The ledger is authoritative for consumed capacity only. Memory state comes
     from the freshly supplied snapshot, so completed reviews are never replayed
-    or double-charged. Anything that cannot be applied is rejected rather than
+    or double-charged. ``replan_at`` is the wall-clock instant of this replan;
+    when supplied it prevents actions from being placed before the caller's
+    present time. Anything that cannot be applied is rejected rather than
     silently ignored.
     """
     if progress.current_snapshot_fingerprint != snapshot.fingerprint():
@@ -65,6 +68,13 @@ def reconcile_scenario(
             )
         if last_review > plan_start:
             plan_start = last_review
+    if replan_at is not None:
+        if replan_at.tzinfo is None or replan_at.utcoffset() is None:
+            raise InvalidScenario("replan_at must be timezone-aware")
+        if replan_at >= scenario.exam_at:
+            raise InvalidScenario("replan_at must be before the exam instant")
+        if replan_at > plan_start:
+            plan_start = replan_at
 
     provisional = replace(scenario, plan_start_at=plan_start)
     remaining_days = effective_study_days(provisional, calendar)
@@ -86,8 +96,8 @@ def reconcile_scenario(
     ]
     if plan_start != scenario.plan_start_at:
         warnings.append(
-            "rolling_replan: plan_start_at advanced to the last real review at "
-            f"{plan_start.isoformat()}."
+            "rolling_replan: plan_start_at advanced to the latest real review or "
+            f"replan instant at {plan_start.isoformat()}."
         )
     if progress.completed_review_ids:
         warnings.append(
@@ -122,10 +132,15 @@ def run_rolling_replan(
     policies: Sequence[str | PolicyId],
     options: PolicyComparisonOptions,
     calendar: CalendarPort,
+    replan_at: datetime | None = None,
 ) -> PolicyComparison:
     """Reconcile, evaluate the remaining horizon, and stamp ledger provenance."""
     adjusted, reconciliation_warnings = reconcile_scenario(
-        snapshot, scenario, progress, calendar=calendar
+        snapshot,
+        scenario,
+        progress,
+        calendar=calendar,
+        replan_at=replan_at,
     )
     selected = normalize_policies(policies)
     base = run_comparison(

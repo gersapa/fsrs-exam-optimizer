@@ -107,6 +107,64 @@ def test_reconcile_preserves_an_explicit_daily_cap_map() -> None:
     assert adjusted.total_attempt_cap == 7
 
 
+def test_reconcile_advances_to_the_explicit_replan_instant() -> None:
+    snapshot = make_snapshot(_due_cards(1))
+    scenario = make_scenario(daily_attempt_cap=2, total_attempt_cap=10)
+    replan_at = datetime(2026, 11, 24, 20, 0, tzinfo=UTC)
+    adjusted, warnings = reconcile_scenario(
+        snapshot,
+        scenario,
+        _ledger(snapshot.fingerprint()),
+        calendar=_calendar(),
+        replan_at=replan_at,
+    )
+    assert adjusted.plan_start_at == replan_at
+    assert adjusted.daily_attempt_caps is not None
+    assert date(2026, 11, 23) not in adjusted.daily_attempt_caps
+    assert adjusted.daily_attempt_caps[date(2026, 11, 24)] == 2
+    assert any("replan instant" in warning for warning in warnings)
+
+
+def test_reconcile_rejects_invalid_replan_instants() -> None:
+    snapshot = make_snapshot(_due_cards(1))
+    with pytest.raises(InvalidScenario):
+        reconcile_scenario(
+            snapshot,
+            make_scenario(),
+            _ledger(snapshot.fingerprint()),
+            calendar=_calendar(),
+            replan_at=datetime(2026, 11, 24, 20, 0),
+        )
+    with pytest.raises(InvalidScenario):
+        reconcile_scenario(
+            snapshot,
+            make_scenario(),
+            _ledger(snapshot.fingerprint()),
+            calendar=_calendar(),
+            replan_at=datetime(2026, 12, 5, tzinfo=UTC),
+        )
+
+
+def test_rolling_replan_with_an_explicit_instant_is_future_only(
+    memory_model: FsrsMemoryModel,
+) -> None:
+    snapshot = make_snapshot(_due_cards(5))
+    replan_at = datetime(2026, 11, 24, 20, 0, tzinfo=UTC)
+    result = rolling_replan(
+        snapshot,
+        make_scenario(daily_attempt_cap=2, total_attempt_cap=10),
+        _ledger(snapshot.fingerprint()),
+        policies=(PolicyId.REGULAR_FSRS,),
+        options=_options(),
+        replan_at=replan_at,
+        memory_model=memory_model,
+    )
+    regular = result.result_for(PolicyId.REGULAR_FSRS)
+    assert regular is not None
+    assert regular.attempts_by_day
+    assert all(day >= date(2026, 11, 24) for day in regular.attempts_by_day)
+
+
 def test_reconcile_rejects_stale_snapshot() -> None:
     snapshot = make_snapshot(_due_cards(1))
     with pytest.raises(StaleSnapshot):
