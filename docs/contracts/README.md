@@ -14,6 +14,10 @@ contract description is [`../architecture/02_CONTRACTS.md`](../architecture/02_C
 | [`examples/snapshot.json`](examples/snapshot.json) | Synthetic `MemorySnapshot` payload | Parsed and round-trip-tested; validated against the schema |
 | [`examples/baseline_forecast.json`](examples/baseline_forecast.json) | `BaselineForecast` payload | Generated from a synthetic no-review projection; validated |
 | [`examples/progress_ledger.json`](examples/progress_ledger.json) | `ProgressLedger` payload | Illustrative persisted ledger; validated |
+| [`examples/scenario_comparison.json`](examples/scenario_comparison.json) | `ScenarioComparison` payload | Generated from current code; validated |
+| [`examples/workload_frontier.json`](examples/workload_frontier.json) | `WorkloadFrontier` payload | Generated from current code; validated |
+| [`examples/allocation_result.json`](examples/allocation_result.json) | `AllocationResult` payload | Generated; typed unsupported result |
+| [`examples/calibration_report.json`](examples/calibration_report.json) | `CalibrationReport` payload | Generated from synthetic calibration; validated |
 | [`examples/policy_comparison.json`](examples/policy_comparison.json) | `PolicyComparison` payload | Generated from current code; validated against the schema |
 | [`examples/scenario.json`](examples/scenario.json) | `ExamScenario` payload | Generated from current code; validated against the schema |
 | [`examples/result.json`](examples/result.json) | `ScheduleResult` payload | Generated from a synthetic greedy run; validated against the schema |
@@ -22,6 +26,10 @@ contract description is [`../architecture/02_CONTRACTS.md`](../architecture/02_C
 | [`schemas/schedule_result.schema.json`](schemas/schedule_result.schema.json) | JSON Schema for `ScheduleResult.to_dict()` (schema `0.1.0`) | Active |
 | [`schemas/baseline_forecast.schema.json`](schemas/baseline_forecast.schema.json) | JSON Schema for `BaselineForecast.to_dict()` (schema `0.1.0`) | Active |
 | [`schemas/progress_ledger.schema.json`](schemas/progress_ledger.schema.json) | JSON Schema for `ProgressLedger.to_dict()` (orchestration `0.1.0`) | Active |
+| [`schemas/scenario_comparison.schema.json`](schemas/scenario_comparison.schema.json) | JSON Schema for `ScenarioComparison.to_dict()` (orchestration `0.1.0`) | Active |
+| [`schemas/workload_frontier.schema.json`](schemas/workload_frontier.schema.json) | JSON Schema for `WorkloadFrontier.to_dict()` (orchestration `0.1.0`) | Active |
+| [`schemas/allocation_result.schema.json`](schemas/allocation_result.schema.json) | JSON Schema for `AllocationResult.to_dict()` (orchestration `0.1.0`) | Active |
+| [`schemas/calibration_report.schema.json`](schemas/calibration_report.schema.json) | JSON Schema for `CalibrationReport.to_dict()` (calibration `0.1.0`) | Active |
 | [`schemas/policy_comparison.schema.json`](schemas/policy_comparison.schema.json) | JSON Schema for `PolicyComparison.to_dict()` (schema `0.2.0`) | Active |
 
 The Python DTOs exist since SLICE-01 in `src/fsrs_exam_optimizer/contracts/models.py`.
@@ -36,8 +44,9 @@ current `to_dict()` output and validated against the schemas in
 - Examples are synthetic, never empirical forecasts and never real user data.
 - Policy names and comparison values follow ADR-0029; `policy_comparison.json` shows the
   required four-policy shape and the five comparisons, with the primary `optimized_vs_regular`.
-- **Schema v1 candidate is frozen for the six core payloads** (snapshot, scenario, result,
-  baseline, comparison, ledger). Additive changes are allowed by
+- **Schema v1 candidate is frozen for the ten public payloads** (snapshot, scenario, result,
+  baseline, comparison, ledger, scenario comparison, workload frontier, allocation, calibration
+  report). Additive changes are allowed by
   the schemas (`additionalProperties: true`); removing or retyping a field requires a new schema
   version and a contract note.
 - Changed attempt/objective semantics are still a breaking major change.

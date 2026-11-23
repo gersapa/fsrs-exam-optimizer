@@ -8,21 +8,32 @@ freshly generated payloads.
 from __future__ import annotations
 
 import json
-from datetime import date
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
 import pytest
 from jsonschema import Draft202012Validator, FormatChecker
+from referencing import Registry, Resource
 
 from fsrs_exam_optimizer import (
+    CALIBRATION_SCHEMA_VERSION,
     ORCHESTRATION_SCHEMA_VERSION,
     POLICY_SCHEMA_VERSION,
     SCHEMA_VERSION,
+    CardState,
     PolicyComparisonOptions,
     ProgressLedger,
+    Rating,
+    ReviewObservation,
+    WorkloadSearchSpace,
+    WorkloadTarget,
+    calibrate_grade_model,
     compare_policies,
+    compare_scenarios,
+    find_minimum_workload,
     no_extra_reviews,
+    optimize_new_card_allocation,
     optimize_schedule,
 )
 from tests.support import SUBJECT_ID, make_review_card, make_scenario, make_snapshot
@@ -38,6 +49,10 @@ EXAMPLE_SCHEMAS = (
     ("baseline_forecast.json", "baseline_forecast.schema.json"),
     ("policy_comparison.json", "policy_comparison.schema.json"),
     ("progress_ledger.json", "progress_ledger.schema.json"),
+    ("scenario_comparison.json", "scenario_comparison.schema.json"),
+    ("workload_frontier.json", "workload_frontier.schema.json"),
+    ("allocation_result.json", "allocation_result.schema.json"),
+    ("calibration_report.json", "calibration_report.schema.json"),
 )
 
 
@@ -45,9 +60,19 @@ def _load(path: Path) -> dict[str, Any]:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def _registry() -> Registry:
+    resources = []
+    for path in sorted(SCHEMAS.glob("*.schema.json")):
+        schema = _load(path)
+        resources.append((schema["$id"], Resource.from_contents(schema)))
+    return Registry().with_resources(resources)
+
+
 def _validate(schema_name: str, payload: dict[str, Any]) -> None:
     schema = _load(SCHEMAS / schema_name)
-    Draft202012Validator(schema, format_checker=FormatChecker()).validate(payload)
+    Draft202012Validator(
+        schema, registry=_registry(), format_checker=FormatChecker()
+    ).validate(payload)
 
 
 def _snapshot():
@@ -103,6 +128,42 @@ def test_generated_payloads_validate_against_their_schemas() -> None:
     )
     _validate("progress_ledger.schema.json", ledger.to_dict())
 
+    small_options = PolicyComparisonOptions(evaluation_rollouts=1, search_rollouts=1)
+    scenario_b = make_scenario(scenario_id="schema-scenario-b", daily_attempt_cap=250)
+    scenario_comparison = compare_scenarios(
+        snapshot, (scenario, scenario_b), options=small_options
+    )
+    _validate("scenario_comparison.schema.json", scenario_comparison.to_dict())
+
+    frontier = find_minimum_workload(
+        snapshot,
+        scenario,
+        WorkloadTarget(kind="final_expected_cards", value=0.0),
+        WorkloadSearchSpace(min_daily_attempts=0, max_daily_attempts=2, step=1),
+        options=small_options,
+    )
+    _validate("workload_frontier.schema.json", frontier.to_dict())
+
+    allocation = optimize_new_card_allocation(snapshot, scenario)
+    _validate("allocation_result.schema.json", allocation.to_dict())
+
+    base = datetime(2026, 8, 1, tzinfo=UTC)
+    observations = tuple(
+        ReviewObservation(
+            card_id=f"card-{index % 5}",
+            review_time=base + timedelta(minutes=index),
+            study_day=date(2026, 8, 1),
+            rating=Rating.GOOD,
+            state_before=CardState.REVIEW,
+            state_after=CardState.REVIEW,
+            sequence=index,
+            log_id=f"log-{index}",
+        )
+        for index in range(60)
+    )
+    _, report = calibrate_grade_model(observations, minimum_observations=50)
+    _validate("calibration_report.schema.json", report.to_dict())
+
 
 def test_schema_versions_match_the_code_constants() -> None:
     snapshot_schema = _load(SCHEMAS / "memory_snapshot.schema.json")
@@ -120,4 +181,19 @@ def test_schema_versions_match_the_code_constants() -> None:
     assert (
         ledger_schema["properties"]["schema_version"]["const"]
         == ORCHESTRATION_SCHEMA_VERSION
+    )
+    for name in (
+        "scenario_comparison.schema.json",
+        "workload_frontier.schema.json",
+        "allocation_result.schema.json",
+    ):
+        schema = _load(SCHEMAS / name)
+        assert (
+            schema["properties"]["schema_version"]["const"]
+            == ORCHESTRATION_SCHEMA_VERSION
+        )
+    calibration_schema = _load(SCHEMAS / "calibration_report.schema.json")
+    assert (
+        calibration_schema["properties"]["schema_version"]["const"]
+        == CALIBRATION_SCHEMA_VERSION
     )

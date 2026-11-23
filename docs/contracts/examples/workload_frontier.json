@@ -1,0 +1,62 @@
+{
+  "schema_version": "0.1.0",
+  "target": {
+    "kind": "final_expected_cards",
+    "value": 0.0,
+    "policy": "FULLY_OPTIMIZED",
+    "reference_policy": "REGULAR_FSRS"
+  },
+  "points": [
+    {
+      "daily_attempt_cap": 0,
+      "total_attempt_cap": 0,
+      "policy_recalls": {
+        "FULLY_OPTIMIZED": 1.68903745064913,
+        "NO_REVIEWS": 1.68903745064913,
+        "REGULAR_FSRS": 1.68903745064913
+      },
+      "target_value": 1.68903745064913,
+      "meets_target": true
+    },
+    {
+      "daily_attempt_cap": 1,
+      "total_attempt_cap": 10,
+      "policy_recalls": {
+        "FULLY_OPTIMIZED": 1.9768257863463665,
+        "NO_REVIEWS": 1.68903745064913,
+        "REGULAR_FSRS": 1.9418344255957054
+      },
+      "target_value": 1.9768257863463665,
+      "meets_target": true
+    },
+    {
+      "daily_attempt_cap": 2,
+      "total_attempt_cap": 20,
+      "policy_recalls": {
+        "FULLY_OPTIMIZED": 1.9832591906408457,
+        "NO_REVIEWS": 1.68903745064913,
+        "REGULAR_FSRS": 1.9372294619411066
+      },
+      "target_value": 1.9832591906408457,
+      "meets_target": true
+    }
+  ],
+  "minimum_feasible": {
+    "daily_attempt_cap": 0,
+    "total_attempt_cap": 0,
+    "policy_recalls": {
+      "FULLY_OPTIMIZED": 1.68903745064913,
+      "NO_REVIEWS": 1.68903745064913,
+      "REGULAR_FSRS": 1.68903745064913
+    },
+    "target_value": 1.68903745064913,
+    "meets_target": true
+  },
+  "bracket_low": null,
+  "bracket_high": 0,
+  "status": "feasible",
+  "warnings": [
+    "evaluated_grid_only: the smallest evaluated feasible cap is reported; this is not a proven mathematical minimum.",
+    "model_based: gains depend on the configured simulator and grade model."
+  ]
+}
