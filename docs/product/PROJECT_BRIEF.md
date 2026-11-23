@@ -99,7 +99,7 @@ and decision policy `π`:
 | G-002 | Real-profile review coverage is unverified (audit database was empty). |
 | G-003 | Only synthetic calibration is validated; no real fitted grade model. Bounded Monte Carlo Policy D and the fallback grade model exist. |
 | G-004 | Requirement IDs were backfilled on 2026-11-22; traceability to tests is partial. |
-| G-005 | GATE-1B passed with limitations; no policy-superiority claim is established. No CI exists and no license is declared. |
+| G-005 | GATE-1B passed with limitations; no policy-superiority claim is established. CI covers the fast gate; no license is declared. |
 
 ## Classification of variables
 

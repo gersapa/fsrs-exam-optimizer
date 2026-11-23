@@ -6,8 +6,8 @@ profiles, and the work-unit budget are implemented. All optimizer ADRs are accep
 non-performance tests and 6 performance tests pass.** New-card allocation and review-time
 budgets remain typed unsupported by decision; real-data calibration remains pending a populated
 reset-safe database. The app has the advisory integration and explicit optimizer session; live
-plan-aware queue mode (SLICE-11) is app-owned and not started in this repository. No CI and no
-license file yet.
+plan-aware queue mode (SLICE-11) is app-owned and not started in this repository. CI runs the
+fast gate; performance and GATE-1B remain manual release checks. No license file yet.
 
 The existing read-only slice contains neutral contracts with canonical snapshot JSON, the
 `fsrs-core` adapter with hardened parity, a zero-write integration path, the no-review
@@ -15,6 +15,22 @@ evaluator, a deterministic greedy Policy-D prototype with episode-aware budgets,
 policy-driven stochastic event simulator with a generic fallback grade model.
 
 A standalone planning library that uses existing FSRS-6 memory state and review observations to recommend reviews under exam-preparation constraints. It compares four review policies under identical conditions — `NO_REVIEWS`, `REGULAR_FSRS`, `FSRS_PLUS_OPTIMIZED`, and `FULLY_OPTIMIZED` — and supports maximum expected exam recall, minimum worthwhile workload, scenario comparison, new-card allocation, and rolling replanning. The primary decision metric is the incremental recall from replacing ordinary FSRS selection (`E_D − E_B`), not the benefit of studying versus doing nothing.
+
+## CI
+
+`.github/workflows/ci.yml` runs on pull requests, pushes to `main`/`master`, and manual
+dispatch. It checks out the pinned `fsrs-full` sibling, installs with `uv sync --frozen`, then
+runs `ruff`, `mypy`, and the non-performance test layers.
+
+Repository configuration:
+
+- `vars.FSRS_FULL_REPOSITORY` — defaults to `gersapa/fsrs-full`.
+- `vars.FSRS_FULL_REF` — defaults to `5e3910e8d16143b6b9ff1358a2f7f4c55102a27b` (0.4.1).
+- `secrets.SIBLING_REPOS_TOKEN` — required if the sibling repository is private; a read-only
+  token is enough.
+
+Performance (`pytest tests/performance -m slow`) and GATE-1B (`-m gate1b`) are explicit release
+checks, not part of the standard pull-request gate.
 
 ## Integration targets
 
@@ -41,6 +57,7 @@ Both siblings are read-only. The library never writes to their data or reimpleme
 
 ```text
 CLAUDE.md                    agent operating contract
+.github/workflows/ci.yml     fast CI gate
 pyproject.toml, uv.lock      package manifest and locked environment
 src/fsrs_exam_optimizer/     contracts, ports, domain, adapters, evaluation, optimizers
 tests/                       unit, contract, parity, architecture, integration, property, performance
@@ -60,7 +77,7 @@ docs/reference/              historical audit and process playbook
 uv sync
 uv run ruff check .
 uv run mypy src
-uv run pytest tests/unit tests/contract tests/parity tests/architecture tests/integration tests/property
+uv run pytest tests/unit tests/contract tests/parity tests/architecture tests/integration tests/property tests/statistical
 uv run pytest tests/performance -m slow
 ```
 

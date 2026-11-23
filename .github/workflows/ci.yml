@@ -1,0 +1,79 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  UV_VERSION: "0.12.17"
+  PYTHON_VERSION: "3.11"
+
+jobs:
+  gate:
+    name: Optimizer gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      UV_FROZEN: "1"
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Check out pinned fsrs-full
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ vars.FSRS_FULL_REPOSITORY || 'gersapa/fsrs-full' }}
+          ref: ${{ vars.FSRS_FULL_REF || '5e3910e8d16143b6b9ff1358a2f7f4c55102a27b' }}
+          path: .ci/fsrs-full
+          token: ${{ secrets.SIBLING_REPOS_TOKEN || github.token }}
+          persist-credentials: false
+
+      - name: Link the sibling at the pyproject path
+        run: |
+          set -euo pipefail
+          mkdir -p ../Kuremo
+          ln -sfn "$GITHUB_WORKSPACE/.ci/fsrs-full" ../Kuremo/fsrs-full
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          version: ${{ env.UV_VERSION }}
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+
+      - name: Install Python
+        run: uv python install ${{ env.PYTHON_VERSION }}
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: "1.97.0"
+
+      - name: Verify lockfile
+        run: uv lock --check
+
+      - name: Install dependencies
+        run: uv sync --frozen
+
+      - name: Lint
+        run: uv run ruff check .
+
+      - name: Typecheck
+        run: uv run mypy src
+
+      - name: Tests
+        run: |
+          uv run pytest \
+            tests/unit tests/contract tests/parity tests/architecture \
+            tests/integration tests/property tests/statistical -q

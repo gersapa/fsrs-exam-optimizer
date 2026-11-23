@@ -102,6 +102,7 @@ tests pass.
 | SLICE-17 | Release packaging: build, wheel contents, metadata, changelog | NFR-MAINT-001 | **Complete (2026-11-23)**; no license declared yet |
 | GATE-1B-RELEASE-RUN | Clean GATE-1B timing and five-rollout memory | ADR-0018, NFR-PERF-001 | **Complete (2026-11-23)**; all three gate tests pass |
 | SLICE-18 | Property invariants for the work-unit budget and partial results | ADR-0018, NFR-REL-001 | **Complete (2026-11-23)** |
+| CI-01 | Fast GitHub Actions gate for lint, types, and non-performance tests | NFR-MAINT-001, ADR-0031 | **Complete (2026-11-23)**; first Actions run pending |
 | SIBLING-FUZZ-REQUEST | Request a seedable fuzz draw from `fsrs-full` to unblock the ADR-0012 sensitivity preview | ADR-0012 | **Landed in `fsrs-full` 0.4.1 (`5e3910e`); re-pinned under ADR-0031** |
 
 ## Transition
@@ -190,5 +191,6 @@ uv run pytest tests/performance/test_four_policy_benchmark.py -m gate1b
 
 Per-slice gate: 564 passed. Performance: 6 slow. GATE-1B: 3 passed — staggered 454.5 s,
 legacy 190.5 s, memory proxy 55.5 MiB; five-rollout memory 61.7 MiB (instrumented).
-Historical GATE-1B timing remains 391.7 s primary / 207.6 s legacy. Records of completed
-slices are appended to [`slices/`](slices/README.md).
+Historical GATE-1B timing remains 391.7 s primary / 207.6 s legacy. CI runs the fast gate on
+PRs/pushes; performance and GATE-1B remain manual release checks. Records of completed slices
+are appended to [`slices/`](slices/README.md).
