@@ -92,6 +92,7 @@ Slice NN — <name>
 | [2026-11-23-DOC-TRUTH-PASS-02.md](2026-11-23-DOC-TRUTH-PASS-02.md) | Complete — current-state docs reconciled after ADR decisions |
 | [2026-11-23-ADR-0034-time-cap-boundary.md](2026-11-23-ADR-0034-time-cap-boundary.md) | Complete — review-time caps hidden in the app v0 |
 | [2026-11-23-CI-01-github-actions.md](2026-11-23-CI-01-github-actions.md) | Complete — fast GitHub Actions gate; first run pending |
+| [2026-11-23-CI-01A-private-sibling-token.md](2026-11-23-CI-01A-private-sibling-token.md) | Partial — preflight added; private sibling token still required |
 | [2026-11-23-APP-PIN-01-reverification.md](2026-11-23-APP-PIN-01-reverification.md) | Complete — app re-verified at `2e86b2c`; re-pin then pending (historical) |
 | [2026-11-23-APP-PIN-01A-adapter-reverification.md](2026-11-23-APP-PIN-01A-adapter-reverification.md) | Complete — adapter committed at `b877a99`, Gate 2 tests pass; re-pin then pending (historical) |
 | [2026-11-23-APP-PIN-01B-advisory-reverification.md](2026-11-23-APP-PIN-01B-advisory-reverification.md) | Complete — advisory integration at `7ac9307`; targeted tests pass; re-pin then pending (historical) |

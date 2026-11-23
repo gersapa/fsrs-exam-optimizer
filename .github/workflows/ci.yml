@@ -30,13 +30,24 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Validate sibling token
+        env:
+          SIBLING_REPOS_TOKEN: ${{ secrets.SIBLING_REPOS_TOKEN }}
+          FSRS_FULL_REPOSITORY: ${{ vars.FSRS_FULL_REPOSITORY || 'gersapa/fsrs-full' }}
+        run: |
+          set -euo pipefail
+          if [ -z "${SIBLING_REPOS_TOKEN:-}" ]; then
+            echo "::error::Add a read-only SIBLING_REPOS_TOKEN repository secret with access to ${FSRS_FULL_REPOSITORY}."
+            exit 1
+          fi
+
       - name: Check out pinned fsrs-full
         uses: actions/checkout@v4
         with:
           repository: ${{ vars.FSRS_FULL_REPOSITORY || 'gersapa/fsrs-full' }}
           ref: ${{ vars.FSRS_FULL_REF || '5e3910e8d16143b6b9ff1358a2f7f4c55102a27b' }}
           path: .ci/fsrs-full
-          token: ${{ secrets.SIBLING_REPOS_TOKEN || github.token }}
+          token: ${{ secrets.SIBLING_REPOS_TOKEN }}
           persist-credentials: false
 
       - name: Link the sibling at the pyproject path
