@@ -5,6 +5,7 @@ from .behavior import (
     CalibrationBin,
     CalibrationLabel,
     CalibrationReport,
+    ObservationEpisode,
     ReviewObservation,
 )
 from .errors import (
@@ -90,6 +91,7 @@ __all__ = [
     "MemorySnapshot",
     "NewCardPolicy",
     "Objective",
+    "ObservationEpisode",
     "OptimizationBudgetExceeded",
     "OptimizerOptions",
     "PairingMethod",

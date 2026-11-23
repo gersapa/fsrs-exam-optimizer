@@ -14,6 +14,7 @@ from ..contracts.behavior import (
 from ..contracts.errors import InsufficientBehaviorData
 from ..contracts.models import Rating
 from .model import FittedGradeModel, fit_grade_model
+from .observations import reset_episode_count
 from .splits import ObservationSplit, chronological_split
 
 _EPSILON = 1e-12
@@ -118,6 +119,21 @@ def calibrate_grade_model(
         split.validation, model
     )
     test_log_loss, test_brier = _log_loss_and_brier(split.test, model)
+    warnings = [
+        "synthetic_calibration: fitted on synthetic observations; this model "
+        "is not personalized to any user.",
+        "label_declared: source and label are caller-declared; the library does "
+        "not verify data provenance.",
+        "reliability_bins: bins describe the binary Again probability, not a "
+        "confidence interval for the mean.",
+    ]
+    reset_episodes = reset_episode_count(observations)
+    if reset_episodes:
+        warnings.append(
+            "reset_boundaries_detected: "
+            f"{reset_episodes} post-reset episode(s) were found; real fitting must "
+            "exclude or segment post-reset history (F-01/F-10)."
+        )
     report = CalibrationReport(
         label=CalibrationLabel.SYNTHETIC,
         source="synthetic",
@@ -134,14 +150,7 @@ def calibrate_grade_model(
         test_brier=test_brier,
         bins=_calibration_bins(split.test, model, bin_count=bin_count),
         coverage_by_state=_coverage(split.test),
-        warnings=(
-            "synthetic_calibration: fitted on synthetic observations; this model "
-            "is not personalized to any user.",
-            "label_declared: source and label are caller-declared; the library does "
-            "not verify data provenance.",
-            "reliability_bins: bins describe the binary Again probability, not a "
-            "confidence interval for the mean.",
-        ),
+        warnings=tuple(warnings),
     )
     return model, report
 

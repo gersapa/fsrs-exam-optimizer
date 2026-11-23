@@ -65,6 +65,29 @@ def test_review_observation_validation() -> None:
         )
 
 
+def test_calibration_warns_when_reset_boundaries_are_detected() -> None:
+    base = PLAN_START - timedelta(days=100)
+
+    def row(index: int, *, sequence: int, state: CardState) -> ReviewObservation:
+        return ReviewObservation(
+            card_id="card-reset",
+            review_time=base + timedelta(minutes=index),
+            study_day=date(2026, 8, 1),
+            rating=Rating.GOOD,
+            state_before=state,
+            state_after=CardState.REVIEW,
+            sequence=sequence,
+        )
+
+    observations = tuple(
+        row(index, sequence=index, state=CardState.REVIEW) for index in range(60)
+    ) + (row(60, sequence=0, state=CardState.NEW),)
+    _, report = calibrate_grade_model(observations, minimum_observations=50)
+    assert any(
+        "reset_boundaries_detected" in warning for warning in report.warnings
+    )
+
+
 def test_chronological_split_does_not_leak_future() -> None:
     split = chronological_split(_observations(100))
     assert max(item.review_time for item in split.train) <= min(

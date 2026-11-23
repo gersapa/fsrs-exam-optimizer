@@ -49,7 +49,9 @@ is a global, state-aware fallback — not a personalized conditional model.
 
 ### Extraction/fitting
 1. Build learning rows with **pre-review** state, S/D, actual elapsed, relevant hash and rating.
-2. Exclude or segment discontinuous history; reconstruct historical R only if `w[20]` matches or can be recovered.
+   Order them with `sort_observations` by `(review_time, sequence, log_id)` and split resets
+   with `split_reset_episodes`; a duplicate non-null `log_id` is rejected (F-10).
+2. Exclude or segment discontinuous history; reconstruct historical R only if `w[20]` matches or can be recovered. `calibrate_grade_model` reports a `reset_boundaries_detected` warning but real fitting must not train across an episode boundary (F-01).
 3. Use chronological train/validation/test partitions to prevent future-state leakage.
 4. Fit a small calibrated model before adding complex features; evaluate log loss, Brier score, reliability plots, effective sample sizes, class frequency and out-of-distribution regions.
 5. Maintain separate model artifacts with version, source history window, scope, hash, missingness/coverage diagnostics. State-aware model must normalize probabilities and defend against malformed values.

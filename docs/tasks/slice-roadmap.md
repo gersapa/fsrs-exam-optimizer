@@ -7,7 +7,7 @@ date: "2026-11-22"
 
 # Slice roadmap
 
-**Baseline:** repository after SLICE-12A (2026-11-23).
+**Baseline:** repository after SLICE-13 (2026-11-23).
 `fsrs_cards` is pinned at `37ba588`; the current checkout is `7ac9307` (exam_revision retired,
 advisory optimizer integration committed) with one untracked workspace file. APP-PIN-01B
 re-verified the adapter and advisory plan flow, but a pin correction still requires owner
@@ -21,11 +21,11 @@ live/plan-aware queue mode. The detailed plan is
 [`four-policy-implementation-plan.md`](four-policy-implementation-plan.md).
 Real calibration (SLICE-07B) remains blocked on reset-safe history.
 **Active workstreams:** ADR decisions (owner review, one at a time).
-**Last evidence:** SLICE-12A
-([`slices/2026-11-23-SLICE-12A-baseline-schema.md`](slices/2026-11-23-SLICE-12A-baseline-schema.md)):
-the `BaselineForecast` JSON Schema and a generated example complete the five public result
-schemas; all examples validate. 510 non-performance tests and 6 performance tests pass. No ADR
-decision remains open.
+**Last evidence:** SLICE-13
+([`slices/2026-11-23-SLICE-13-f10-observations.md`](slices/2026-11-23-SLICE-13-f10-observations.md)):
+canonical `(review_time, sequence, log_id)` ordering and reset-episode segmentation are
+implemented and enforced in the calibration split; `ReviewObservation` carries `sequence` and
+`log_id`. 519 non-performance tests pass. The app-side F-01 fix remains open.
 
 ## Milestones
 
@@ -78,6 +78,7 @@ decision remains open.
 | EVIDENCE-01 | Close F-11 (dual retrievability parity) and measure the Gate-1 25k Python memory envelope | ADR-0003, NFR-PERF-001 | **Complete (2026-11-23)** |
 | SLICE-12 | JSON Schema assets for the four core v1 DTOs; regenerate and validate the contract examples | NFR-MAINT-001, 02_CONTRACTS | **Complete (2026-11-23)** |
 | SLICE-12A | Add the `BaselineForecast` schema and example; complete the public result schemas | NFR-MAINT-001, 02_CONTRACTS | **Complete (2026-11-23)** |
+| SLICE-13 | Canonical observation ordering and reset-episode segmentation (F-10 guardrail) | F-10, ADR-0003, REQ-BEH-001 | **Complete (2026-11-23)**; the app-side F-01 fix remains open |
 | SIBLING-FUZZ-REQUEST | Request a seedable fuzz draw from `fsrs-full` to unblock the ADR-0012 sensitivity preview | ADR-0012 | **Proposed (2026-11-23); awaiting sibling owner** |
 
 ## Transition
@@ -130,7 +131,7 @@ library work. They are sequenced as follows:
 
 | Finding | Blocks | Not blocked | Required guardrail |
 |---|---|---|---|
-| F-01 reset/sequence collision | Real-history behavior fitting (SLICE-07), read-only profile coverage (G0), live integration | SLICE-01 package, contracts, FSRS adapter, no-review evaluator, greedy baseline | Snapshot adapter must treat a reset (`state=NEW`, `reps=0`, prior logs exist) as an episode boundary; never assume `sequence` is monotonic or unique after reset; order logs by the app's canonical `(review_time, sequence, log_id)`. Do not train behavior models on post-reset history until the app fix is characterized. |
+| F-01 reset/sequence collision | Real-history behavior fitting (SLICE-07), read-only profile coverage (G0), live integration | SLICE-01 package, contracts, FSRS adapter, no-review evaluator, greedy baseline | Snapshot adapter must treat a reset (`state=NEW`, `reps=0`, prior logs exist) as an episode boundary; never assume `sequence` is monotonic or unique after reset; order logs by the app's canonical `(review_time, sequence, log_id)`. **Implemented library-side in SLICE-13:** `sort_observations` and `split_reset_episodes`; adapters must use them. Do not train behavior models on post-reset history until the app fix is characterized. |
 | F-02 app `planning` module imports `exam_revision` | Live application integration (SLICE-11) | All offline library work | Do not import or depend on `exam_revision` in this library. Plan an app-side adapter that replaces `PlanningService`'s planner while keeping app-owned plan persistence. |
 | F-03 terminal R for NEW cards | SLICE-01 terminal objective | Nothing else | Adopt a default now: NEW cards contribute `0.0` and are reported separately; LEARNING/RELEARNING use the engine `retrievability` from S/D; REVIEW use RSD. See ADR-0026. |
 
@@ -165,7 +166,7 @@ uv run pytest tests/performance -m slow
 uv run pytest tests/performance/test_four_policy_benchmark.py -m gate1b
 ```
 
-Per-slice gate: 510 passed. Performance: 6. GATE-1B: 1 passed, 1 failed on the staggered
+Per-slice gate: 519 passed. Performance: 6. GATE-1B: 1 passed, 1 failed on the staggered
 case's 600 s wall-clock guard (741.4 s) with policy numbers identical to the recorded run;
 the legacy case passed in 219.1 s. Historical GATE-1B timing remains 391.7 s primary / 207.6 s
 legacy. Records of completed slices are appended to [`slices/`](slices/README.md).

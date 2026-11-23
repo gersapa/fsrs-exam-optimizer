@@ -7,6 +7,7 @@ from dataclasses import dataclass
 
 from ..contracts.behavior import ReviewObservation
 from ..contracts.errors import InsufficientBehaviorData, InvalidScenario
+from .observations import sort_observations
 
 
 @dataclass(frozen=True, slots=True)
@@ -29,17 +30,7 @@ def chronological_split(
         raise InvalidScenario("validation_fraction must be between 0 and 1")
     if train_fraction + validation_fraction >= 1:
         raise InvalidScenario("train and validation fractions must leave a test split")
-    ordered = tuple(
-        sorted(
-            observations,
-            key=lambda item: (
-                item.review_time,
-                item.card_id,
-                int(item.rating),
-                item.study_day,
-            ),
-        )
-    )
+    ordered = sort_observations(observations)
     if len(ordered) < 3:
         raise InsufficientBehaviorData("at least three observations are required")
     train_end = max(1, int(len(ordered) * train_fraction))

@@ -75,6 +75,7 @@ Slice NN — <name>
 | [2026-11-23-EVIDENCE-01-f11-memory.md](2026-11-23-EVIDENCE-01-f11-memory.md) | Complete — F-11 dual-path parity closed; Gate-1 25k memory measured |
 | [2026-11-23-SLICE-12-json-schemas.md](2026-11-23-SLICE-12-json-schemas.md) | Complete — four v1 JSON Schemas; examples regenerated and validated |
 | [2026-11-23-SLICE-12A-baseline-schema.md](2026-11-23-SLICE-12A-baseline-schema.md) | Complete — BaselineForecast schema completes the public result set |
+| [2026-11-23-SLICE-13-f10-observations.md](2026-11-23-SLICE-13-f10-observations.md) | Complete — F-10 canonical ordering and reset-episode segmentation |
 | [2026-11-23-APP-PIN-01-reverification.md](2026-11-23-APP-PIN-01-reverification.md) | Complete — app re-verified at `2e86b2c`; re-pin pending owner approval |
 | [2026-11-23-APP-PIN-01A-adapter-reverification.md](2026-11-23-APP-PIN-01A-adapter-reverification.md) | Complete — adapter committed at `b877a99`, Gate 2 tests pass; re-pin pending |
 | [2026-11-23-APP-PIN-01B-advisory-reverification.md](2026-11-23-APP-PIN-01B-advisory-reverification.md) | Complete — advisory integration at `7ac9307`; targeted tests pass; re-pin pending |

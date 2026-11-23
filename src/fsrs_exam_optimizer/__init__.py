@@ -15,7 +15,16 @@ from .api import (
     optimize_schedule,
     rolling_replan,
 )
-from .behavior import FittedGradeModel, calibrate_grade_model, fit_grade_model
+from .behavior import (
+    FittedGradeModel,
+    calibrate_grade_model,
+    canonical_observation_key,
+    fit_grade_model,
+    has_reset_boundary,
+    reset_episode_count,
+    sort_observations,
+    split_reset_episodes,
+)
 from .contracts import (
     ALL_POLICIES,
     CALIBRATION_SCHEMA_VERSION,
@@ -41,6 +50,7 @@ from .contracts import (
     MemorySnapshot,
     NewCardPolicy,
     Objective,
+    ObservationEpisode,
     OptimizationBudgetExceeded,
     OptimizerOptions,
     PairingMethod,
@@ -101,6 +111,7 @@ __all__ = [
     "MemorySnapshot",
     "NewCardPolicy",
     "Objective",
+    "ObservationEpisode",
     "OptimizationBudgetExceeded",
     "OptimizerOptions",
     "PairingMethod",
@@ -132,14 +143,19 @@ __all__ = [
     "WorkloadTarget",
     "__version__",
     "calibrate_grade_model",
+    "canonical_observation_key",
     "compare_policies",
     "compare_scenarios",
     "find_minimum_workload",
     "fit_grade_model",
+    "has_reset_boundary",
     "no_extra_reviews",
     "normalize_policy_id",
     "normalize_policies",
     "optimize_new_card_allocation",
     "optimize_schedule",
+    "reset_episode_count",
     "rolling_replan",
+    "sort_observations",
+    "split_reset_episodes",
 ]
