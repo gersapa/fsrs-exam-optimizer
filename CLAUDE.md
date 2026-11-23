@@ -37,7 +37,7 @@ Carlo rolling-horizon policy optimizer**; it supplies Policy D.
   (2026-11-23):** all four policies and five comparisons are implemented; Policy D is bounded
   Monte Carlo; synthetic calibration, scenario comparison, an evaluated workload frontier, and
   future-only rolling replanning and versioned ledger persistence exist; new-card allocation
-  is typed unsupported. **477 per-slice/property/statistical tests, 5 performance tests, and 2
+  is typed unsupported. **480 per-slice/property/statistical tests, 5 performance tests, and 2
   GATE-1B tests pass**; ruff and mypy are clean. There is **no CI**, no real-data calibration, and no app adapter. See
   [`docs/tasks/slices/`](docs/tasks/slices/README.md).
 - **SLICE-00 interface verification is complete and re-verified (SLICE-00R, 2026-11-22)** at
