@@ -133,6 +133,7 @@ entry point.
 | [tasks/slices/2026-11-23-ADR-0014-proposal.md](tasks/slices/2026-11-23-ADR-0014-proposal.md) | ADR-0014 replan-cadence options proposal |
 | [tasks/slices/2026-11-23-ADR-0015-proposal.md](tasks/slices/2026-11-23-ADR-0015-proposal.md) | ADR-0015 time-budget options proposal |
 | [tasks/slices/2026-11-23-ADR-0016-proposal.md](tasks/slices/2026-11-23-ADR-0016-proposal.md) | ADR-0016 new-card options proposal |
+| [tasks/slices/2026-11-23-ADR-0018-proposal.md](tasks/slices/2026-11-23-ADR-0018-proposal.md) | ADR-0018 compute-budget options proposal |
 | [tasks/slices/2026-11-23-APP-PIN-01-reverification.md](tasks/slices/2026-11-23-APP-PIN-01-reverification.md) | APP-PIN-01 application re-verification |
 
 ## Contracts

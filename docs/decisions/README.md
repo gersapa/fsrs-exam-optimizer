@@ -33,7 +33,7 @@ only as provenance.
 | [ADR-0015](0015-time-budget-admission.md) | Time-budget admission | Open — options proposal added 2026-11-23; decision required |
 | [ADR-0016](0016-new-card-model.md) | New-card model and goal denominator | Open — options proposal added 2026-11-23; decision required |
 | [ADR-0017](0017-weighted-objective.md) | Weighted high-yield objective | Open |
-| [ADR-0018](0018-compute-budget.md) | Compute budget and performance envelope | Open |
+| [ADR-0018](0018-compute-budget.md) | Compute budget and performance envelope | Open — options proposal added 2026-11-23; decision required |
 | [ADR-0019](0019-model-pooling-calibration.md) | Model pooling, calibration, and default behavior | Open |
 | [ADR-0020](0020-validation-strategy.md) | Validation strategy | Open |
 | [ADR-0022](0022-exam-time-resolution.md) | Time resolution at the exam instant | Open |
