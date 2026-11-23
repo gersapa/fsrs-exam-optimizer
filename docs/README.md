@@ -135,6 +135,7 @@ entry point.
 | [tasks/slices/2026-11-23-ADR-0015-proposal.md](tasks/slices/2026-11-23-ADR-0015-proposal.md) | ADR-0015 time-budget options proposal |
 | [tasks/slices/2026-11-23-ADR-0016-proposal.md](tasks/slices/2026-11-23-ADR-0016-proposal.md) | ADR-0016 new-card options proposal |
 | [tasks/slices/2026-11-23-ADR-0018-proposal.md](tasks/slices/2026-11-23-ADR-0018-proposal.md) | ADR-0018 compute-budget options proposal |
+| [tasks/slices/2026-11-23-ADR-0019-proposal.md](tasks/slices/2026-11-23-ADR-0019-proposal.md) | ADR-0019 calibration/pooling options proposal |
 | [tasks/slices/2026-11-23-APP-PIN-01-reverification.md](tasks/slices/2026-11-23-APP-PIN-01-reverification.md) | APP-PIN-01 application re-verification |
 | [tasks/slices/2026-11-23-APP-PIN-01A-adapter-reverification.md](tasks/slices/2026-11-23-APP-PIN-01A-adapter-reverification.md) | APP-PIN-01A committed-adapter re-verification |
 
