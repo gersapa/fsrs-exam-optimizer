@@ -101,7 +101,8 @@ entry point.
 | [tasks/slice-roadmap.md](tasks/slice-roadmap.md) | Milestones, slice table, handoff order, baseline |
 | [tasks/ownership.md](tasks/ownership.md) | Active workstreams, owned paths, integrator |
 | [tasks/handoff.md](tasks/handoff.md) | First coding-agent task (SLICE-00) |
-| [tasks/transition-plan.md](tasks/transition-plan.md) | Phased transition from `exam_revision`, gates, rollback |
+| [tasks/transition-plan.md](tasks/transition-plan.md) | Phased transition from `exam_revision`, lockstep gates, rollback |
+| [tasks/transition-plan-app-side.md](tasks/transition-plan-app-side.md) | App-side companion for `fsrs_cards/docs/tasks/transition-plan.md` |
 | [tasks/slices/README.md](tasks/slices/README.md) | Append-only slice-record template and log |
 | [tasks/slices/2026-11-22-SLICE-00-verification.md](tasks/slices/2026-11-22-SLICE-00-verification.md) | Phase 0 verification evidence and first-slice plan |
 | [tasks/slices/2026-11-22-SLICE-00R-reverification.md](tasks/slices/2026-11-22-SLICE-00R-reverification.md) | Re-verification at `fsrs-full` 0.4.0 |
