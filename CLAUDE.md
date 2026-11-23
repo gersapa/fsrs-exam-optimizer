@@ -158,6 +158,9 @@ commands exactly as run; do not claim unexecuted or future commands as passing.
   unrelated refactors; keep app behavior unchanged behind an explicit opt-in.
 - **After edits:** run targeted unit/parity/reproducibility tests, then integration; measure
   attempts and no-write guarantees; document commands, results, files, and gaps.
+- **Context discipline:** filter large command output with `rg`/`head`/`tail`, read files with
+  targeted offsets, and do not re-read files already in context; report the relevant excerpt,
+  not the full log.
 - **When uncertain:** label `[OPEN DECISION]` and present options.
 - **When claiming:** distinguish `AUDIT REPORTED`, `VERIFIED CURRENT CODE`,
   `DESIGN DECISION`, `UNVERIFIED`.
