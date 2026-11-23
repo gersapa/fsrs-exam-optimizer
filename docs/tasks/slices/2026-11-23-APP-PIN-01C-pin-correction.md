@@ -36,6 +36,10 @@ The app's own record (`docs/tasks/slices/2026-11-23-sibling-pin-0-4-1.md` in the
 repository) states that this repository's stale `37ba588` / `7ac9307` references need a
 separate correction. This slice performs it under ADR-0032.
 
+**Verification-tree note:** the evidence above applies to commit `146c671`. After the targeted
+run, a concurrent app workstream began modifying F-01/reset-related source in the sibling
+working tree; those uncommitted changes are outside this evidence and were not tested here.
+
 ## 2. Targeted tests executed
 
 ```powershell
