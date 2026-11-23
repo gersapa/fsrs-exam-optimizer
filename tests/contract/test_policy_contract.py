@@ -4,16 +4,14 @@ from __future__ import annotations
 
 import json
 
-import pytest
-
 import fsrs_exam_optimizer as optimizer
 from fsrs_exam_optimizer import (
     ALL_POLICIES,
     COMPARISON_NAMES,
     POLICY_SCHEMA_VERSION,
     SCHEMA_VERSION,
+    PolicyComparisonOptions,
     PolicyId,
-    UnsupportedCapability,
     compare_policies,
     no_extra_reviews,
     optimize_schedule,
@@ -31,13 +29,62 @@ def test_schema_versions_are_separate() -> None:
     assert POLICY_SCHEMA_VERSION == "0.2.0"
 
 
-def test_compare_policies_default_fails_closed(memory_model: FsrsMemoryModel) -> None:
-    with pytest.raises(UnsupportedCapability) as raised:
-        compare_policies(_snapshot(), make_scenario(), memory_model=memory_model)
-    message = str(raised.value)
-    assert "REGULAR_FSRS" in message
-    assert "FSRS_PLUS_OPTIMIZED" in message
-    assert "FULLY_OPTIMIZED" in message
+def test_compare_policies_default_returns_four(
+    memory_model: FsrsMemoryModel,
+) -> None:
+    comparison = compare_policies(
+        _snapshot(),
+        make_scenario(),
+        options=PolicyComparisonOptions(evaluation_rollouts=2),
+        memory_model=memory_model,
+    )
+    assert comparison.policies == (
+        PolicyId.NO_REVIEWS,
+        PolicyId.REGULAR_FSRS,
+        PolicyId.FSRS_PLUS_OPTIMIZED,
+        PolicyId.FULLY_OPTIMIZED,
+    )
+    assert all(
+        comparison.comparisons[name] is not None for name in COMPARISON_NAMES
+    )
+    assert comparison.primary_comparison == "optimized_vs_regular"
+
+
+def test_three_policy_comparison_shape(memory_model: FsrsMemoryModel) -> None:
+    comparison = compare_policies(
+        _snapshot(),
+        make_scenario(),
+        policies=(
+            PolicyId.NO_REVIEWS,
+            PolicyId.REGULAR_FSRS,
+            PolicyId.FSRS_PLUS_OPTIMIZED,
+        ),
+        memory_model=memory_model,
+    )
+    payload = comparison.to_dict()
+    assert payload["policies"] == [
+        "NO_REVIEWS",
+        "REGULAR_FSRS",
+        "FSRS_PLUS_OPTIMIZED",
+    ]
+    assert payload["comparisons"]["regular_vs_none"] is not None
+    assert payload["comparisons"]["supplemental_vs_regular"] is not None
+    assert payload["comparisons"]["optimized_vs_regular"] is None
+    json.dumps(payload)
+
+
+def test_two_policy_comparison_shape(memory_model: FsrsMemoryModel) -> None:
+    comparison = compare_policies(
+        _snapshot(),
+        make_scenario(),
+        policies=(PolicyId.NO_REVIEWS, PolicyId.REGULAR_FSRS),
+        memory_model=memory_model,
+    )
+    payload = comparison.to_dict()
+    assert payload["policies"] == ["NO_REVIEWS", "REGULAR_FSRS"]
+    assert payload["comparisons"]["regular_vs_none"] is not None
+    assert payload["comparisons"]["optimized_vs_regular"] is None
+    json.dumps(payload)
 
 
 def test_policy_only_comparison_shape(memory_model: FsrsMemoryModel) -> None:

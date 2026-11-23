@@ -31,11 +31,15 @@ from ..contracts.policy import (
     PolicyUncertainty,
 )
 from ..contracts.policy_ids import ALL_POLICIES, PolicyId, normalize_policies
-from ..domain import daily_cap, effective_study_days
+from ..domain import total_attempt_capacity
+from ..optimizers.monte_carlo import MonteCarloPolicyEvaluator
+from ..policies import FsrsPlusOptimizedPolicy, RegularFsrsPolicy
 from ..ports.calendar import CalendarPort
+from ..ports.grades import GradeModel
 from ..ports.memory import MemoryModel
 from ..version import __version__
 from .baseline import evaluate_no_extra_reviews
+from .policy_runners import SimulatedPolicyEvaluator
 
 _Z_95 = 1.959963984540054
 
@@ -87,7 +91,7 @@ class NoReviewsEvaluator:
             unweighted_recall=forecast.unweighted_recall,
             mean_terminal_recall=forecast.mean_terminal_recall,
             attempts_used=0,
-            attempts_allowed=_attempts_allowed(scenario, self._calendar),
+            attempts_allowed=total_attempt_capacity(scenario, self._calendar),
             uncertainty=PolicyUncertainty(method="none", sample_count=0),
             provenance=PolicyProvenance(
                 engine_id=forecast.engine_id,
@@ -103,9 +107,33 @@ class NoReviewsEvaluator:
 def default_evaluators(
     memory_model: MemoryModel,
     calendar: CalendarPort,
+    grade_model: GradeModel,
 ) -> Mapping[PolicyId, PolicyEvaluator]:
-    """Registry available in POLICY-01 (Policy A only)."""
-    return {PolicyId.NO_REVIEWS: NoReviewsEvaluator(memory_model, calendar)}
+    """Registry available after POLICY-04 (all four policies)."""
+    return {
+        PolicyId.NO_REVIEWS: NoReviewsEvaluator(memory_model, calendar),
+        PolicyId.REGULAR_FSRS: SimulatedPolicyEvaluator(
+            memory_model,
+            grade_model,
+            calendar,
+            lambda _snapshot, _scenario: RegularFsrsPolicy(),
+            evaluator_id=RegularFsrsPolicy.policy_id,
+        ),
+        PolicyId.FSRS_PLUS_OPTIMIZED: SimulatedPolicyEvaluator(
+            memory_model,
+            grade_model,
+            calendar,
+            lambda snapshot, scenario: FsrsPlusOptimizedPolicy(
+                snapshot, scenario, memory_model
+            ),
+            evaluator_id=FsrsPlusOptimizedPolicy.policy_id,
+        ),
+        PolicyId.FULLY_OPTIMIZED: MonteCarloPolicyEvaluator(
+            memory_model,
+            grade_model,
+            calendar,
+        ),
+    }
 
 
 def run_comparison(
@@ -178,18 +206,10 @@ def run_comparison(
         search_seed=resolved_options.search_seed,
         evaluation_seed=resolved_options.evaluation_seed,
         evaluation_rollouts=resolved_options.evaluation_rollouts,
+        search_rollouts=resolved_options.search_rollouts,
         pairing=resolved_options.pairing,
         warnings=tuple(warnings),
     )
-
-
-def _attempts_allowed(scenario: ExamScenario, calendar: CalendarPort) -> int | None:
-    if scenario.total_attempt_cap is not None:
-        return scenario.total_attempt_cap
-    caps = [daily_cap(scenario, day) for day in effective_study_days(scenario, calendar)]
-    if any(cap is None for cap in caps):
-        return None
-    return sum(cap for cap in caps if cap is not None)
 
 
 def _comparison_value(
@@ -285,6 +305,8 @@ def _shared_conditions_fingerprint(
             "scenario": scenario.to_dict(),
             "evaluation_seed": options.evaluation_seed,
             "evaluation_rollouts": options.evaluation_rollouts,
+            "search_seed": options.search_seed,
+            "search_rollouts": options.search_rollouts,
             "pairing": options.pairing,
         },
         sort_keys=True,

@@ -117,6 +117,11 @@ entry point.
 | [tasks/slices/2026-11-22-SLICE-06-event-simulator.md](tasks/slices/2026-11-22-SLICE-06-event-simulator.md) | SLICE-06 stochastic simulator evidence |
 | [tasks/slices/2026-11-22-FE-001-four-policy-amendment.md](tasks/slices/2026-11-22-FE-001-four-policy-amendment.md) | FE-001 four-policy amendment and plan |
 | [tasks/slices/2026-11-22-POLICY-01-policy-contract.md](tasks/slices/2026-11-22-POLICY-01-policy-contract.md) | POLICY-01 policy contract evidence |
+| [tasks/slices/2026-11-22-POLICY-02-regular-fsrs.md](tasks/slices/2026-11-22-POLICY-02-regular-fsrs.md) | POLICY-02 Regular FSRS evidence |
+| [tasks/slices/2026-11-22-POLICY-03-fsrs-plus.md](tasks/slices/2026-11-22-POLICY-03-fsrs-plus.md) | POLICY-03 supplemental policy evidence |
+| [tasks/slices/2026-11-22-POLICY-04-full-optimized.md](tasks/slices/2026-11-22-POLICY-04-full-optimized.md) | POLICY-04 Policy D and comparison evidence |
+| [tasks/slices/2026-11-23-GATE-1B-four-policy-benchmark.md](tasks/slices/2026-11-23-GATE-1B-four-policy-benchmark.md) | GATE-1B four-policy benchmark evidence |
+| [tasks/slices/2026-11-23-SLICE-08-monte-carlo.md](tasks/slices/2026-11-23-SLICE-08-monte-carlo.md) | SLICE-08 Monte Carlo Policy D evidence |
 
 ## Contracts
 

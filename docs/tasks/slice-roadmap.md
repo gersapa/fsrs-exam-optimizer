@@ -12,15 +12,17 @@ date: "2026-11-22"
 and requires APP-PIN-01 re-verification before any app adapter work. `fsrs-full` @ `70d897e`
 (0.4.0), both `master`. See [`../PROJECT-INITIALIZATION-REPORT.md`](../PROJECT-INITIALIZATION-REPORT.md).
 
-**Current milestone:** M2b — POLICY-02 (`REGULAR_FSRS`) next; POLICY-01 added the policy
-identity and comparison contract. The detailed ordered plan is
-[`four-policy-implementation-plan.md`](four-policy-implementation-plan.md). SLICE-07
-calibration remains blocked on reset-safe history.
+**Current milestone:** SLICE-07A synthetic calibration pipeline next; SLICE-08 Monte Carlo
+Policy D is complete and GATE-1B was re-run with it. The detailed plan is
+[`four-policy-implementation-plan.md`](four-policy-implementation-plan.md). Real calibration
+(SLICE-07B) remains blocked on reset-safe history.
 **Active workstreams:** none.
-**Last evidence:** POLICY-01 policy contract
-([`slices/2026-11-22-POLICY-01-policy-contract.md`](slices/2026-11-22-POLICY-01-policy-contract.md)):
-371 tests pass (unit 113, contract 28, parity 222, architecture 3, integration 4, property 1);
-canonical IDs, aliases, five-delta DTOs, and a fail-closed `compare_policies` shell exist.
+**Last evidence:** SLICE-08 Monte Carlo
+([`slices/2026-11-23-SLICE-08-monte-carlo.md`](slices/2026-11-23-SLICE-08-monte-carlo.md)):
+413 per-slice/property/statistical tests, 5 performance tests, and 2 GATE-1B tests pass;
+bounded Monte Carlo Policy D searches three ranking variants with separated search/evaluation
+seeds. GATE-1B primary: A 21,665.44; B 21,937.02; C 22,126.42; D 22,328.85; `E_D−E_B` +391.83
+[383.66, 400.01].
 
 ## Milestones
 
@@ -49,12 +51,13 @@ canonical IDs, aliases, five-delta DTOs, and a fail-closed `compare_policies` sh
 | SLICE-05 | Greedy budget accounting including simulated learning/relearning attempts | REQ-BUD-001, ADR-0006/0009 | **Complete** |
 | SLICE-06 | Stochastic event simulator with invariant/property tests | REQ-SIM-001, REQ-CAL-001 | **Complete** |
 | POLICY-01 | Policy identifiers, `PolicyComparison` DTOs, five comparison calculations, legacy aliases, `compare_policies` facade shell | ADR-0029, REQ-API-006/OBJ-001 | **Complete** |
-| POLICY-02 | `REGULAR_FSRS` due/backlog selection adapter verified against the app; global caps; learning/relearning; deviation report | ADR-0029, REQ-POL-002 | **Next** |
-| POLICY-03 | `FSRS_PLUS_OPTIMIZED` composition: mandatory regular reviews first, residual-capacity extras; separate reserve variant | ADR-0029, REQ-POL-003 | Planned |
-| POLICY-04 | `FULLY_OPTIMIZED` policy adapter over the greedy engine; `compare_policies` end-to-end; edge-case tests | ADR-0029, REQ-POL-004 | Planned |
-| GATE-1B | Four-policy 25k/10-day benchmark with paired seeds, uncertainty, capacity allowed/used | ADR-0029, 08_VALIDATION §7 | Planned |
+| POLICY-02 | `REGULAR_FSRS` due/backlog selection adapter verified against the app; global caps; learning/relearning; deviation report | ADR-0029, REQ-POL-002 | **Complete** |
+| POLICY-03 | `FSRS_PLUS_OPTIMIZED` composition: mandatory regular reviews first, residual-capacity extras; separate reserve variant | ADR-0029, REQ-POL-003 | **Complete** |
+| POLICY-04 | `FULLY_OPTIMIZED` policy adapter over the greedy engine; `compare_policies` end-to-end; edge-case tests | ADR-0029, REQ-POL-004 | **Complete** |
+| GATE-1B | Four-policy 25k/10-day benchmark with paired seeds, uncertainty, capacity allowed/used | ADR-0029, 08_VALIDATION §7 | **Passed with limitations** |
 | SLICE-07 | Grade/relearning behavior model with calibration report | REQ-BEH-001, ADR-0019 | **Blocked — needs reset-safe history or an explicit synthetic-calibration decision** |
-| SLICE-08 | Monte Carlo policy search for `FULLY_OPTIMIZED`; paired four-policy comparison | ADR-0002, ADR-0018, ADR-0029 | Planned |
+| SLICE-07A | Synthetic calibration pipeline validation (explicitly not personalized) | REQ-BEH-001, ADR-0019 | **Next** |
+| SLICE-08 | Monte Carlo policy search for `FULLY_OPTIMIZED`; paired four-policy comparison | ADR-0002, ADR-0018, ADR-0029 | **Complete** |
 | SLICE-09 | Orchestration: scenarios, frontier, allocation, all per policy | REQ-API-002..004, ADR-0029 | Planned |
 | SLICE-10 | Rolling replanning with progress ledger | REQ-API-005, ADR-0008 | Planned |
 | SLICE-11 | Optional application adapter and live-mode ADR | ADR-0013 | Future |
@@ -77,10 +80,12 @@ removed at live cutover.
    stochastic simulator.
 4. FE DE ERRATAS 001 / ADR-0029 — **documented**; four-policy specification and plan updated.
 5. POLICY-01 — **complete**; canonical IDs, comparison DTOs, five deltas, aliases, facade shell.
-6. POLICY-02 — `REGULAR_FSRS` selection adapter with verified or documented rules.
-7. POLICY-03 — `FSRS_PLUS_OPTIMIZED` residual-capacity composition.
-8. POLICY-04 — `FULLY_OPTIMIZED` greedy adapter and end-to-end comparison.
-9. GATE-1B — four-policy benchmark; then SLICE-08 Monte Carlo and SLICE-07 when history allows.
+6. POLICY-02 — **complete**; Regular FSRS policy, view/index, multi-rollout aggregation.
+7. POLICY-03 — **complete**; residual-capacity supplemental policy with no displacement.
+8. POLICY-04 — **complete**; `FULLY_OPTIMIZED`, four-policy comparison, statistical layer.
+9. GATE-1B — **passed with limitations**; paired four-policy benchmark, 5 rollouts.
+10. SLICE-08 — **complete**; bounded Monte Carlo Policy D with held-out evaluation.
+11. SLICE-07A — synthetic calibration pipeline validation; real fit (07B) after F-01/data.
 
 In parallel, APP-PIN-01 re-verifies the app at `58336d6` before any Phase 2 adapter work. The
 detailed sequence is in [`four-policy-implementation-plan.md`](four-policy-implementation-plan.md).
@@ -117,11 +122,11 @@ new-card policy variants respectively.
 uv sync
 uv run ruff check .
 uv run mypy src
-uv run pytest tests/unit tests/contract tests/parity tests/architecture tests/integration tests/property
+uv run pytest tests/unit tests/contract tests/parity tests/architecture tests/integration tests/property tests/statistical
 uv run pytest tests/performance -m slow
+uv run pytest tests/performance/test_four_policy_benchmark.py -m gate1b
 ```
 
-Per-slice gate: 371 passed. Release gate adds the 2 performance tests (373 total). The original
-Gate 1 benchmark (A vs greedy D) took 18.4 s on 25k cards; GATE-1B (four policies) is pending.
-The statistical layer does not exist yet. Records of completed slices are appended to
+Per-slice gate: 413 passed. Performance: 5; GATE-1B: 2. GATE-1B primary (Monte Carlo D) took
+391.7 s; legacy 207.6 s. Records of completed slices are appended to
 [`slices/`](slices/README.md).

@@ -39,6 +39,7 @@ from ..ports.grades import GradeModel
 from ..ports.memory import MemoryModel
 from ..ports.policy import Policy, PolicyContext
 from ..version import __version__
+from .index import CandidateIndex
 
 ENGINE_ID = "event_simulator_v1"
 RATING_ORDER = (Rating.AGAIN, Rating.HARD, Rating.GOOD, Rating.EASY)
@@ -114,9 +115,11 @@ class EventSimulator:
         cards = eligible_cards(snapshot, scenario)
         presets = snapshot.presets
         states: dict[str, CardMemoryState] = {card.card_id: card for card in cards}
+        index = CandidateIndex(states, self._calendar)
         previous: dict[str, Rating] = {}
         grade_counts: dict[str, int] = {rating.name: 0 for rating in RATING_ORDER}
         attempts_by_day: dict[date, int] = {}
+        actions_by_day: dict[date, list[str]] = {}
         obligations: list[_Obligation] = []
         rng = random.Random(seed)
         total_remaining = scenario.total_attempt_cap
@@ -132,8 +135,13 @@ class EventSimulator:
                 day_start = scenario.plan_start_at
             remaining_today = daily_cap(scenario, day)
             used_today = 0
+            index.begin_day(
+                day,
+                day_start,
+                {obligation.card_id for obligation in obligations},
+            )
 
-            def attempt(card_id: str, at: datetime) -> None:
+            def attempt(card_id: str, at: datetime, day: date) -> None:
                 nonlocal used_today, total_remaining, remaining_today
                 card = states[card_id]
                 preset = presets[card.preset_id]
@@ -150,6 +158,8 @@ class EventSimulator:
                 previous[card_id] = rating
                 grade_counts[rating.name] += 1
                 used_today += 1
+                index.remove(card_id)
+                actions_by_day.setdefault(day, []).append(card_id)
                 if remaining_today is not None:
                     remaining_today -= 1
                 if total_remaining is not None:
@@ -169,45 +179,33 @@ class EventSimulator:
                 heapq.heappop(obligations)
                 if obligation.due >= scenario.exam_at:
                     continue
-                attempt(obligation.card_id, day_start)
+                attempt(obligation.card_id, day_start, day)
 
             # 2. Policy-selected extra reviews, all at the day-start instant.
             refused: set[str] = set()
             while has_capacity(remaining_today):
-                pending = {obligation.card_id for obligation in obligations}
-                candidates = tuple(
-                    sorted(
-                        card_id
-                        for card_id, card in states.items()
-                        if card.state is not CardState.NEW
-                        and card_id not in refused
-                        and card_id not in pending
-                        and (
-                            card.last_review_at is None
-                            or day_start > card.last_review_at
-                        )
-                    )
-                )
-                if not candidates:
+                available = index.available
+                if not available:
                     break
                 context = PolicyContext(
                     now=day_start,
                     study_day=day,
-                    eligible_card_ids=candidates,
+                    eligible_card_ids=available,
                     remaining_today=remaining_today,
                     remaining_total=total_remaining,
+                    view=index.view(day_start, day),
                 )
                 chosen = policy.choose(context)
                 if chosen is None:
                     break
                 if chosen not in states:
                     raise InvalidScenario(f"policy selected unknown card {chosen!r}")
-                if chosen not in candidates:
+                if chosen not in available:
                     if chosen in refused:
                         break
                     refused.add(chosen)
                     continue
-                attempt(chosen, day_start)
+                attempt(chosen, day_start, day)
 
             # 3. Obligations that fall later on this same study day.
             while has_capacity(remaining_today) and obligations:
@@ -219,7 +217,7 @@ class EventSimulator:
                 at = obligation.due if due_day == day else day_start
                 if at >= scenario.exam_at:
                     continue
-                attempt(obligation.card_id, at)
+                attempt(obligation.card_id, at, day)
 
             if used_today:
                 attempts_by_day[day] = used_today
@@ -292,6 +290,9 @@ class EventSimulator:
             grade_counts=grade_counts,
             per_card_recall=per_card,
             warnings=tuple(warnings),
+            actions_by_day={
+                day: tuple(card_ids) for day, card_ids in actions_by_day.items()
+            },
         )
 
 

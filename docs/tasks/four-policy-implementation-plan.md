@@ -13,20 +13,24 @@ date: "2026-11-22"
 working components. It is the execution detail behind
 [`slice-roadmap.md`](slice-roadmap.md) and [`transition-plan.md`](transition-plan.md).
 
-**Status.** Specifications and docs are reconciled; POLICY-01 is implemented. No B/C/D
-evaluator or Monte Carlo exists yet.
+**Status.** Specifications and docs are reconciled; POLICY-01..04, GATE-1B, and SLICE-08 are
+complete. Real calibration (SLICE-07B) and orchestration remain.
 
 ## 1. Verified current state
 
 | Implemented | Specified, missing |
 |---|---|
-| Neutral DTOs/errors, snapshot JSON round-trip | `REGULAR_FSRS` selection adapter |
-| `optimize_schedule` (greedy only), `no_extra_reviews` | `FSRS_PLUS_OPTIMIZED` composition |
-| FSRS adapter with parity; fuzz forced off | `FULLY_OPTIMIZED` simulator policy |
-| Policy A evaluator (`no_extra_reviews`) | Monte Carlo search, calibration pipeline |
-| Greedy Policy-D prototype with episode budgets | `tests/statistical`, JSON Schemas |
-| Event simulator, policy/grade ports, fallback grade model | B/C/D comparison evaluation |
-| POLICY-01 IDs, aliases, comparison DTOs, five deltas, `compare_policies` shell | — |
+| Neutral DTOs/errors, snapshot JSON round-trip | Calibration pipeline (SLICE-07A/07B) |
+| `optimize_schedule` (greedy and Monte Carlo), `no_extra_reviews` | JSON Schemas |
+| FSRS adapter with parity; fuzz forced off | — |
+| Policy A evaluator (`no_extra_reviews`) | — |
+| Event simulator, policy/grade ports, fallback grade model | — |
+| POLICY-01 IDs, aliases, comparison DTOs, five deltas, `compare_policies` | — |
+| POLICY-02 `REGULAR_FSRS`, policy view/index, multi-rollout aggregation | — |
+| POLICY-03 `FSRS_PLUS_OPTIMIZED`, online gain shortlist, no displacement | — |
+| POLICY-04 `FULLY_OPTIMIZED`, default four-policy comparison, statistical layer | — |
+| GATE-1B paired four-policy 25k benchmark evidence | — |
+| SLICE-08 bounded Monte Carlo Policy D with separated search/evaluation seeds | — |
 
 **Verified drift (2026-11-22):**
 
@@ -81,7 +85,7 @@ evaluator or Monte Carlo exists yet.
 | D6 | Benchmark fixture | Staggered-due 25k primary, legacy all-due fixture for comparability | GATE-1B |
 | D7 | App pin | **B/C accepted**: keep `37ba588` authoritative; drift recorded; APP-PIN-01 before Phase 2; no silent re-pin | APP-PIN-01 / Phase 2 |
 | D8 | C reserve variant | No reserve in default C; a named variant needs an ADR | POLICY-03 |
-| D9 | GATE-1B rollouts | 50 evaluation rollouts as a starting point; finalize under ADR-0018 | GATE-1B |
+| D9 | GATE-1B rollouts | **5-rollout pilot used** because ~55 s/rollout at 25k; final release budget remains open under ADR-0018 | GATE-1B |
 
 ### 2.1 Deferred future options (documented, not v0)
 
@@ -152,72 +156,38 @@ It delivered `PolicyId`/aliases, `POLICY_SCHEMA_VERSION = "0.2.0"`, `PolicyResul
 `compare_policies` registering only Policy A. No `ExamScenario.policies` field was added.
 B/C/D registration remains in POLICY-02..04.
 
-### POLICY-02 — `REGULAR_FSRS` adapter, policy view, scale index
+### POLICY-02 — `REGULAR_FSRS` adapter, policy view, scale index (COMPLETE)
 
-- **Objective:** Policy B: learning-first, due-first, backlog-draining over the simulator,
-  global caps, documented deviations; tractable at 25k.
-- **Files:** extend `ports/policy.py` with `PolicyCandidate`/`PolicyView`; new
-  `simulation/index.py`; index-backed view in `simulation/events.py`; new
-  `policies/regular_fsrs.py`; new `evaluation/policy_runners.py`; register B in
-  `evaluation/policy_comparison.py`; preserve `user_priority` in `domain/state.py`.
-- **Algorithm:** select only cards due on/before today (no pre-due default), earliest due first,
-  then priority/card ID; backlog drains; one review per card per day; no NEW; global scenario
-  caps only (per-preset limits are not in `PresetConfig`; do not invent them). No eligible due
-  card → `None`. Index maintains due heap/pending/reviewed sets; update on attempt/day rollover.
-  Runner records attempts allowed/used, per-rollout values, SE, optional actions.
-- **Tests:** unit ordering/backlog/no-prevue/no-NEW/caps/metadata; parity against
-  `fsrs_core.application.queue_policy` due order where comparable; property invariants;
-  integration A vs B; performance 25k index smoke; deviation report in the slice record.
-- **Acceptance:** B yields a full `PolicyResult`, reproducible per seed; deviations documented;
-  existing tests unchanged. **Dependencies:** POLICY-01. **Risks:** fidelity, scale, same-day
-  convention, lost priority metadata. **Rollback:** unregister B; view addition optional.
+Implemented 2026-11-22; evidence in
+[`slices/2026-11-22-POLICY-02-regular-fsrs.md`](slices/2026-11-22-POLICY-02-regular-fsrs.md).
+It delivered `PolicyCandidate`/`PolicyView`, a per-day `CandidateIndex`, the
+learning-first/due-first `RegularFsrsPolicy`, `SimulationResult.actions_by_day`, and
+`SimulatedPolicyEvaluator`. The documented D1-A deviations (no per-preset limits, no
+randomization, no pre-due/NEW, study-day due granularity) remain; D1-B is deferred.
 
-### POLICY-03 — `FSRS_PLUS_OPTIMIZED` residual-capacity composition
+### POLICY-03 — `FSRS_PLUS_OPTIMIZED` residual-capacity composition (COMPLETE)
 
-- **Objective:** Mandatory B reviews first; optimizer extras only from residual capacity; no
-  displacement; extras-off equals B.
-- **Files:** new `policies/greedy_gain.py` (online positive-gain selector), new
-  `policies/fsrs_plus_optimized.py`; register C; tests.
-- **Algorithm:** C delegates to B; only when B has no due card does it choose a positive-gain
-  extra, scored by deterministic Good-path terminal gain per attempt, with a daily shortlist.
-  `FsrsPlusConfig(reserve_attempts=0, reserve_fraction=0.0)`; a reserve variant requires an ADR.
-- **Tests:** unit B-first/no-due-only/extras-off identity/caps; property no displacement and
-  calendar/budget invariants; integration A/B/C; performance shortlist smoke.
-- **Acceptance:** `C(extras off)` byte-identical to B; no displacement. **Dependencies:**
-  POLICY-02. **Risks:** scoring cost, obligation deferral, duplicate scoring logic.
-  **Rollback:** unregister C.
+Implemented 2026-11-22; evidence in
+[`slices/2026-11-22-POLICY-03-fsrs-plus.md`](slices/2026-11-22-POLICY-03-fsrs-plus.md).
+It delivered `GreedyGainPolicy` (one shortlist per day, positive deterministic Good gain only)
+and `FsrsPlusOptimizedPolicy` (B first; extras only after the due queue empties; no reserve in
+the default form). `extras_enabled=False` matches B's operational path, not its identifiers.
 
-### POLICY-04 — `FULLY_OPTIMIZED` greedy adapter and end-to-end comparison
+### POLICY-04 — `FULLY_OPTIMIZED` greedy adapter and end-to-end comparison (COMPLETE)
 
-- **Objective:** Register D, complete the default four-policy comparison, prove all five deltas
-  and the required edge cases.
-- **Files:** new `policies/full_optimized.py`; final assembly in
-  `evaluation/policy_comparison.py`; tests unit/contract/integration/statistical/property.
-- **Algorithm:** one snapshot/model/calendar/scenario; A once; B/C/D with shared evaluation
-  seeds and paired-by-index differences; unpaired SE retained; equal allowed capacity and
-  per-policy used; negative results retained; time caps/new cards raise before running.
-  `optimize_schedule` unchanged.
-- **Required edge cases:** no due under B but D has value; B consumes all capacity; relearning
-  displacement; D underuses; no days; tie; D loses; fallback label; learning cards without RSD.
-- **Acceptance:** default returns four results + five comparisons; primary named; capacity
-  allowed/used; no overclaim. **Dependencies:** POLICY-03. **Risks:** weak greedy, pairing
-  misunderstanding, runtime. **Rollback:** registry back to A/B/C; greedy scheduling unchanged.
+Implemented 2026-11-22; evidence in
+[`slices/2026-11-22-POLICY-04-full-optimized.md`](slices/2026-11-22-POLICY-04-full-optimized.md).
+It delivered `FullOptimizedPolicy`, the default four-policy comparison with all five deltas,
+the required edge cases, and `tests/statistical/`. D is a one-step greedy engine; Monte Carlo
+replacement remains SLICE-08.
 
-### GATE-1B — Four-policy 25k/10-day benchmark evidence
+### GATE-1B — Four-policy 25k/10-day benchmark evidence (COMPLETE)
 
-- **Objective:** First valid four-policy comparison under paired conditions.
-- **Files:** `tests/performance/test_four_policy_benchmark.py`; new
-  `docs/tasks/slices/2026-11-22-GATE-1B-four-policy-benchmark.md`; updates to testing, roadmap,
-  transition plan, CLAUDE/README.
-- **Fixtures:** staggered-due 25k (primary, mixed states, due dates across the 10 days) and the
-  legacy all-due fixture (comparability). Same snapshot/presets/exam/calendar/caps/model/terminal
-  rule/seed policy.
-- **Report:** A/B/C/D recall, five deltas + 95% intervals, attempts allowed/used, per-day usage,
-  runtime, memory, warnings, pairing method, fingerprints, run IDs; zero writes.
-- **Acceptance:** all four feasible; five comparisons including negatives; primary names B as
-  denominator; capacity allowed/used; output/commands recorded; no superiority claim.
-- **Dependencies:** POLICY-04. **Risks:** runtime, benchmark validity, B idling, MC noise.
-  **Rollback:** evidence/test only.
+Evidence: [`slices/2026-11-23-GATE-1B-four-policy-benchmark.md`](slices/2026-11-23-GATE-1B-four-policy-benchmark.md).
+Five paired rollouts on the staggered primary fixture: A 21,665.44; B 21,937.02; C 22,126.42;
+D 22,328.85; primary `E_D−E_B` +391.83 [383.66, 400.01], 251.7 s. The legacy all-due fixture at
+one rollout is structural only. Limitations: synthetic data, uncalibrated grade model, greedy
+Policy D, five-rollout pilot compute budget, no memory measurement.
 
 ### SLICE-07A — Synthetic calibration pipeline validation (parallel after POLICY-01)
 
@@ -229,15 +199,15 @@ B/C/D registration remains in POLICY-02..04.
   `synthetic_calibration`/`not_personalized`; injectable into comparisons without API change.
 - **Gate:** real fit (SLICE-07B) only after F-01 and a populated read-only DB; ADR-0019/0020.
 
-### SLICE-08 — Monte Carlo search for `FULLY_OPTIMIZED`
+### SLICE-08 — Monte Carlo policy search for `FULLY_OPTIMIZED` (COMPLETE)
 
-- **Objective:** Replace greedy D behind the unchanged API; separate search/evaluation seeds;
-  truthful `best_found`.
-- **Files:** new `optimizers/monte_carlo.py`; additive `OptimizerOptions` fields; engine
-  selection in `api.py`/comparison; tests unit/contract/statistical/performance.
-- **Acceptance:** G3: four policies share one contract; A deterministic; B/C/D paired held-out;
-  primary `E_D − E_B`; swapping D's engine changes no API; best-found recorded; D may lose.
-- **Dependencies:** GATE-1B, ADR-0018. **Rollback:** greedy remains default; unregister MC.
+Implemented 2026-11-23; evidence in
+[`slices/2026-11-23-SLICE-08-monte-carlo.md`](slices/2026-11-23-SLICE-08-monte-carlo.md).
+The bounded engine searches three ranking variants with a search seed, selects by mean recall,
+then evaluates the selected variant with held-out evaluation seeds. `optimize_schedule`
+supports `optimizer="monte_carlo"`; `compare_policies` uses it for Policy D. GATE-1B was re-run
+(primary 391.7 s; same measured recall at that seed). It is a finite-policy search, not a global
+optimum.
 
 ### SLICE-09 / SLICE-10 — Policy-aware orchestration and rolling replanning
 
@@ -318,9 +288,9 @@ SLICE-07A may run after POLICY-01; SLICE-07B waits for F-01 and data.
 
 ## 7. Immediate next actions
 
-1. Start POLICY-02: policy view/candidate metadata, indexed simulator access, and the
-   `REGULAR_FSRS` due/backlog adapter under D1-A.
+1. Start SLICE-07A: synthetic calibration pipeline validation, explicitly labelled
+   `synthetic_calibration` / `not_personalized`.
 2. Run APP-PIN-01 in parallel before any app adapter work.
 3. Keep D1-B (fuller app fidelity) and D3-B (keyed CRN) deferred as documented; revisit only on
    the triggers in §2.1.
-4. Do not start POLICY-03 before POLICY-02's no-displacement baseline is proven.
+4. SLICE-07B real fit waits for F-01 and a populated read-only DB.

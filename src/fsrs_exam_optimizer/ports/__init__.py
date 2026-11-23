@@ -4,7 +4,7 @@ from .calendar import CalendarPort
 from .grades import GradeModel
 from .memory import Elapsed, MemoryModel
 from .optimizer import OptimizationContext, ScheduleOptimizer
-from .policy import Policy, PolicyContext
+from .policy import Policy, PolicyCandidate, PolicyContext, PolicyView
 
 __all__ = [
     "CalendarPort",
@@ -13,6 +13,8 @@ __all__ = [
     "MemoryModel",
     "OptimizationContext",
     "Policy",
+    "PolicyCandidate",
     "PolicyContext",
+    "PolicyView",
     "ScheduleOptimizer",
 ]

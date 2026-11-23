@@ -29,4 +29,5 @@ def card_after(
         lapses=card.lapses,
         retention_override=card.retention_override,
         weight=card.weight,
+        user_priority=card.user_priority,
     )

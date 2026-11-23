@@ -47,4 +47,5 @@ addopts = "-q"
 pythonpath = ["src", "."]
 markers = [
     "slow: long-running offline benchmark (Gate 1 and release gates)",
+    "gate1b: four-policy 25k GATE-1B benchmark (explicit run)",
 ]

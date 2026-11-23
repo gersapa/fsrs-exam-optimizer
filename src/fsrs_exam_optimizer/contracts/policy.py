@@ -269,6 +269,7 @@ class PolicyComparisonOptions:
     """Comparison-level sampling and pairing settings."""
 
     evaluation_rollouts: int = 100
+    search_rollouts: int = 2
     search_seed: int | None = None
     evaluation_seed: int = 0
     pairing: PairingMethod = "paired_index"
@@ -276,6 +277,8 @@ class PolicyComparisonOptions:
     def __post_init__(self) -> None:
         if self.evaluation_rollouts < 1:
             raise InvalidScenario("evaluation_rollouts must be at least one")
+        if self.search_rollouts < 1:
+            raise InvalidScenario("search_rollouts must be at least one")
         if self.pairing not in ("paired_index", "independent", "keyed"):
             raise InvalidScenario(f"unknown pairing method: {self.pairing!r}")
         if self.search_seed is not None and self.search_seed < 0:
@@ -286,6 +289,7 @@ class PolicyComparisonOptions:
     def to_dict(self) -> dict[str, object]:
         return {
             "evaluation_rollouts": self.evaluation_rollouts,
+            "search_rollouts": self.search_rollouts,
             "search_seed": self.search_seed,
             "evaluation_seed": self.evaluation_seed,
             "pairing": self.pairing,
@@ -305,6 +309,7 @@ class PolicyComparison:
     search_seed: int | None
     evaluation_seed: int
     evaluation_rollouts: int
+    search_rollouts: int
     pairing: PairingMethod
     warnings: tuple[str, ...] = ()
     primary_comparison: ComparisonName = "optimized_vs_regular"
@@ -354,6 +359,7 @@ class PolicyComparison:
             "search_seed": self.search_seed,
             "evaluation_seed": self.evaluation_seed,
             "evaluation_rollouts": self.evaluation_rollouts,
+            "search_rollouts": self.search_rollouts,
             "pairing": self.pairing,
             "warnings": list(self.warnings),
         }

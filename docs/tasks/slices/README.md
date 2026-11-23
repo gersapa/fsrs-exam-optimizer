@@ -45,6 +45,11 @@ Slice NN — <name>
 | [2026-11-22-SLICE-06-event-simulator.md](2026-11-22-SLICE-06-event-simulator.md) | Complete — stochastic event simulator and property tests |
 | [2026-11-22-FE-001-four-policy-amendment.md](2026-11-22-FE-001-four-policy-amendment.md) | Documented — four-policy specification amendment; implementation pending |
 | [2026-11-22-POLICY-01-policy-contract.md](2026-11-22-POLICY-01-policy-contract.md) | Complete — policy IDs, comparison DTOs, five deltas, facade shell |
+| [2026-11-22-POLICY-02-regular-fsrs.md](2026-11-22-POLICY-02-regular-fsrs.md) | Complete — Regular FSRS policy, view/index, aggregation |
+| [2026-11-22-POLICY-03-fsrs-plus.md](2026-11-22-POLICY-03-fsrs-plus.md) | Complete — residual-capacity supplemental policy |
+| [2026-11-22-POLICY-04-full-optimized.md](2026-11-22-POLICY-04-full-optimized.md) | Complete — Policy D, four-policy comparison, statistical layer |
+| [2026-11-23-GATE-1B-four-policy-benchmark.md](2026-11-23-GATE-1B-four-policy-benchmark.md) | Passed with limitations — paired four-policy benchmark |
+| [2026-11-23-SLICE-08-monte-carlo.md](2026-11-23-SLICE-08-monte-carlo.md) | Complete — bounded Monte Carlo Policy D |
 
 Records dated before FE DE ERRATAS 001 use the legacy baseline names (`NO_EXTRA_REVIEWS`,
 `CONTINUE_STANDARD_POLICY`); they are historical evidence and are not rewritten. The canonical
