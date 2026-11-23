@@ -88,6 +88,7 @@ entry point.
 | [decisions/0024-reuse-fsrs-primitives.md](decisions/0024-reuse-fsrs-primitives.md) | Reuse `fsrs_core` behavior and planning primitives |
 | [decisions/0025-snapshot-read-model.md](decisions/0025-snapshot-read-model.md) | Snapshot extraction read model |
 | [decisions/0026-terminal-recall-rule.md](decisions/0026-terminal-recall-rule.md) | Terminal recall for NEW, LEARNING, and REVIEW states |
+| [decisions/0027-sibling-pins-0-4-0.md](decisions/0027-sibling-pins-0-4-0.md) | Sibling pins updated to `fsrs-full` 0.4.0 |
 | [decisions/_source-12_ADRS_AND_OPEN_DECISIONS.md](decisions/_source-12_ADRS_AND_OPEN_DECISIONS.md) | Provenance copy of the original ADR table (delete after acceptance) |
 
 ## Tasks
@@ -99,6 +100,7 @@ entry point.
 | [tasks/handoff.md](tasks/handoff.md) | First coding-agent task (SLICE-00) |
 | [tasks/slices/README.md](tasks/slices/README.md) | Append-only slice-record template and log |
 | [tasks/slices/2026-11-22-SLICE-00-verification.md](tasks/slices/2026-11-22-SLICE-00-verification.md) | Phase 0 verification evidence and first-slice plan |
+| [tasks/slices/2026-11-22-SLICE-00R-reverification.md](tasks/slices/2026-11-22-SLICE-00R-reverification.md) | Re-verification at `fsrs-full` 0.4.0 |
 
 ## Contracts
 

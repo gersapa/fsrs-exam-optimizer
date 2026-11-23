@@ -8,13 +8,15 @@ date: "2026-11-22"
 # Slice roadmap
 
 **Baseline:** documentation-only repository at the initialization commit. `fsrs_cards` @
-`055f41a`; `fsrs-full` @ `6c2670a` (both `master`). See
+`37ba588`; `fsrs-full` @ `70d897e` (0.4.0), both `master`. See
 [`../PROJECT-INITIALIZATION-REPORT.md`](../PROJECT-INITIALIZATION-REPORT.md).
 
 **Current milestone:** M1 — first read-only vertical slice (SLICE-01) awaiting owner approval.
 **Active workstreams:** none.
-**Last evidence:** SLICE-00 verification complete — see
-[`slices/2026-11-22-SLICE-00-verification.md`](slices/2026-11-22-SLICE-00-verification.md).
+**Last evidence:** SLICE-00 verification complete, then re-verified after the sibling update
+(SLICE-00R) — see
+[`slices/2026-11-22-SLICE-00-verification.md`](slices/2026-11-22-SLICE-00-verification.md)
+and [`slices/2026-11-22-SLICE-00R-reverification.md`](slices/2026-11-22-SLICE-00R-reverification.md).
 No implementation, build, or test run exists yet.
 
 ## Milestones
@@ -34,7 +36,7 @@ No implementation, build, or test run exists yet.
 
 | Slice | Objective | Requirements / ADRs | Status |
 |---|---|---|---|
-| SLICE-00 | Read-only Phase 0 verification of `fsrs_cards` and `fsrs-full`; confirm audit paths, semantics, and drift | ADR-0023, R-001 | **Complete** (2026-11-22) |
+| SLICE-00 | Read-only Phase 0 verification of `fsrs_cards` and `fsrs-full`; confirm audit paths, semantics, and drift | ADR-0023/0027, R-001 | **Complete; re-verified (SLICE-00R)** |
 | SLICE-01 | Read-only vertical slice: package skeleton, DTOs, ports, typed errors, FSRS adapter, no-review evaluator, greedy baseline | REQ-API-001, REQ-MEM-001, REQ-SIM-001, REQ-OBJ-001, ADR-0001/0003/0005/0024/0025/0026 | **Ready for owner approval** |
 | SLICE-02 | `MemoryModel` adapter over `fsrs_core` with parity tests | REQ-MEM-001, ADR-0003 | Planned |
 | SLICE-03 | Snapshot contract and no-write integration test | REQ-SIM-001, NFR-DATA-001 | Planned |
@@ -65,7 +67,7 @@ library work. They are sequenced as follows:
 
 | Finding | Blocks | Not blocked | Required guardrail |
 |---|---|---|---|
-| F-01 reset/sequence collision | Real-history behavior fitting (SLICE-07), read-only profile coverage (G0), live integration | SLICE-01 package, contracts, FSRS adapter, no-review evaluator, greedy baseline | Snapshot adapter must treat a reset (`state=NEW`, `reps=0`, prior logs exist) as an episode boundary; never assume `sequence` is monotonic or unique after reset; order logs by `(review_time, log_id)`. Do not train behavior models on post-reset history until the app fix is characterized. |
+| F-01 reset/sequence collision | Real-history behavior fitting (SLICE-07), read-only profile coverage (G0), live integration | SLICE-01 package, contracts, FSRS adapter, no-review evaluator, greedy baseline | Snapshot adapter must treat a reset (`state=NEW`, `reps=0`, prior logs exist) as an episode boundary; never assume `sequence` is monotonic or unique after reset; order logs by the app's canonical `(review_time, sequence, log_id)`. Do not train behavior models on post-reset history until the app fix is characterized. |
 | F-02 app `planning` module imports `exam_revision` | Live application integration (SLICE-11) | All offline library work | Do not import or depend on `exam_revision` in this library. Plan an app-side adapter that replaces `PlanningService`'s planner while keeping app-owned plan persistence. |
 | F-03 terminal R for NEW cards | SLICE-01 terminal objective | Nothing else | Adopt a default now: NEW cards contribute `0.0` and are reported separately; LEARNING/RELEARNING use the engine `retrievability` from S/D; REVIEW use RSD. See ADR-0026. |
 

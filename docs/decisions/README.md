@@ -47,6 +47,10 @@ only as provenance.
 | [ADR-0024](0024-reuse-fsrs-primitives.md) | Reuse `fsrs_core` behavior and planning primitives | Proposed |
 | [ADR-0025](0025-snapshot-read-model.md) | Snapshot extraction read model (`browser_cards` + `cards`/`presets`) | Proposed |
 | [ADR-0026](0026-terminal-recall-rule.md) | Terminal recall for NEW, LEARNING, and REVIEW states | Proposed |
+| [ADR-0027](0027-sibling-pins-0-4-0.md) | Sibling pins updated to `fsrs-full` 0.4.0 | Accepted |
+
+> **Current pins:** ADR-0027 supersedes the pin values quoted in ADR-0003 and ADR-0023. Those
+> records remain historical; use `fsrs_cards@37ba588` and `fsrs-full@70d897e` (0.4.0).
 
 ## Maintenance rule
 

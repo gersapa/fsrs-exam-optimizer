@@ -3,39 +3,39 @@
 ## Provenance and interpretation
 This file records source-agent findings from the uploaded report **“Monte Carlo Exam Optimizer Audit”**, dated **22 November 2026**, reportedly produced by read-only inspection of branch `rsd-retention-at-specific-date`, sibling packages `Kuremo/fsrs-full` and `exam_revision`, Alembic migrations, and app specifications. Original: [`mc-exam-optimizer-audit.html`](mc-exam-optimizer-audit.html). The concrete local checkouts are `D:\_Projects\fsrs_cards` (app) and `D:\_Projects\Kuremo\fsrs-full` (engine); the deadline planner `exam_revision` is superseded by this library and out of scope.
 
-**Verification status (2026-11-22, SLICE-00):** every path and function below was
-re-inspected at `fsrs_cards@055f41a` and `fsrs-full@6c2670a`. All citations resolve; only
-minor line offsets were found (for example `ports/scheduler_engine.py` class at `:15`, not
-`:14`; `elapsed.py` function at `:12`, not `:11`). One additional defect was confirmed by
-inspection: **reset/sequence collision** — `reset_card` sets `reps=0` while retaining logs,
-and the next review reuses `sequence=0` against a unique constraint. See finding F-01 in
-[`../tasks/slices/2026-11-22-SLICE-00-verification.md`](../tasks/slices/2026-11-22-SLICE-00-verification.md).
+**Verification status (2026-11-22, SLICE-00 and SLICE-00R):** every path and function below was
+re-inspected at `fsrs_cards@37ba588` and `fsrs-full@70d897e` (0.4.0). All citations resolve.
+Line numbers below are current as of that re-verification; the audit's original numbers differ
+by small offsets (see SLICE-00R §6). One additional defect was confirmed by inspection:
+**reset/sequence collision** — `reset_card` sets `reps=0` while retaining logs, and the next
+review reuses `sequence=0` against a unique constraint. See finding F-01 in
+[`../tasks/slices/2026-11-22-SLICE-00R-reverification.md`](../tasks/slices/2026-11-22-SLICE-00R-reverification.md).
 
 The audited workspace's `data/library.sqlite` remains **0 bytes**, so any statistical claims
 about actual review counts or grade distributions remain **UNVERIFIED**. `exam_revision` is
 now out of scope and superseded by this library (ADR-0023).
 
-## Reported engine and app source map
-| Audit-reported capability | File/function cited in audit | Readiness stated by audit |
+## Verified engine and app source map
+| Capability | Current verified location | Readiness |
 |---|---|---|
-| Scheduler-engine interface | `Kuremo/fsrs-full/src/fsrs_core/ports/scheduler_engine.py:14` | `review/preview/retrievability` pure port |
-| Rust adapter | `Kuremo/fsrs-full/src/fsrs_core/adapters/fsrs/engine.py:64` | `RustFsrsEngine`, `review` line 79, `preview` 141, `retrievability_at` 209 |
+| Scheduler-engine interface | `Kuremo/fsrs-full/src/fsrs_core/ports/scheduler_engine.py:15` | `review/preview/retrievability` pure port |
+| Rust adapter | `Kuremo/fsrs-full/src/fsrs_core/adapters/fsrs/engine.py:70` | `RustFsrsEngine`, `review` 167, `preview` 214, `retrievability` 253, `retrievability_at` 294 |
 | Core FSRS-6 step machine | `Kuremo/fsrs-full/crates/fsrs-full-core/src/scheduler.rs:285`, steps at `:91` | NEW/LEARNING/REVIEW/RELEARNING |
-| Forgetting curve | `Kuremo/fsrs-full/crates/fsrs-full-core/src/memory.rs:205,221` | `DECAY=-w[20]`, `FACTOR=0.9^(1/DECAY)-1` |
-| 21 weights | `Kuremo/fsrs-full/src/fsrs_core/domain/config.py:14`; Rust `params.rs:9` | Per preset |
+| Forgetting curve | `Kuremo/fsrs-full/crates/fsrs-full-core/src/memory.rs:212,228` | `DECAY=-w[20]`, `FACTOR=0.9^(1/DECAY)-1` |
+| 21 weights | `Kuremo/fsrs-full/src/fsrs_core/domain/config.py:15`; Rust `params.rs:11` | Per preset |
 | Card and review ORM | `apps/api/src/fsrs_cards_api/infrastructure/fsrs_adapter/models.py:34,73,139,243` | Presets/cards/review_logs/settings |
 | Review submission | `apps/api/src/fsrs_cards_api/modules/reviews/service.py:172` and `Kuremo/fsrs-full/src/fsrs_core/application/review_service.py:101` | Real submissions persist card + log atomically |
-| Elapsed study-day rule | `Kuremo/fsrs-full/src/fsrs_core/application/elapsed.py:11` | LEARNING/RELEARNING <24h uses engine day zero; REVIEW uses study-day delta |
+| Elapsed study-day rule | `Kuremo/fsrs-full/src/fsrs_core/application/elapsed.py:12` | LEARNING/RELEARNING <24h uses engine day zero; REVIEW uses study-day delta |
 | RSD | `apps/api/src/fsrs_cards_api/modules/content/rsd.py:253` | `resolve_rsd_values`, target study day, no reviews intervening |
 | RSD/browser integration | `apps/api/src/fsrs_cards_api/modules/content/service.py:3432,3464` | Browser/session RSD |
-| Grade observation aggregate | `SqlReviewLogRepository.retention_counts`, `repositories.py:668` | Grades recorded individually; aggregates available |
+| Grade observation aggregate | `SqlReviewLogRepository.retention_counts`, `repositories.py:760` | Grades recorded individually; aggregates available |
 | Behavior extraction | `Kuremo/fsrs-full/.../adapters/fsrs/simulation.py:259` | `extract_profile` exists; not fitted/wired in app |
-| Forecast grade sampler | `Kuremo/fsrs-full/.../forecast_service.py:1235` | Again from `1−R`, H/G/E global profile, NEW separate, steps transition matrix |
-| Existing exam planner | sibling `exam_revision/adapters/fsrs_retrieval.py`, `application/forecast.py:67` | Pure simulated review and forecast, but not full MC optimizer |
-| Existing planner replan | `planning/service.py:262` per audit | Replan/stale-plan components |
-| Review route | `apps/api/src/fsrs_cards_api/modules/reviews/api.py:98` | Explicit card/rating; no arbitrary HTTP review-time field |
-| App calendar | `docs/architecture/scheduling.md:316` | Day boundary/timezone/DST |
-| Historical log reset | `modules/content/service.py:5693` | Reset to NEW without reset event; investigate sequence collision |
+| Forecast grade sampler | `Kuremo/fsrs-full/.../forecast_service.py:1251` | Again from `1−R`, H/G/E global profile, NEW separate, steps transition matrix |
+| Existing exam planner | sibling `exam_revision/adapters/fsrs_retrieval.py`, `application/forecast.py:67` | Superseded by this library; app planning module still imports it |
+| Existing planner replan | `planning/service.py:262` | Replan/stale-plan components |
+| Review route | `apps/api/src/fsrs_cards_api/modules/reviews/api.py:99` | Explicit card/rating; no arbitrary HTTP review-time field |
+| App calendar | `docs/architecture/scheduling.md:318` | Day boundary/timezone/DST |
+| Historical log reset | `modules/content/service.py:5693` | Reset to NEW without reset event; sequence collision confirmed |
 | Undo and permanent delete | `modules/reviews/service.py:624` and recycle-bin repository | History can be deleted |
 
 ## Confirmed-by-audit stored card state

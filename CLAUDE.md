@@ -19,8 +19,9 @@ same engine interface repeatedly.
 
 ## Integration targets (fixed)
 
-- Application and data source: `D:\_Projects\fsrs_cards`, `master` @ `055f41a`.
-- Authoritative FSRS-6 engine: `D:\_Projects\Kuremo\fsrs-full`, `master` @ `6c2670a`.
+- Application and data source: `D:\_Projects\fsrs_cards`, `master` @ `37ba588`.
+- Authoritative FSRS-6 engine: `D:\_Projects\Kuremo\fsrs-full`, `master` @ `70d897e`
+  (version 0.4.0).
 - `exam_revision` is out of scope and superseded. Never import, copy, or depend on it.
 - Both siblings are **read-only**. Do not build against a generic or online FSRS-6.
 **Detail:** ADR-0023 in [`docs/decisions/README.md`](docs/decisions/README.md).
@@ -28,9 +29,10 @@ same engine interface repeatedly.
 ## Status and authority
 
 - **Documentation phase; no implementation, tests, package, or CI exists.**
-- **SLICE-00 interface verification is complete (2026-11-22).** Both siblings were inspected
-  at the commits above; see
-  [`docs/tasks/slices/2026-11-22-SLICE-00-verification.md`](docs/tasks/slices/2026-11-22-SLICE-00-verification.md).
+- **SLICE-00 interface verification is complete and re-verified (SLICE-00R, 2026-11-22)** at
+  the commits above, including `fsrs-full` 0.4.0. See
+  [`docs/tasks/slices/2026-11-22-SLICE-00-verification.md`](docs/tasks/slices/2026-11-22-SLICE-00-verification.md)
+  and [`docs/tasks/slices/2026-11-22-SLICE-00R-reverification.md`](docs/tasks/slices/2026-11-22-SLICE-00R-reverification.md).
 - The 22 Nov 2026 audit reports **READY WITH LIMITATIONS**: FSRS-6 state and detailed logs
   exist; pure transitions and RSD exist; the conditional grade model, all-attempt simulator,
   optimizer, and rolling controller do not. The audited SQLite file was **0 bytes**, so

@@ -97,8 +97,8 @@ investigate real profile coverage first. Optional event/mode instrumentation is 
 
 | Repository | Path | Verified commit | Role |
 |---|---|---|---|
-| Application and data source | `D:\_Projects\fsrs_cards` | `master` @ `055f41a` | Owns DB, review persistence, adapters, UI |
-| FSRS-6 engine | `D:\_Projects\Kuremo\fsrs-full` | `master` @ `6c2670a` | Authoritative `fsrs_core` transitions |
+| Application and data source | `D:\_Projects\fsrs_cards` | `master` @ `37ba588` | Owns DB, review persistence, adapters, UI |
+| FSRS-6 engine | `D:\_Projects\Kuremo\fsrs-full` | `master` @ `70d897e` (0.4.0) | Authoritative `fsrs_core` transitions |
 
 - `exam_revision` is out of scope and superseded (ADR-0023).
 - Both siblings are read-only. Never modify them from this repository.

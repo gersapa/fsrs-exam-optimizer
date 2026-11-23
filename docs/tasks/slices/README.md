@@ -34,3 +34,4 @@ Slice NN — <name>
 | Record | Status |
 |---|---|
 | [2026-11-22-SLICE-00-verification.md](2026-11-22-SLICE-00-verification.md) | Complete — read-only interface verification |
+| [2026-11-22-SLICE-00R-reverification.md](2026-11-22-SLICE-00R-reverification.md) | Complete — re-verification at `fsrs-full` 0.4.0 |

@@ -25,7 +25,7 @@
 
 ## Verified schema notes (2026-11-22, SLICE-00)
 
-At `fsrs_cards@055f41a` and `fsrs-full@6c2670a`:
+At `fsrs_cards@37ba588` and `fsrs-full@70d897e` (0.4.0):
 
 - Authoritative memory state and `preset_id` are in `cards`; `cards` has **no** `deck_id` or
   tags column.
@@ -39,9 +39,12 @@ At `fsrs_cards@055f41a` and `fsrs-full@6c2670a`:
 - `presets` stores `enable_fuzzing` as a boolean, plus `new_per_day`/`reviews_per_day`.
 - `review_logs` matches the audit field list exactly. `source_kind` is **not** on the log; it
   is on `review_session_items` and is absent for stream reviews.
+- The canonical review-log order is `(review_time, sequence, log_id)`, shared by every app
+  reader (`infrastructure/fsrs_adapter/review_order.py`). Use it in the adapter.
 - `sequence` equals `card.reps` at insert. `reset_card` sets `reps=0` without deleting logs,
   so the next review can collide with the unique `(user_id, card_id, sequence)` key. Treat a
-  reset as an episode discontinuity and do not assume monotonic sequence.
+  reset as an episode discontinuity, segment history there, and do not assume monotonic
+  sequence across episodes.
 - The application database at `data/library.sqlite` is still 0 bytes; no coverage claim is
   possible.
 

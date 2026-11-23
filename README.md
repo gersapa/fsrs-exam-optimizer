@@ -6,8 +6,8 @@ A standalone planning library that uses existing FSRS-6 memory state and review 
 
 ## Integration targets
 
-- **Application and data source:** `D:\_Projects\fsrs_cards` (`master` @ `055f41a`).
-- **Authoritative FSRS-6 engine:** `D:\_Projects\Kuremo\fsrs-full` (`master` @ `6c2670a`).
+- **Application and data source:** `D:\_Projects\fsrs_cards` (`master` @ `37ba588`).
+- **Authoritative FSRS-6 engine:** `D:\_Projects\Kuremo\fsrs-full` (`master` @ `70d897e`, 0.4.0).
 - `exam_revision` is superseded by this library and is not a dependency.
 
 Both siblings are read-only. The library never writes to their data or reimplements FSRS.

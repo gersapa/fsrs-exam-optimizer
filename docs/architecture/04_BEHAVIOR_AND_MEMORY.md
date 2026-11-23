@@ -34,7 +34,7 @@ For an initial REVIEW-state fallback:
 - If no usable data, document generic fallback and mark outputs `uncalibrated`; do not represent defaults as the user's observed probabilities.
 
 **Verified fallback (2026-11-22):** `ForecastService._choose_rating`
-(`fsrs-full/.../application/forecast_service.py:1235`) implements exactly this REVIEW
+(`fsrs-full/.../application/forecast_service.py:1251`) implements exactly this REVIEW
 fallback (`P(Again)=1−R`, then a global H/G/E split) plus separate NEW and step-transition
 samplers. Its `SimulationProfile` defaults come from `fsrs 6.6.2`. `extract_profile` exists
 (`adapters/fsrs/simulation.py:259`) but is **not wired in the app**, so the current capability

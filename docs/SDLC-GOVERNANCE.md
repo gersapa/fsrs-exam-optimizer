@@ -138,8 +138,8 @@ Dependency direction is one-way: `fsrs_cards → fsrs-exam-optimizer → fsrs_co
 
 - `fsrs_cards` and `fsrs-full` are read-only editable path dependencies for development and verification.
 - Record the verified commits in the initialization report and update them deliberately:
-  - `fsrs_cards` — `master` @ `055f41a` (verified 2026-11-22).
-  - `fsrs-full` — `master` @ `6c2670a` (verified 2026-11-22).
+  - `fsrs_cards` — `master` @ `37ba588` (verified 2026-11-22).
+  - `fsrs-full` — `master` @ `70d897e`, version 0.4.0 (verified 2026-11-22).
 - CI and reproducible runs must pin commits, not floating branches, and the pin must match the committed lockfile.
 - Before upgrading a sibling: read its documentation and changelog, run its tests, run this library's parity and contract tests, update the lockfile, and record the new commits.
 - Do not vendor, fork, or patch a sibling unless an ADR explicitly approves it.
@@ -325,7 +325,7 @@ Review cadence: evidence per slice, an audit per milestone, and periodic depende
 | B — Structure | **Complete.** This document, the document index, ADR register, roadmap, and ownership register define the process. |
 | C — Specify | **In progress.** Contract proposals exist; requirement IDs and traceability are being added; open ADRs remain. |
 | D — Plan | **Seeded.** SLICE-00 is complete; SLICE-01 is ready for owner approval. |
-| E — Validate | **Phase 0 verified.** Sibling interfaces and DTO mapping confirmed 2026-11-22. No implementation or CI exists yet. |
+| E — Validate | **Phase 0 verified and re-verified.** Sibling interfaces and DTO mapping confirmed 2026-11-22, including `fsrs-full` 0.4.0. No implementation or CI exists yet. |
 | F — Execute | **Blocked until SLICE-01 is approved.** Do not implement optimizers before the contract and parity slices pass. |
 
 ## Appendix A — Verification commands

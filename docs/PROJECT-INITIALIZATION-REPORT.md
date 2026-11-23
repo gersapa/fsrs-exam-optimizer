@@ -17,8 +17,8 @@ targets it depends on:
 
 | Repository | Path | Verified commit | Branch |
 |---|---|---|---|
-| Application / data source | `D:\_Projects\fsrs_cards` | `055f41a` | `master` |
-| FSRS-6 engine | `D:\_Projects\Kuremo\fsrs-full` | `6c2670a` | `master` |
+| Application / data source | `D:\_Projects\fsrs_cards` | `37ba588` | `master` |
+| FSRS-6 engine | `D:\_Projects\Kuremo\fsrs-full` | `70d897e` (0.4.0) | `master` |
 
 `D:\_Projects\Kuremo\exam_revision` (`66997e7`) exists but is **out of scope and
 superseded** by this library (ADR-0023).
@@ -51,14 +51,14 @@ Updated 2026-11-22 after SLICE-00 read-only verification. See
 
 | Capability | Verified location | Status |
 |---|---|---|
-| FSRS-6 pure `review`/`preview`/`retrievability` | `fsrs-full/.../ports/scheduler_engine.py:15`; `adapters/fsrs/engine.py:64` | **VERIFIED** |
+| FSRS-6 pure `review`/`preview`/`retrievability` | `fsrs-full/.../ports/scheduler_engine.py:15`; `adapters/fsrs/engine.py:70` | **VERIFIED (0.4.0)** |
 | Card state fields (S, D, state, step, due) | `fsrs_cards/.../fsrs_adapter/models.py:73` | **VERIFIED** |
 | Review-log fields and per-attempt rows | `.../fsrs_adapter/models.py:139` | **VERIFIED** |
 | Study-day / timezone / DST calendar | `fsrs-full/.../kernel/study_calendar.py:21` | **VERIFIED** |
 | RSD at a target study day | `fsrs_cards/.../modules/content/rsd.py:253` | **VERIFIED** |
-| Authoritative review submission | `.../modules/reviews/service.py:172`; `api.py:98` | **VERIFIED** |
+| Authoritative review submission | `.../modules/reviews/service.py:172`; `api.py:99` | **VERIFIED** |
 | Deck/tags/suspension/burial read model | `.../infrastructure/content/models.py:273,774,826` | **VERIFIED** |
-| Behavior fallback (`SimulationProfile`, `R` sampler) | `fsrs-full/.../domain/simulation.py`; `forecast_service.py:1235` | **VERIFIED (global fallback)** |
+| Behavior fallback (`SimulationProfile`, `R` sampler) | `fsrs-full/.../domain/simulation.py`; `forecast_service.py:1251` | **VERIFIED (global fallback)** |
 | Profile extraction | `.../adapters/fsrs/simulation.py:259` | **AVAILABLE, NOT WIRED** |
 | Conditional grade model | — | **MISSING** |
 | All-attempt global capacity model | — | **MISSING** |
@@ -107,7 +107,7 @@ New documents: `docs/README.md`, `docs/PROJECT-INITIALIZATION-REPORT.md`, `docs/
 | R-008 | Contract examples diverge from the normative result schema | 3 | 4 | 12 | Reconcile examples before freezing v1 | Contract test | Owner | Open | Phase 6 |
 | R-009 | New-card allocation invents gains without a first-learning model | 4 | 2 | 8 | Return `unsupported`/`insufficient_data` | Contract test | Owner | Open | Phase 6 |
 | R-010 | Documentation links/indexes drift after reorganization | 2 | 4 | 8 | `docs/README.md` index; future `docs:check` test | Link check | Owner | Open | Each slice |
-| R-011 | Reset sets `reps=0` but keeps logs; the next review reuses `sequence=0` against `UNIQUE(user_id, card_id, sequence)` and may fail | 4 | 3 | 12 | Treat reset as an episode break; app owner must add a regression test and choose a sequence policy | F-01 inspection; runtime test pending | Owner/app | Open | Before live integration |
+| R-011 | Reset sets `reps=0` but keeps logs; the next review reuses `sequence=0` against `UNIQUE(user_id, card_id, sequence)` and may fail. The app now orders logs by `sequence`, so reset also breaks the "latest review" assumption. | 4 | 3 | 12 | Treat reset as an episode break; app owner must add a regression test and choose a sequence policy | F-01 inspection; runtime test pending | Owner/app | Open | Before live integration |
 | R-012 | The app `planning` module still imports `exam_revision`; live integration would depend on the superseded planner | 4 | 5 | 20 | Replace/adapt `modules/planning` and keep app-owned plan persistence | Integration test with the new adapter | Owner | Open | Before SLICE-11 |
 | R-013 | Terminal R for NEW cards is undefined in the app RSD path (`None`) while the engine returns `0.0` | 3 | 4 | 12 | Define the rule in an ADR and test it | Terminal-reward test | Owner | Open | SLICE-01 |
 
@@ -138,15 +138,20 @@ was implemented.
 
 ## 8. Phase 0 outcome (2026-11-22)
 
-SLICE-00 is complete. Every audited path and interface was verified at the pinned commits;
-the audit had only minor line offsets. The DTOs map with four corrections (`browser_cards`
+SLICE-00 and the post-update re-verification SLICE-00R are complete. Every audited path and
+interface was verified at the current pins (`fsrs_cards@37ba588`, `fsrs-full@70d897e` / 0.4.0);
+the audit had only line-number offsets. The DTOs map with four corrections (`browser_cards`
 join, boolean fuzz, priority separation, optional `source_kind`). Calendar, elapsed-day, and
-all-attempt semantics are confirmed. Three high/medium findings need attention before live
-integration: the reset/sequence defect (F-01), the `exam_revision` import in the app planning
-module (F-02), and terminal R for NEW cards (F-03). The app database is still 0 bytes, so no
+all-attempt semantics are confirmed. The library must adopt the app's canonical review-log
+order `(review_time, sequence, log_id)` and segment at resets.
+
+Three high/medium findings need attention before live integration: the reset/sequence defect
+(F-01), the `exam_revision` import in the app planning module (F-02), and terminal R for NEW
+cards (F-03, resolved for the library by ADR-0026). The app database is still 0 bytes, so no
 coverage or calibration claim is possible.
 
 **Recommended next step:** owner approval of SLICE-01 — a read-only vertical slice with the
 package skeleton, DTOs, ports, FSRS adapter, no-review RSD evaluator, and greedy baseline. No
 optimizer or live integration until SLICE-01 evidence is accepted. Full detail:
-[`tasks/slices/2026-11-22-SLICE-00-verification.md`](tasks/slices/2026-11-22-SLICE-00-verification.md).
+[`tasks/slices/2026-11-22-SLICE-00-verification.md`](tasks/slices/2026-11-22-SLICE-00-verification.md)
+and [`tasks/slices/2026-11-22-SLICE-00R-reverification.md`](tasks/slices/2026-11-22-SLICE-00R-reverification.md).
