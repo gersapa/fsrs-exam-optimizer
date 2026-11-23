@@ -151,6 +151,7 @@ entry point.
 | [tasks/slices/2026-11-23-APP-PIN-01A-adapter-reverification.md](tasks/slices/2026-11-23-APP-PIN-01A-adapter-reverification.md) | APP-PIN-01A committed-adapter re-verification |
 | [tasks/slices/2026-11-23-APP-PIN-01B-advisory-reverification.md](tasks/slices/2026-11-23-APP-PIN-01B-advisory-reverification.md) | APP-PIN-01B advisory-integration re-verification |
 | [tasks/slices/2026-11-23-SLICE-12-json-schemas.md](tasks/slices/2026-11-23-SLICE-12-json-schemas.md) | JSON Schema assets and regenerated contract examples |
+| [tasks/slices/2026-11-23-SLICE-12A-baseline-schema.md](tasks/slices/2026-11-23-SLICE-12A-baseline-schema.md) | BaselineForecast schema and example |
 
 ## Contracts
 
@@ -158,12 +159,14 @@ entry point.
 |---|---|
 | [contracts/README.md](contracts/README.md) | Contract-asset rules and status |
 | [contracts/examples/snapshot.json](contracts/examples/snapshot.json) | Synthetic `MemorySnapshot` |
+| [contracts/examples/baseline_forecast.json](contracts/examples/baseline_forecast.json) | Generated `BaselineForecast` |
 | [contracts/examples/policy_comparison.json](contracts/examples/policy_comparison.json) | Generated four-policy comparison |
 | [contracts/examples/scenario.json](contracts/examples/scenario.json) | Generated `ExamScenario` |
 | [contracts/examples/result.json](contracts/examples/result.json) | Generated synthetic `ScheduleResult` |
 | [contracts/schemas/memory_snapshot.schema.json](contracts/schemas/memory_snapshot.schema.json) | `MemorySnapshot` JSON Schema |
 | [contracts/schemas/exam_scenario.schema.json](contracts/schemas/exam_scenario.schema.json) | `ExamScenario` JSON Schema |
 | [contracts/schemas/schedule_result.schema.json](contracts/schemas/schedule_result.schema.json) | `ScheduleResult` JSON Schema |
+| [contracts/schemas/baseline_forecast.schema.json](contracts/schemas/baseline_forecast.schema.json) | `BaselineForecast` JSON Schema |
 | [contracts/schemas/policy_comparison.schema.json](contracts/schemas/policy_comparison.schema.json) | `PolicyComparison` JSON Schema |
 
 ## Reference

@@ -19,6 +19,7 @@ from fsrs_exam_optimizer import (
     SCHEMA_VERSION,
     PolicyComparisonOptions,
     compare_policies,
+    no_extra_reviews,
     optimize_schedule,
 )
 from tests.support import SUBJECT_ID, make_review_card, make_scenario, make_snapshot
@@ -31,6 +32,7 @@ EXAMPLE_SCHEMAS = (
     ("snapshot.json", "memory_snapshot.schema.json"),
     ("scenario.json", "exam_scenario.schema.json"),
     ("result.json", "schedule_result.schema.json"),
+    ("baseline_forecast.json", "baseline_forecast.schema.json"),
     ("policy_comparison.json", "policy_comparison.schema.json"),
 )
 
@@ -78,6 +80,9 @@ def test_generated_payloads_validate_against_their_schemas() -> None:
     result = optimize_schedule(snapshot, scenario)
     _validate("schedule_result.schema.json", result.to_dict())
 
+    forecast = no_extra_reviews(snapshot, scenario)
+    _validate("baseline_forecast.schema.json", forecast.to_dict())
+
     comparison = compare_policies(
         snapshot,
         scenario,
@@ -89,9 +94,11 @@ def test_generated_payloads_validate_against_their_schemas() -> None:
 def test_schema_versions_match_the_code_constants() -> None:
     snapshot_schema = _load(SCHEMAS / "memory_snapshot.schema.json")
     result_schema = _load(SCHEMAS / "schedule_result.schema.json")
+    baseline_schema = _load(SCHEMAS / "baseline_forecast.schema.json")
     comparison_schema = _load(SCHEMAS / "policy_comparison.schema.json")
     assert snapshot_schema["properties"]["schema_version"]["const"] == SCHEMA_VERSION
     assert result_schema["properties"]["schema_version"]["const"] == SCHEMA_VERSION
+    assert baseline_schema["properties"]["schema_version"]["const"] == SCHEMA_VERSION
     assert (
         comparison_schema["properties"]["schema_version"]["const"]
         == POLICY_SCHEMA_VERSION

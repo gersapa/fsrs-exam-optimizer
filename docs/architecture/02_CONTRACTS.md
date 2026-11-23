@@ -15,9 +15,10 @@
 > frontier. The default `compare_policies` returns all four results and five comparisons;
 > `optimize_new_card_allocation` is typed unsupported. `POLICY_SCHEMA_VERSION` is `0.2.0`.
 > `rolling_replan` returns a policy-aware `PolicyComparison` under ADR-0030. Field names in code are additive-safe versions
-> of this proposal; JSON Schemas for `MemorySnapshot`, `ExamScenario`, `ScheduleResult`, and
-> `PolicyComparison` exist under [`../contracts/schemas/`](../contracts/schemas/) and are
-> validated by `tests/contract/test_json_schemas.py` (SLICE-12). Policy selection remains a
+> of this proposal; JSON Schemas for `MemorySnapshot`, `ExamScenario`, `ScheduleResult`,
+> `BaselineForecast`, and `PolicyComparison` exist under
+> [`../contracts/schemas/`](../contracts/schemas/) and are
+> validated by `tests/contract/test_json_schemas.py` (SLICE-12/12A). Policy selection remains a
 > `compare_policies` argument; `ExamScenario` retains its legacy optional `baseline` field.
 >
 > **Verified against both siblings on 2026-11-22 (SLICE-00).** The DTOs map to the current
