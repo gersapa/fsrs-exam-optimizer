@@ -136,9 +136,9 @@ has a hybrid-cadence proposal but remains open. ADR-0015 now has a time-admissio
 remains open. ADR-0016 now has a new-card/denominator proposal but remains open. ADR-0018 now
 has a compute-budget proposal but remains open. ADR-0019 now has a calibration/pooling proposal
 but remains open. ADR-0022 now has an exam-time resolution proposal but remains open. ADR-0012
-now has a fuzz proposal; deterministic-off remains the default. None blocks POLICY-01..04 or
-the read-only adapter; ADR-0015 and ADR-0016 block time-cap and new-card policy variants
-respectively.
+now has a fuzz proposal; deterministic-off remains the default. ADR-0020 now has a validation
+strategy proposal but remains open. None blocks POLICY-01..04 or the read-only adapter; ADR-0015
+and ADR-0016 block time-cap and new-card policy variants respectively.
 
 ## Verification baseline
 
