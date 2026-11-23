@@ -29,6 +29,22 @@ def test_supported_python_and_fsrs_dependency_are_declared() -> None:
     assert "fsrs-full>=0.4.1,<0.5" in dependencies
 
 
+def test_changelog_records_the_current_version() -> None:
+    changelog = (_ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    assert f"## [{__version__}]" in changelog
+
+
+def test_project_metadata_declares_repository_and_typed_classifier() -> None:
+    project = _pyproject()["project"]
+    assert isinstance(project, dict)
+    classifiers = project["classifiers"]
+    assert isinstance(classifiers, list)
+    assert "Typing :: Typed" in classifiers
+    urls = _pyproject()["project"]["urls"]
+    assert isinstance(urls, dict)
+    assert urls["Repository"].endswith("fsrs-exam-optimizer")
+
+
 def test_every_document_is_reachable_from_the_documentation_index() -> None:
     docs = _ROOT / "docs"
     index = (docs / "README.md").read_text(encoding="utf-8")

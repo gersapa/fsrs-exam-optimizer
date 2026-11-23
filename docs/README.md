@@ -164,6 +164,7 @@ entry point.
 | [tasks/slices/2026-11-23-SIBLING-PIN-01-0-4-1.md](tasks/slices/2026-11-23-SIBLING-PIN-01-0-4-1.md) | Re-pin `fsrs-full` to 0.4.1 |
 | [tasks/slices/2026-11-23-SLICE-15-scenario-roundtrip.md](tasks/slices/2026-11-23-SLICE-15-scenario-roundtrip.md) | ExamScenario serialization round-trip |
 | [tasks/slices/2026-11-23-SLICE-16-compute-profiles.md](tasks/slices/2026-11-23-SLICE-16-compute-profiles.md) | Batch and interactive compute profiles |
+| [tasks/slices/2026-11-23-SLICE-17-packaging.md](tasks/slices/2026-11-23-SLICE-17-packaging.md) | Release packaging and metadata |
 
 ## Contracts
 

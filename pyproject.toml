@@ -8,10 +8,21 @@ version = "0.1.0"
 description = "Exam-oriented FSRS scheduling optimizer over fsrs-full"
 readme = "README.md"
 requires-python = ">=3.11"
+keywords = ["fsrs", "spaced repetition", "exam", "scheduling", "optimization"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Typing :: Typed",
+]
 dependencies = [
     "fsrs-full>=0.4.1,<0.5",
     "tzdata>=2025.2",
 ]
+
+[project.urls]
+Repository = "https://github.com/gersapa/fsrs-exam-optimizer"
 
 [dependency-groups]
 dev = [

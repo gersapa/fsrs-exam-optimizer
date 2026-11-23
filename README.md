@@ -63,6 +63,17 @@ uv run pytest tests/performance -m slow
 Python 3.11 is pinned in `.python-version`; `fsrs-full` is resolved from the local sibling
 checkout (`../Kuremo/fsrs-full`, `>=0.4.1,<0.5`).
 
+## Build
+
+```powershell
+uv build
+```
+
+Produces `dist/fsrs_exam_optimizer-0.1.0.tar.gz` and
+`dist/fsrs_exam_optimizer-0.1.0-py3-none-any.whl`. The wheel ships every module and `py.typed`,
+includes no tests, and declares `fsrs-full>=0.4.1,<0.5` plus `tzdata`. See
+[`CHANGELOG.md`](CHANGELOG.md) for the release record.
+
 ## Example
 
 25,000 cards, 12 days until an exam, only 10 allowed days, 500 review attempts/day (including relearning), with an optional 5-hour daily time constraint. The core result is a daily plan and modeled improvement in the expected number of cards recalled at the exam.
