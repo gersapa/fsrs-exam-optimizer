@@ -1,14 +1,24 @@
 ---
 title: "ADR-0022 — Time resolution at the exam instant"
-status: "Open"
+status: "Accepted"
 date: "2026-11-22"
 ---
 
 # ADR-0022 — Time resolution at the exam instant
 
-- **Status:** Open
-- **Date:** 2026-11-22
-- **Proposal added:** 2026-11-23. This is decision material, not an accepted choice.
+- **Status:** Accepted (2026-11-23; Option 1)
+- **Proposal added:** 2026-11-23. The decision below is the owner's choice.
+
+## Decision (2026-11-23)
+
+**Option 1 — study-day resolution for v0.**
+
+- `terminal_recall` keeps the study-day convention: `retrievability_at` for REVIEW cards,
+  engine retrievability for LEARNING/RELEARNING, and `0.0` for NEW.
+- Results disclose the approximation with an `exam_time_resolution` warning; the exam clock
+  time inside the study day is not modeled.
+- Exact-clock retrievability (Option 2) and an exact-time sensitivity band (Option 3) are
+  deferred until users show a decision-relevant sensitivity to the exam clock time.
 
 ## Context
 

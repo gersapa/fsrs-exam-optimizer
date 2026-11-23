@@ -16,7 +16,13 @@ from ..contracts.models import (
     MemorySnapshot,
     ScheduleStatus,
 )
-from ..domain import card_weight, eligible_cards, terminal_recall
+from ..domain import (
+    EXAM_TIME_DISCLOSURE,
+    FUZZ_DISCLOSURE,
+    card_weight,
+    eligible_cards,
+    terminal_recall,
+)
 from ..ports.memory import MemoryModel
 from ..version import __version__
 
@@ -29,6 +35,8 @@ WARNINGS = (
     "(ADR-0026); they are never given a fabricated recall estimate.",
     "terminal_recall: REVIEW uses the RSD primitive; LEARNING/RELEARNING use "
     "the engine retrievability from their simulated S/D.",
+    FUZZ_DISCLOSURE,
+    EXAM_TIME_DISCLOSURE,
 )
 
 
