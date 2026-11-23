@@ -21,10 +21,12 @@ Carlo rolling-horizon policy optimizer**; it supplies Policy D.
 
 ## Integration targets (fixed)
 
-- Application and data source: `D:\_Projects\fsrs_cards`, pinned `master` @ `37ba588`;
-  **current checkout is `7ac9307` with the advisory optimizer integration committed
-  (`exam_revision` retired, schema 49); APP-PIN-01B re-verified it, but re-pinning requires
-  owner approval — do not silently re-pin.**
+- Application and data source: `D:\_Projects\fsrs_cards`, `master` @ `146c671` (verified
+  2026-11-23, ADR-0032). The advisory optimizer integration, advisory mode, explicit optimizer
+  session, and sibling re-pin are committed (`exam_revision` retired, schema 50, Alembic
+  `0052_optimizer_session_mode`). The app depends on `fsrs-exam-optimizer` and
+  `fsrs-full>=0.4.1,<0.5`; its CI pins this library at `4dfc53c`. `37ba588`/`7ac9307` are
+  historical; do not silently re-pin.
 - Authoritative FSRS-6 engine: `D:\_Projects\Kuremo\fsrs-full`, `master` @ `5e3910e`
   (version 0.4.1). The dependency floor is `fsrs-full>=0.4.1,<0.5`; ADR-0031 records the
   re-pin from 0.4.0/`70d897e` and the seedable `fuzz_draw` it provides.
@@ -51,14 +53,16 @@ Carlo rolling-horizon policy optimizer**; it supplies Policy D.
   600 s wall-clock guard (741.4 s) with identical policy numbers; ruff and mypy are clean.
   ADR-0018's deterministic work-unit budget and optional app-configured time guard are
   implemented with partial-result labels. There
-  is **no CI**, no real-data calibration, and no live app mode (the app's read-only adapter is
-  committed; SLICE-11 is not started). **All previously open ADRs are now accepted; no decision
+  is **no CI**, no real-data calibration, and no live app mode (the app's read-only adapter,
+  advisory mode, and explicit optimizer session are committed at `146c671`; SLICE-11 is not
+  started). **All previously open ADRs are now accepted; no decision
   remains open.** Deferred follow-ups (time admission, per-user
   calibration, a direct optimizer session) are tracked in the roadmap. See
   [`docs/tasks/slices/`](docs/tasks/slices/README.md).
 - **SLICE-00 interface verification is complete and re-verified (SLICE-00R, 2026-11-22)** at
-  the commits above, including `fsrs-full` 0.4.0; the engine was re-pinned to 0.4.1 on
-  2026-11-23 (ADR-0031). See
+  the historical pins `fsrs_cards@37ba588` and `fsrs-full@70d897e` (0.4.0); the engine was
+  re-pinned to 0.4.1 on 2026-11-23 (ADR-0031) and the app pin was corrected to `146c671`
+  (ADR-0032). See
   [`docs/tasks/slices/2026-11-22-SLICE-00-verification.md`](docs/tasks/slices/2026-11-22-SLICE-00-verification.md)
   and [`docs/tasks/slices/2026-11-22-SLICE-00R-reverification.md`](docs/tasks/slices/2026-11-22-SLICE-00R-reverification.md).
 - The 22 Nov 2026 audit reports **READY WITH LIMITATIONS**: FSRS-6 state and detailed logs

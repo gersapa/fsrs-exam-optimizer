@@ -9,9 +9,10 @@ date: "2026-11-22"
 
 This plan assumes the verified state of 2026-11-23:
 
-- `fsrs_cards@37ba588` is still the owner pin; the current checkout is `7ac9307`, with
-  `exam_revision` and `modules/planning` retired and the advisory integration committed
-  (APP-PIN-01B re-verified). `fsrs-full@5e3910e` (0.4.1; re-pinned 2026-11-23, ADR-0031).
+- `fsrs_cards@146c671` is the app pin (ADR-0032; historically `37ba588`/`7ac9307`), with
+  `exam_revision` and `modules/planning` retired and the advisory integration, advisory mode,
+  and explicit optimizer session committed (APP-PIN-01C). `fsrs-full@5e3910e` (0.4.1;
+  re-pinned 2026-11-23, ADR-0031).
 - The optimizer library implements SLICE-01–10D: package, contracts, adapter, all four policies,
   bounded Monte Carlo, orchestration, and rolling replanning.
 - The app has the read-only adapter, advisory plan store, manual rolling replan, and staleness
@@ -102,9 +103,9 @@ uv run pytest tests/parity -q
 
 ## Phase 2 — App read-only adapter (feature-flagged)
 
-**Status 2026-11-23:** the advisory integration is committed at `7ac9307`; targeted adapter and
-advisory-plan tests pass. Live mode remains blocked on an accepted ADR-0013 and an app-side
-budget/session design.
+**Status 2026-11-23:** the advisory integration, advisory mode, and explicit optimizer session
+are committed at `146c671` (ADR-0032); 21 targeted app tests pass. Live mode remains blocked on
+an accepted ADR-0013 and an app-side budget/session design.
 
 This can start once the public DTOs are frozen by SLICE-01.
 
@@ -206,13 +207,13 @@ library's contracts. Use the ownership register.
 5. ~~Run GATE-1B four-policy benchmark; no cross-policy claim before it.~~ Passed with
    limitations (2026-11-23); synthetic evidence only.
 6. ~~In parallel, add the app adapter behind a flag; do not change the review path.~~ Done at
-   `7ac9307`; APP-PIN-01A/01B re-verified it. The pin still requires owner approval.
+   `146c671`; APP-PIN-01A/01B re-verified it and APP-PIN-01C corrected the pin (ADR-0032).
 7. Fix or characterize F-01 before any real-history behavior fit. **Still open.**
 8. ~~Build a synthetic 25k snapshot fixture shared by both repositories.~~ The 25k benchmark
    fixture exists in this repository; the app-side share remains app-owned.
 9. Start shadow mode only after Gate 2 and GATE-1B pass. **Ready technically** (Gate 2 is
-   satisfied in substance); requires an app workstream, a feature flag, and owner approval of
-   the re-pin.
+   satisfied in substance and the app pin is corrected under ADR-0032); requires an app
+   workstream and a feature flag.
 10. Resolve the open ADRs (0012–0022) one at a time. The 2026-11-23 proposals are decision
     material; ADR-0017 now has one too. No status changes without the owner's choice.
 

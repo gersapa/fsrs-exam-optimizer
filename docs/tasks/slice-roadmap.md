@@ -7,22 +7,26 @@ date: "2026-11-22"
 
 # Slice roadmap
 
-**Baseline:** repository after SLICE-17 (2026-11-23).
-`fsrs_cards` is pinned at `37ba588`; the current checkout is `7ac9307` (exam_revision retired,
-advisory optimizer integration committed) with one untracked workspace file. APP-PIN-01B
-re-verified the adapter and advisory plan flow, but an app pin correction still requires owner
-approval. **`fsrs-full` is pinned at `5e3910e` (0.4.1)** under ADR-0031; the dependency floor is
-`>=0.4.1,<0.5`, and the fuzz preview is verified against it. Both siblings are `master`. See
+**Baseline:** repository after APP-PIN-01C and SLICE-17 (2026-11-23).
+`fsrs_cards` is pinned at `master` @ `146c671` (ADR-0032; clean source except one untracked
+workspace file), with the advisory optimizer integration, advisory mode, explicit optimizer
+session (schema 50), and sibling re-pin committed. The app depends on `fsrs-exam-optimizer`
+and `fsrs-full>=0.4.1,<0.5`. **`fsrs-full` is pinned at `5e3910e` (0.4.1)** under ADR-0031;
+the dependency floor is `>=0.4.1,<0.5`, and the fuzz preview is verified against it. Both
+siblings are `master`. See
 [`../PROJECT-INITIALIZATION-REPORT.md`](../PROJECT-INITIALIZATION-REPORT.md) and
-[`slices/2026-11-23-APP-PIN-01B-advisory-reverification.md`](slices/2026-11-23-APP-PIN-01B-advisory-reverification.md).
+[`slices/2026-11-23-APP-PIN-01C-pin-correction.md`](slices/2026-11-23-APP-PIN-01C-pin-correction.md).
 
 **Current milestone:** M5 orchestration and the advisory app integration are complete. Next:
-app-side SLICE-11 live/plan-aware queue mode (owner-gated on the app re-pin, F-01, and an app
-workstream). The detailed plan is
+app-side SLICE-11 live/plan-aware queue mode (gated on F-01 and an app workstream). The
+detailed plan is
 [`four-policy-implementation-plan.md`](four-policy-implementation-plan.md).
 Real calibration (SLICE-07B) remains blocked on reset-safe history.
 **Active workstreams:** none.
-**Last evidence:** SLICE-17
+**Last evidence:** APP-PIN-01C
+([`slices/2026-11-23-APP-PIN-01C-pin-correction.md`](slices/2026-11-23-APP-PIN-01C-pin-correction.md)):
+the app pin was corrected to `146c671` and 21 targeted app tests pass.
+Library evidence remains SLICE-17
 ([`slices/2026-11-23-SLICE-17-packaging.md`](slices/2026-11-23-SLICE-17-packaging.md)):
 `uv build` produces a wheel with all modules, `py.typed`, no tests, the 0.4.1 dependency floor,
 and release metadata; 561 non-performance tests pass.
@@ -46,9 +50,10 @@ and release metadata; 561 non-performance tests pass.
 | Slice | Objective | Requirements / ADRs | Status |
 |---|---|---|---|
 | SLICE-00 | Read-only Phase 0 verification of `fsrs_cards` and `fsrs-full`; confirm audit paths, semantics, and drift | ADR-0023/0027, R-001 | **Complete; re-verified (SLICE-00R)** |
-| APP-PIN-01 | Re-verify the application interface at the current checkout (exam_revision retired); correct the pin only with owner approval | ADR-0027/0023 | **Verified at `2e86b2c`; re-pin pending owner approval** |
-| APP-PIN-01A | Re-verify the committed read-only adapter and Gate 2 tests | ADR-0027/0023/0030 | **Verified at `b877a99`; re-pin pending** |
-| APP-PIN-01B | Re-verify the committed advisory integration and targeted tests | ADR-0027/0023/0030 | **Verified at `7ac9307`; re-pin pending owner approval** |
+| APP-PIN-01 | Re-verify the application interface at the current checkout (exam_revision retired) | ADR-0027/0023 | **Verified at `2e86b2c`; historical** |
+| APP-PIN-01A | Re-verify the committed read-only adapter and Gate 2 tests | ADR-0027/0023/0030 | **Verified at `b877a99`; historical** |
+| APP-PIN-01B | Re-verify the committed advisory integration and targeted tests | ADR-0027/0023/0030 | **Verified at `7ac9307`; historical** |
+| APP-PIN-01C | Correct the stale app pin after the app adopted the optimizer and re-pinned siblings | ADR-0027/0031/0032 | **Complete — pin corrected to `146c671` (ADR-0032); 21 targeted tests pass** |
 | SLICE-01 | Read-only vertical slice: package skeleton (`fsrs-full>=0.4.0,<0.5`), DTOs, ports, typed errors, FSRS adapter, no-review evaluator, greedy baseline | REQ-API-001, REQ-MEM-001, REQ-SIM-001, REQ-OBJ-001, ADR-0001/0003/0005/0021/0024/0025/0026/0028 | **Complete** |
 | SLICE-02 | Parity hardening: every state/rating, calendar/DST, empty step lists, maximum interval, and adversarial configs against 0.4.0 | REQ-MEM-001, ADR-0003/0027 | **Complete** |
 | SLICE-03 | Snapshot contract round-trip and the no-write integration test (adapter-level import path) | REQ-SIM-001, NFR-DATA-001 | **Complete** |
@@ -90,7 +95,7 @@ and release metadata; 561 non-performance tests pass.
 | SLICE-15 | Complete `ExamScenario` serialization and add the JSON round-trip | REQ-REP-001, 02_CONTRACTS | **Complete (2026-11-23)** |
 | SLICE-16 | Publish batch and interactive compute profiles | ADR-0018, NFR-PERF-001 | **Complete (2026-11-23)**; starting points, not SLOs |
 | SLICE-17 | Release packaging: build, wheel contents, metadata, changelog | NFR-MAINT-001 | **Complete (2026-11-23)**; no license declared yet |
-| SIBLING-FUZZ-REQUEST | Request a seedable fuzz draw from `fsrs-full` to unblock the ADR-0012 sensitivity preview | ADR-0012 | **Landed in `fsrs-full` 0.4.1 (`5e3910e`)**; documented pin pending owner approval |
+| SIBLING-FUZZ-REQUEST | Request a seedable fuzz draw from `fsrs-full` to unblock the ADR-0012 sensitivity preview | ADR-0012 | **Landed in `fsrs-full` 0.4.1 (`5e3910e`); re-pinned under ADR-0031** |
 
 ## Transition
 
@@ -121,14 +126,14 @@ removed at live cutover.
     policy-aware rolling results.
 14. SLICE-10A/B/C — **complete**; ledger round-trip, `py.typed`, and release/docs-index guards.
 15. SLICE-10D — **complete**; explicit `replan_at` keeps a later replan future-only.
-16. APP-PIN-01 — **re-verified at `2e86b2c`**; owner approval is still required to change the
-    pin. APP-PIN-01A — **re-verified at `b877a99`**; committed adapter, Gate 2 tests pass.
-    APP-PIN-01B — **re-verified at `7ac9307`**; advisory integration committed, 7 targeted tests
-    pass, re-pin still owner-gated. SLICE-07B waits for data; SLICE-11 waits for the
-    ADR-0013/0014 decisions and an accepted budget/session design.
+16. APP-PIN-01 — **re-verified at `2e86b2c`**. APP-PIN-01A — **re-verified at `b877a99`**;
+    committed adapter, Gate 2 tests pass. APP-PIN-01B — **re-verified at `7ac9307`**.
+    APP-PIN-01C — **pin corrected to `146c671` (ADR-0032)**; advisory mode and explicit
+    optimizer session committed, 21 targeted app tests pass. SLICE-07B waits for data;
+    SLICE-11 waits for the ADR-0013/0014 decisions and an accepted budget/session design.
 
-In parallel, APP-PIN-01B has re-verified the committed advisory integration at `7ac9307`; the
-pin remains `37ba588` until the owner approves a correction. The detailed sequence is in
+In parallel, APP-PIN-01C corrected the app pin to `146c671` after the app adopted this library
+and `fsrs-full` 0.4.1. The detailed sequence is in
 [`four-policy-implementation-plan.md`](four-policy-implementation-plan.md).
 
 Do not implement Monte Carlo before the contract and parity slices pass. Do not claim a
@@ -162,8 +167,8 @@ ADR-0016 (no new cards), ADR-0017 (equal weights; explicit weights future), ADR-
 fallback; per-user fitting deferred), ADR-0020 (staged validation evidence), and ADR-0022
 (disclosed study-day exam-time resolution). Deferred follow-ups are tracked as future slices,
 not open decisions. None blocks POLICY-01..04 or the read-only adapter; live SLICE-11 remains
-app-owned and gated on the app re-pin, F-01, and an app workstream. The sibling fuzz-draw
-request landed in `fsrs-full` 0.4.1 (`5e3910e`), now the pinned engine (ADR-0031).
+app-owned and gated on F-01 and an app workstream. The sibling fuzz-draw request landed in
+`fsrs-full` 0.4.1 (`5e3910e`), now the pinned engine (ADR-0031).
 
 ## Verification baseline
 

@@ -99,7 +99,7 @@ investigate real profile coverage first. Optional event/mode instrumentation is 
 
 | Repository | Path | Verified commit | Role |
 |---|---|---|---|
-| Application and data source | `D:\_Projects\fsrs_cards` | pinned `master` @ `37ba588`; current checkout `7ac9307`, advisory integration committed and APP-PIN-01B re-verified, re-pin pending owner approval | Owns DB, review persistence, adapters, UI |
+| Application and data source | `D:\_Projects\fsrs_cards` | `master` @ `146c671` (verified 2026-11-23; advisory integration, advisory mode, and explicit optimizer session committed; schema 50); ADR-0032 corrects the ADR-0027/0031 app pin | Owns DB, review persistence, adapters, UI |
 | FSRS-6 engine | `D:\_Projects\Kuremo\fsrs-full` | `master` @ `5e3910e` (0.4.1) | Authoritative `fsrs_core` transitions |
 
 - `exam_revision` is out of scope and superseded (ADR-0023).
