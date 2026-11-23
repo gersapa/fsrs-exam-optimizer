@@ -68,3 +68,20 @@ def daily_cap(scenario: ExamScenario, day: date) -> int | None:
             )
         return cap
     return scenario.daily_attempt_cap
+
+
+def total_attempt_capacity(
+    scenario: ExamScenario,
+    calendar: CalendarPort,
+) -> int | None:
+    """Total attempts allowed over the horizon, or ``None`` if unbounded.
+
+    A total cap wins. Otherwise the daily caps are summed; a missing daily cap
+    makes the total unbounded.
+    """
+    if scenario.total_attempt_cap is not None:
+        return scenario.total_attempt_cap
+    caps = [daily_cap(scenario, day) for day in effective_study_days(scenario, calendar)]
+    if any(cap is None for cap in caps):
+        return None
+    return sum(cap for cap in caps if cap is not None)

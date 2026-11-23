@@ -588,6 +588,20 @@ class OptimizerOptions:
     """Engine-neutral options. Unsupported keys are not silently ignored."""
 
     seed: int | None = None
+    search_rollouts: int = 1
+    evaluation_rollouts: int = 3
+    search_seed: int | None = None
+    evaluation_seed: int | None = None
+
+    def __post_init__(self) -> None:
+        for name in ("search_rollouts", "evaluation_rollouts"):
+            value = int(getattr(self, name))
+            if value < 1:
+                raise InvalidScenario(f"{name} must be at least one")
+        for name in ("search_seed", "evaluation_seed"):
+            value = getattr(self, name)
+            if value is not None and value < 0:
+                raise InvalidScenario(f"{name} must be non-negative")
 
 
 @dataclass(frozen=True, slots=True)
@@ -789,7 +803,7 @@ class DailyPlan:
 class Predictions:
     """Baseline and optimized estimates with their exact denominator."""
 
-    estimate_kind: Literal["deterministic_good_proxy"]
+    estimate_kind: Literal["deterministic_good_proxy", "monte_carlo"]
     baseline: Literal["no_extra_reviews"]
     denominator: Literal["all_eligible_cards"]
     no_extra_review_weighted_recall: float
@@ -896,6 +910,7 @@ class SimulationResult:
     grade_counts: Mapping[str, int]
     per_card_recall: Mapping[str, float]
     warnings: tuple[str, ...]
+    actions_by_day: Mapping[date, tuple[str, ...]] = field(default_factory=dict)
     schema_version: str = SCHEMA_VERSION
 
     def __post_init__(self) -> None:
@@ -907,6 +922,16 @@ class SimulationResult:
         )
         object.__setattr__(
             self, "per_card_recall", MappingProxyType(dict(self.per_card_recall))
+        )
+        object.__setattr__(
+            self,
+            "actions_by_day",
+            MappingProxyType(
+                {
+                    day: tuple(card_ids)
+                    for day, card_ids in self.actions_by_day.items()
+                }
+            ),
         )
         object.__setattr__(self, "warnings", tuple(self.warnings))
 
@@ -938,6 +963,10 @@ class SimulationResult:
             },
             "grade_counts": dict(sorted(self.grade_counts.items())),
             "per_card_recall": dict(sorted(self.per_card_recall.items())),
+            "actions_by_day": {
+                day.isoformat(): list(card_ids)
+                for day, card_ids in sorted(self.actions_by_day.items())
+            },
             "warnings": list(self.warnings),
         }
 

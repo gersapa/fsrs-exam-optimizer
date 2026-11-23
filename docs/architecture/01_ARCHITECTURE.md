@@ -45,7 +45,7 @@ second FSRS implementation.
 | `NO_REVIEWS` (A) | Deterministic terminal projection from the current snapshot; no simulator |
 | `REGULAR_FSRS` (B) | Due/backlog selection adapter driven through the event simulator |
 | `FSRS_PLUS_OPTIMIZED` (C) | Composite policy: mandatory B reviews first, optimizer extras from residual capacity |
-| `FULLY_OPTIMIZED` (D) | Replaceable optimizer engine (greedy initially, Monte Carlo next) selecting across the whole budget |
+| `FULLY_OPTIMIZED` (D) | Replaceable optimizer engine; a bounded Monte Carlo search over finite ranking variants replaces the greedy prototype in SLICE-08 |
 
 `compare_policies` orchestrates all four from one immutable snapshot, scenario, grade model,
 and seed policy, and reports `policy_results` plus the five differences. The primary metric is

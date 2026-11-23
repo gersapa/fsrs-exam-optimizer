@@ -1,11 +1,10 @@
 # FSRS Exam Optimization Library
 
-**Status:** POLICY-01 complete; SLICE-01–06 and Gate 1 are complete for the old comparison.
-**FE DE ERRATAS 001 / ADR-0029 is accepted:** the required framework is a four-policy
-comparison (`NO_REVIEWS`, `REGULAR_FSRS`, `FSRS_PLUS_OPTIMIZED`, `FULLY_OPTIMIZED`) with primary
-metric `Δ_optimizer = E_D − E_B`. POLICY-01 added the canonical IDs, comparison DTOs, five
-deltas, aliases, and a fail-closed `compare_policies` shell; B/C/D evaluators and the four-policy
-benchmark (`GATE-1B`) are pending.
+**Status:** POLICY-01–04, GATE-1B, and SLICE-08 complete. The four-policy framework
+(`NO_REVIEWS`, `REGULAR_FSRS`, `FSRS_PLUS_OPTIMIZED`, `FULLY_OPTIMIZED`) and all five
+comparisons are implemented; Policy D uses a bounded Monte Carlo search with separated
+search/evaluation seeds. GATE-1B paired five rollouts on synthetic 25k data (primary
+`E_D−E_B` +391.83, 95% CI [383.66, 400.01]). Real-data calibration remains pending.
 
 The existing read-only slice contains neutral contracts with canonical snapshot JSON, the
 `fsrs-core` adapter with hardened parity, a zero-write integration path, the no-review

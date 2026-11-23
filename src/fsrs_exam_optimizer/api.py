@@ -10,6 +10,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 
 from .adapters.fsrs import FsrsCalendar, FsrsMemoryModel
+from .adapters.grade_model import ProfileGradeModel
 from .contracts.errors import UnsupportedCapability
 from .contracts.models import (
     BaselineForecast,
@@ -22,12 +23,13 @@ from .contracts.policy_ids import ALL_POLICIES, PolicyId
 from .evaluation import evaluate_no_extra_reviews
 from .evaluation.policy_comparison import default_evaluators, run_comparison
 from .optimizers import GreedyOptimizer
+from .optimizers.monte_carlo import MonteCarloOptimizer
 from .ports.calendar import CalendarPort
 from .ports.grades import GradeModel
 from .ports.memory import MemoryModel
 from .ports.optimizer import OptimizationContext
 
-_SUPPORTED_OPTIMIZERS = {"greedy": GreedyOptimizer}
+_SUPPORTED_OPTIMIZERS = ("greedy", "monte_carlo")
 
 
 def _resolve_ports(
@@ -55,6 +57,7 @@ def optimize_schedule(
     optimizer: str = "greedy",
     memory_model: MemoryModel | None = None,
     calendar: CalendarPort | None = None,
+    grade_model: GradeModel | None = None,
 ) -> ScheduleResult:
     """Optimize one static plan for ``scenario``.
 
@@ -62,8 +65,7 @@ def optimize_schedule(
     application's existing engine instance. When a custom memory model is
     supplied, pair it with the calendar it was built with.
     """
-    engine_class = _SUPPORTED_OPTIMIZERS.get(optimizer)
-    if engine_class is None:
+    if optimizer not in _SUPPORTED_OPTIMIZERS:
         supported = ", ".join(sorted(_SUPPORTED_OPTIMIZERS))
         raise UnsupportedCapability(
             f"optimizer {optimizer!r} is not available; supported: {supported}"
@@ -71,7 +73,16 @@ def optimize_schedule(
     resolved_memory, resolved_calendar = _resolve_ports(
         snapshot, scenario, memory_model, calendar
     )
-    engine = engine_class(resolved_memory, resolved_calendar)
+    if optimizer == "greedy":
+        engine: GreedyOptimizer | MonteCarloOptimizer = GreedyOptimizer(
+            resolved_memory, resolved_calendar
+        )
+    else:
+        engine = MonteCarloOptimizer(
+            resolved_memory,
+            grade_model if grade_model is not None else ProfileGradeModel(),
+            resolved_calendar,
+        )
     return engine.optimize(OptimizationContext(snapshot=snapshot, scenario=scenario))
 
 
@@ -107,7 +118,10 @@ def compare_policies(
     resolved_memory, resolved_calendar = _resolve_ports(
         snapshot, scenario, memory_model, calendar
     )
-    evaluators = default_evaluators(resolved_memory, resolved_calendar)
+    resolved_grade = grade_model if grade_model is not None else ProfileGradeModel()
+    evaluators = default_evaluators(
+        resolved_memory, resolved_calendar, resolved_grade
+    )
     return run_comparison(
         snapshot,
         scenario,

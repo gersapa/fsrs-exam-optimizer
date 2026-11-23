@@ -1,0 +1,129 @@
+"""Integration: two-policy comparison through the simulator and facade."""
+
+from __future__ import annotations
+
+from datetime import timedelta
+
+from fsrs_exam_optimizer import (
+    PolicyComparisonOptions,
+    PolicyId,
+    compare_policies,
+)
+from fsrs_exam_optimizer.adapters.fsrs import FsrsMemoryModel
+from tests.support import (
+    PLAN_START,
+    SUBJECT_ID,
+    make_learning_card,
+    make_review_card,
+    make_scenario,
+    make_snapshot,
+)
+
+
+def _snapshot():  # type: ignore[no-untyped-def]
+    return make_snapshot(
+        (
+            make_review_card(SUBJECT_ID, stability=6.0),
+            make_review_card("44444444-4444-4444-8444-444444444444", stability=12.0),
+            make_learning_card("55555555-5555-4555-8555-555555555555"),
+        )
+    )
+
+
+def test_compare_no_reviews_and_regular_fsrs(
+    memory_model: FsrsMemoryModel,
+) -> None:
+    snapshot = _snapshot()
+    fingerprint = snapshot.fingerprint()
+    scenario = make_scenario(daily_attempt_cap=10, total_attempt_cap=20)
+    options = PolicyComparisonOptions(evaluation_rollouts=3, evaluation_seed=11)
+    comparison = compare_policies(
+        snapshot,
+        scenario,
+        policies=(PolicyId.NO_REVIEWS, PolicyId.REGULAR_FSRS),
+        options=options,
+        memory_model=memory_model,
+    )
+
+    assert comparison.policies == (PolicyId.NO_REVIEWS, PolicyId.REGULAR_FSRS)
+    regular = comparison.result_for(PolicyId.REGULAR_FSRS)
+    assert regular is not None
+    assert regular.attempts_used > 0
+    assert regular.daily_schedule
+    assert regular.uncertainty.sample_count == 3
+    assert regular.rollout_recalls is not None
+    assert len(regular.rollout_recalls) == 3
+    value = comparison.comparisons["regular_vs_none"]
+    assert value is not None
+    assert value.denominator is PolicyId.NO_REVIEWS
+    assert value.difference == (
+        regular.weighted_recall
+        - comparison.result_for(PolicyId.NO_REVIEWS).weighted_recall  # type: ignore[union-attr]
+    )
+    assert snapshot.fingerprint() == fingerprint
+
+    replay = compare_policies(
+        snapshot,
+        scenario,
+        policies=(PolicyId.NO_REVIEWS, PolicyId.REGULAR_FSRS),
+        options=options,
+        memory_model=memory_model,
+    )
+    assert replay.to_dict() == comparison.to_dict()
+
+
+def test_regular_fsrs_attempts_stay_within_caps(
+    memory_model: FsrsMemoryModel,
+) -> None:
+    snapshot = _snapshot()
+    scenario = make_scenario(daily_attempt_cap=2, total_attempt_cap=3)
+    comparison = compare_policies(
+        snapshot,
+        scenario,
+        policies=(PolicyId.REGULAR_FSRS,),
+        options=PolicyComparisonOptions(evaluation_rollouts=2),
+        memory_model=memory_model,
+    )
+    regular = comparison.result_for(PolicyId.REGULAR_FSRS)
+    assert regular is not None
+    assert regular.attempts_used <= 3
+    assert all(count <= 2 for count in regular.attempts_by_day.values())
+
+
+def test_supplemental_policy_uses_residual_capacity_only(
+    memory_model: FsrsMemoryModel,
+) -> None:
+    extra = make_review_card(
+        "66666666-6666-4666-8666-666666666666",
+        stability=2.0,
+        difficulty=5.0,
+        last_review_at=PLAN_START - timedelta(days=20),
+        due_at=PLAN_START + timedelta(days=30),
+    )
+    snapshot = make_snapshot(
+        (
+            make_review_card(SUBJECT_ID, stability=6.0),
+            make_learning_card("55555555-5555-4555-8555-555555555555"),
+            extra,
+        )
+    )
+    scenario = make_scenario(daily_attempt_cap=10, total_attempt_cap=20)
+    comparison = compare_policies(
+        snapshot,
+        scenario,
+        policies=(
+            PolicyId.NO_REVIEWS,
+            PolicyId.REGULAR_FSRS,
+            PolicyId.FSRS_PLUS_OPTIMIZED,
+        ),
+        options=PolicyComparisonOptions(evaluation_rollouts=2),
+        memory_model=memory_model,
+    )
+    regular = comparison.result_for(PolicyId.REGULAR_FSRS)
+    supplemental = comparison.result_for(PolicyId.FSRS_PLUS_OPTIMIZED)
+    assert regular is not None and supplemental is not None
+    assert supplemental.attempts_used >= regular.attempts_used
+    assert supplemental.daily_schedule
+    assert supplemental.attempts_used <= 20
+    assert all(count <= 10 for count in supplemental.attempts_by_day.values())
+    assert comparison.comparisons["supplemental_vs_regular"] is not None

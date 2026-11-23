@@ -65,13 +65,14 @@ uv run pytest tests/unit tests/contract -q
 uv run pytest tests/parity -q
 uv run pytest tests/integration -q
 uv run pytest tests/performance -m slow -q
+uv run pytest tests/performance/test_four_policy_benchmark.py -m gate1b -q
 uv run pytest tests/property -q
 uv run pytest tests/statistical -q
 ```
 
-`tests/statistical` does not exist yet. The performance suite is marked `slow` and runs at
-Gate 1 and release; per-slice workstreams run the affected subsets (scoped verification, see
-`tasks/ownership.md`).
+`tests/statistical` now exists and must run before a policy claim. The performance suite is
+marked `slow` and runs at GATE-1B and release; per-slice workstreams run the affected subsets
+(scoped verification, see `tasks/ownership.md`).
 
 ## Release gates
 
@@ -94,7 +95,7 @@ evidence.
 | G0 | **Partial (SLICE-03).** The synthetic snapshot contract round-trips and a read-only SQLite import proves zero writes. No populated real profile exists; the audit database was 0 bytes. |
 | G1 | **Passed (Gate 1, 2026-11-22).** 4 states × 4 ratings plus adversarial transitions, preview, retrievability, RSD, elapsed, parameter hashes, calendar/DST across six zones, empty step lists, maximum-interval caps, and configuration bounds match 0.4.0; zero-write integration, import boundaries, a provenance-bearing `NO_REVIEWS` result, the ADR-0026 terminal rule for every state, episode-aware attempt budgets, and the original 25k/10-day benchmark are proven. |
 | G2 | **Passed for supported capabilities (SLICE-06).** Forced-path and Hypothesis property tests prove every simulated rating costs one attempt, daily/total caps are never exceeded, blackouts are never reviewed, learning/relearning obligations defer correctly, and forced Again/Good chains behave. Time caps and new-card introduction are refused (`UnsupportedCapability`) rather than approximated. |
-| G3 | **Partial (POLICY-01).** Canonical policy IDs/aliases, `PolicyResult`/`PolicyComparison`, five deltas with paired/unpaired uncertainty, and a fail-closed `compare_policies` shell exist; only `NO_REVIEWS` is registered. `REGULAR_FSRS`, `FSRS_PLUS_OPTIMIZED`, `FULLY_OPTIMIZED`, and Monte Carlo comparison remain (POLICY-02..04, SLICE-08). |
+| G3 | **Passed with limitations (POLICY-01–04, GATE-1B, SLICE-08).** All four policies share one contract and the five deltas are computed; A is deterministic and B/C/D are simulated with paired/independent uncertainty. Policy D uses a bounded finite-policy Monte Carlo search with separated search/evaluation seeds. GATE-1B was re-run. Limitations: synthetic data, uncalibrated model, finite search, five-rollout pilot. |
 | G4 | **Not started.** No orchestration capabilities. |
 | G5 | **Not started.** No application adapter. |
 
@@ -107,3 +108,8 @@ Gate 1 evidence: [`tasks/slices/2026-11-22-GATE-1-25k-benchmark.md`](tasks/slice
 SLICE-06 evidence: [`tasks/slices/2026-11-22-SLICE-06-event-simulator.md`](tasks/slices/2026-11-22-SLICE-06-event-simulator.md).
 Amendment evidence: [`tasks/slices/2026-11-22-FE-001-four-policy-amendment.md`](tasks/slices/2026-11-22-FE-001-four-policy-amendment.md).
 POLICY-01 evidence: [`tasks/slices/2026-11-22-POLICY-01-policy-contract.md`](tasks/slices/2026-11-22-POLICY-01-policy-contract.md).
+POLICY-02 evidence: [`tasks/slices/2026-11-22-POLICY-02-regular-fsrs.md`](tasks/slices/2026-11-22-POLICY-02-regular-fsrs.md).
+POLICY-03 evidence: [`tasks/slices/2026-11-22-POLICY-03-fsrs-plus.md`](tasks/slices/2026-11-22-POLICY-03-fsrs-plus.md).
+POLICY-04 evidence: [`tasks/slices/2026-11-22-POLICY-04-full-optimized.md`](tasks/slices/2026-11-22-POLICY-04-full-optimized.md).
+GATE-1B evidence: [`tasks/slices/2026-11-23-GATE-1B-four-policy-benchmark.md`](tasks/slices/2026-11-23-GATE-1B-four-policy-benchmark.md).
+SLICE-08 evidence: [`tasks/slices/2026-11-23-SLICE-08-monte-carlo.md`](tasks/slices/2026-11-23-SLICE-08-monte-carlo.md).

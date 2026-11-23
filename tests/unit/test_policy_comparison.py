@@ -22,6 +22,7 @@ from fsrs_exam_optimizer import (
     compare_policies,
 )
 from fsrs_exam_optimizer.adapters.fsrs import FsrsMemoryModel
+from fsrs_exam_optimizer.adapters.grade_model import ProfileGradeModel
 from fsrs_exam_optimizer.contracts.policy import COMPARISON_NAMES
 from fsrs_exam_optimizer.evaluation import default_evaluators, run_comparison
 from tests.support import SUBJECT_ID, make_review_card, make_scenario, make_snapshot
@@ -213,6 +214,35 @@ def test_single_policy_has_no_comparisons() -> None:
     assert any("single_policy" in warning for warning in comparison.warnings)
 
 
+def test_equal_policies_produce_a_zero_tie() -> None:
+    comparison = _comparison(
+        {
+            PolicyId.NO_REVIEWS: 10.0,
+            PolicyId.REGULAR_FSRS: 10.0,
+            PolicyId.FSRS_PLUS_OPTIMIZED: 10.0,
+            PolicyId.FULLY_OPTIMIZED: 10.0,
+        }
+    )
+    for value in comparison.comparisons.values():
+        assert value is not None
+        assert value.difference == 0.0
+        assert value.relative == 0.0
+
+
+def test_fully_optimized_can_lose_to_regular_fsrs() -> None:
+    comparison = _comparison(
+        {
+            PolicyId.NO_REVIEWS: 8.0,
+            PolicyId.REGULAR_FSRS: 12.0,
+            PolicyId.FSRS_PLUS_OPTIMIZED: 12.5,
+            PolicyId.FULLY_OPTIMIZED: 9.0,
+        }
+    )
+    primary = comparison.comparisons["optimized_vs_regular"]
+    assert primary is not None
+    assert primary.difference == pytest.approx(-3.0)
+
+
 def test_missing_policy_fails_closed_naming_policies() -> None:
     snapshot = make_snapshot((make_review_card(SUBJECT_ID),))
     with pytest.raises(UnsupportedCapability) as raised:
@@ -228,23 +258,25 @@ def test_missing_policy_fails_closed_naming_policies() -> None:
     assert "FULLY_OPTIMIZED" in message
 
 
-def test_default_facade_registers_only_no_reviews(
+def test_default_facade_returns_four_policies(
     memory_model: FsrsMemoryModel,
 ) -> None:
     snapshot = make_snapshot((make_review_card(SUBJECT_ID),))
     scenario = make_scenario()
-    with pytest.raises(UnsupportedCapability):
-        compare_policies(snapshot, scenario, memory_model=memory_model)
-
     comparison = compare_policies(
         snapshot,
         scenario,
-        policies=(PolicyId.NO_REVIEWS,),
+        options=PolicyComparisonOptions(evaluation_rollouts=2),
         memory_model=memory_model,
     )
-    assert comparison.policies == (PolicyId.NO_REVIEWS,)
-    assert comparison.schema_version == "0.2.0"
-    assert comparison.policy_results[0].attempts_used == 0
+    assert comparison.policies == ALL_POLICIES
+    assert all(
+        comparison.comparisons[name] is not None for name in COMPARISON_NAMES
+    )
+    regular = comparison.result_for(PolicyId.REGULAR_FSRS)
+    assert regular is not None
+    assert regular.attempts_used >= 0
+    assert regular.rollout_recalls is not None
     assert comparison.shared_conditions_fingerprint
 
 
@@ -252,7 +284,9 @@ def test_registry_shape_and_default_evaluators(memory_model: FsrsMemoryModel) ->
     from fsrs_exam_optimizer.adapters.fsrs import FsrsCalendar
 
     calendar = FsrsCalendar("America/Denver", 4)
-    assert set(default_evaluators(memory_model, calendar)) == {PolicyId.NO_REVIEWS}
+    assert set(
+        default_evaluators(memory_model, calendar, ProfileGradeModel())
+    ) == set(ALL_POLICIES)
 
 
 def test_run_id_is_deterministic_and_policy_sensitive() -> None:

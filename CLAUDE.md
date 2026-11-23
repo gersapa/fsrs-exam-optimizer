@@ -32,13 +32,13 @@ Carlo rolling-horizon policy optimizer**; it supplies Policy D.
 
 ## Status and authority
 
-- **POLICY-01 is complete (2026-11-22):** canonical policy IDs/aliases,
-  `POLICY_SCHEMA_VERSION` `0.2.0`, `PolicyResult`/`PolicyComparison`, five deltas with
-  uncertainty, and a fail-closed `compare_policies` facade registering only `NO_REVIEWS`.
-  **371 per-slice/property tests plus 2 benchmark tests pass** (unit 113, contract 28, parity
-  222, architecture 3, integration 4, property 1, performance 2); ruff and mypy are clean.
-  There is **no CI**, no B/C/D evaluator, and no Monte Carlo search yet. See
-  [`docs/tasks/slices/`](docs/tasks/slices/README.md).
+- **POLICY-01–04, GATE-1B, and SLICE-08 are complete (2026-11-23):** all four policies and five
+  comparisons are implemented; Policy D is a bounded Monte Carlo search over three ranking
+  variants with separated search/evaluation seeds and `best_found=True`. GATE-1B paired five
+  rollouts on synthetic 25k: A 21,665.44; B 21,937.02; C 22,126.42; D 22,328.85; primary
+  `E_D−E_B` +391.83 [383.66, 400.01]. **413 per-slice/property/statistical tests, 5 performance
+  tests, and 2 GATE-1B tests pass**; ruff and mypy are clean. There is **no CI** and no
+  real-data calibration yet. See [`docs/tasks/slices/`](docs/tasks/slices/README.md).
 - **SLICE-00 interface verification is complete and re-verified (SLICE-00R, 2026-11-22)** at
   the commits above, including `fsrs-full` 0.4.0. See
   [`docs/tasks/slices/2026-11-22-SLICE-00-verification.md`](docs/tasks/slices/2026-11-22-SLICE-00-verification.md)
@@ -79,9 +79,9 @@ Full text, rationale, and links: [`docs/architecture/00_INVARIANTS.md`](docs/arc
 
 ## Public capabilities
 
-`optimize_schedule` and `no_extra_reviews` are implemented for SLICE-01 (greedy engine only).
-`compare_policies` is implemented as a fail-closed shell (POLICY-01; only `NO_REVIEWS` is
-registered). `compare_scenarios`, `find_minimum_workload`,
+`optimize_schedule` supports the greedy engine and the bounded `monte_carlo` engine;
+`no_extra_reviews` is the `NO_REVIEWS` evaluator. `compare_policies` is implemented for all four
+policies; Policy D uses the Monte Carlo engine. `compare_scenarios`, `find_minimum_workload`,
 `optimize_new_card_allocation`, and `rolling_replan` remain design-level versioned contracts. A
 new-card request without a pool or first-learning model returns
 `unsupported`/`insufficient_data`, never fabricated gains.
@@ -130,8 +130,9 @@ The package exists; there is no CI. Run the local gate from this directory:
 uv sync
 uv run ruff check .
 uv run mypy src
-uv run pytest tests/unit tests/contract tests/parity tests/architecture tests/integration tests/property
+uv run pytest tests/unit tests/contract tests/parity tests/architecture tests/integration tests/property tests/statistical
 uv run pytest tests/performance -m slow
+uv run pytest tests/performance/test_four_policy_benchmark.py -m gate1b
 ```
 
 `tests/statistical` does not exist yet. Report commands exactly as run;

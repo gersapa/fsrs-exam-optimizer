@@ -9,10 +9,11 @@
 > schema `0.1.0` (SLICE-03). `BaselineForecast` carries its own schema, deterministic run ID,
 > explicit `baseline`/`denominator` labels, and full engine/model/parameter/snapshot provenance
 > (SLICE-04). `SimulationResult` and the `GradeModel`/`Policy` ports are implemented for
-> single-path simulation (SLICE-06). **POLICY-01 (2026-11-22)** implements `PolicyId`, aliases,
-> `PolicyResult`, `PolicyComparison`, the five deltas, and a fail-closed `compare_policies`
-> registering only `NO_REVIEWS`; `POLICY_SCHEMA_VERSION` is `0.2.0`. The B/C/D evaluators are
-> not implemented. The remaining capabilities (`compare_scenarios`,
+> simulation (SLICE-06). **POLICY-01–04 (2026-11-22)** implement policy identity/comparison,
+> `REGULAR_FSRS`, `FSRS_PLUS_OPTIMIZED`, and a greedy `FULLY_OPTIMIZED`; the default
+> `compare_policies` returns all four results and five comparisons. `POLICY_SCHEMA_VERSION` is
+> `0.2.0`. Monte Carlo replacement of Policy D and the four-policy benchmark remain pending.
+> The remaining capabilities (`compare_scenarios`,
 > `find_minimum_workload`, `optimize_new_card_allocation`, `rolling_replan`) are not
 > implemented. Field names in code are additive-safe versions of this proposal; JSON Schema
 > files do not exist yet. Current code still exposes the legacy `baseline` field and
@@ -67,7 +68,10 @@ canonical name.
   Legacy `baseline` (`no_extra_reviews`/`continue_standard_policy`/
   `supplied_reference_policy`) is accepted as a compatibility alias for a single-policy request.
 - `replanning`: `{mode: static|rolling, trigger: review|day|manual, replan_budget}`.
-- `solver_options` via engine-specific namespace; `seed`, simulation count, compute budget and optional deadline.
+- `solver_options` via engine-specific namespace; `seed`, search/evaluation rollout counts and
+  seeds, simulation count, compute budget and optional deadline. `OptimizerOptions` carries
+  `seed`, `search_rollouts`, `evaluation_rollouts`, `search_seed`, and `evaluation_seed`; the
+  Monte Carlo engine records both seeds separately in diagnostics and quality.
 
 ### `ProgressLedger` (rolling replanning)
 - `completed_action_ids` or actual submitted review IDs, `attempts_used_by_study_day`, `seconds_used_by_study_day`, `committed_new_cards_by_day`, `last_real_review_time`, `current_snapshot_fingerprint`, `existing_plan_id`.

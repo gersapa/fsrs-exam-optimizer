@@ -14,10 +14,25 @@ logic.
 | `NO_REVIEWS` | Not simulated; deterministic no-review projection |
 | `REGULAR_FSRS` | Simulates the ordinary due/backlog selection adapter |
 | `FSRS_PLUS_OPTIMIZED` | Simulates mandatory regular reviews first, then residual-capacity optimizer extras |
-| `FULLY_OPTIMIZED` | Simulates the optimizer's whole-budget selection (greedy first, Monte Carlo next) |
+| `FULLY_OPTIMIZED` | Simulates the optimizer's whole-budget selection (bounded Monte Carlo search over finite ranking variants; greedy remains the fallback) |
 
 Policy D's primary comparison is against `REGULAR_FSRS` (`E_D − E_B`), not against no reviews.
 Policy A is retained for the total-benefit view.
+
+### Bounded finite-policy search (SLICE-08)
+
+The initial Monte Carlo implementation does not enumerate action trees. It evaluates a small
+finite set of deterministic candidate-ranking variants:
+
+- gain descending;
+- lowest current terminal recall among positive-gain cards;
+- lowest stability among positive-gain cards.
+
+Search rollouts use a search seed; the selected variant is re-evaluated with independent
+evaluation seeds and paired rollouts. Results record the chosen variant, candidate scores, both
+seeds, and `best_found=True`. This is a bounded policy search, not a global optimum; Policy D
+may lose to B or C. A future SLICE-08 extension can add rollout/lookahead search behind the same
+engine id.
 
 ## Formal decision process
 At decision time `t`, the full state includes all eligible cards' `(S,D,state,step,due,last_review,preset)`, remaining allowed calendar dates, daily/total attempts and time budgets, pending learning/relearning events, candidate new cards, and current completed real reviews.
