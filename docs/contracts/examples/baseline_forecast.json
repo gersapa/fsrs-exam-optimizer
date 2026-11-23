@@ -1,0 +1,39 @@
+{
+  "schema_version": "0.1.0",
+  "run_id": "baseline-ef405951f0b9343b",
+  "scenario_id": "illustrative-3-card-example",
+  "snapshot_id": "illustrative-snapshot-not-real",
+  "snapshot_fingerprint": "c029dbeb27130b47af17a334512612c76ac61c7522cfb4023a9580db8612846f",
+  "source_fingerprint": "illustrative-source-sha256-not-real",
+  "exam_at": "2026-12-04T16:00:00+00:00",
+  "status": "feasible",
+  "baseline": "no_extra_reviews",
+  "denominator": "all_eligible_cards",
+  "engine_id": "no_extra_reviews_v1",
+  "engine_version": "0.1.0",
+  "memory_model_id": "fsrs_core",
+  "memory_model_version": "0.4.0",
+  "parameter_hashes": {
+    "22222222-2222-4222-8222-222222222222": "989a1de3f8d79675"
+  },
+  "weighted_recall": 2.4373472941577123,
+  "unweighted_recall": 2.4373472941577123,
+  "mean_terminal_recall": 0.8124490980525708,
+  "eligible_cards": 3,
+  "unlearned_cards": 0,
+  "per_card_recall": {
+    "11111111-1111-4111-8111-111111111111": 0.8146901010866168,
+    "44444444-4444-4444-8444-444444444444": 0.874347349562513,
+    "55555555-5555-4555-8555-555555555555": 0.7483098435085827
+  },
+  "counts_by_state": {
+    "REVIEW": 3
+  },
+  "warnings": [
+    "no_extra_reviews: present states are frozen until the exam; due cards are not assumed to be reviewed.",
+    "terminal_recall: NEW cards contribute 0.0 and are reported as unlearned (ADR-0026); they are never given a fabricated recall estimate.",
+    "terminal_recall: REVIEW uses the RSD primitive; LEARNING/RELEARNING use the engine retrievability from their simulated S/D.",
+    "fuzz_convention: simulated due dates use unfuzzed intervals (ADR-0012); the app may fuzz real due dates, so this plan can differ from the live schedule.",
+    "exam_time_resolution: exam_at is evaluated with study-day resolution (ADR-0022); the exam clock time inside the study day is not modeled."
+  ]
+}

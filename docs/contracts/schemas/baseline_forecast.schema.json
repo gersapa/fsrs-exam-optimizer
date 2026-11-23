@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fsrs-exam-optimizer/contracts/baseline_forecast-0.1.0.schema.json",
+  "title": "BaselineForecast",
+  "description": "Canonical JSON object emitted by BaselineForecast.to_dict() at schema 0.1.0. Additive fields are allowed.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "schema_version",
+    "run_id",
+    "scenario_id",
+    "snapshot_id",
+    "snapshot_fingerprint",
+    "source_fingerprint",
+    "exam_at",
+    "status",
+    "baseline",
+    "denominator",
+    "engine_id",
+    "engine_version",
+    "memory_model_id",
+    "memory_model_version",
+    "parameter_hashes",
+    "weighted_recall",
+    "unweighted_recall",
+    "mean_terminal_recall",
+    "eligible_cards",
+    "unlearned_cards",
+    "per_card_recall",
+    "counts_by_state",
+    "warnings"
+  ],
+  "properties": {
+    "schema_version": { "const": "0.1.0" },
+    "run_id": { "type": "string", "minLength": 1 },
+    "scenario_id": { "type": "string", "minLength": 1 },
+    "snapshot_id": { "type": "string", "minLength": 1 },
+    "snapshot_fingerprint": { "type": "string", "minLength": 1 },
+    "source_fingerprint": { "type": "string" },
+    "exam_at": { "type": "string", "format": "date-time" },
+    "status": {
+      "enum": [
+        "feasible",
+        "infeasible",
+        "partial",
+        "unsupported",
+        "stale",
+        "insufficient_data"
+      ]
+    },
+    "baseline": { "const": "no_extra_reviews" },
+    "denominator": { "const": "all_eligible_cards" },
+    "engine_id": { "type": "string", "minLength": 1 },
+    "engine_version": { "type": "string", "minLength": 1 },
+    "memory_model_id": { "type": "string", "minLength": 1 },
+    "memory_model_version": { "type": "string", "minLength": 1 },
+    "parameter_hashes": {
+      "type": "object",
+      "additionalProperties": { "type": "string" }
+    },
+    "weighted_recall": { "type": "number", "minimum": 0 },
+    "unweighted_recall": { "type": "number", "minimum": 0 },
+    "mean_terminal_recall": { "type": "number", "minimum": 0 },
+    "eligible_cards": { "type": "integer", "minimum": 0 },
+    "unlearned_cards": { "type": "integer", "minimum": 0 },
+    "per_card_recall": {
+      "type": "object",
+      "additionalProperties": { "type": "number", "minimum": 0, "maximum": 1 }
+    },
+    "counts_by_state": {
+      "type": "object",
+      "additionalProperties": { "type": "integer", "minimum": 0 }
+    },
+    "warnings": { "type": "array", "items": { "type": "string" } }
+  }
+}

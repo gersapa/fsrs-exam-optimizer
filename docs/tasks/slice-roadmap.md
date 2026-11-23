@@ -7,7 +7,7 @@ date: "2026-11-22"
 
 # Slice roadmap
 
-**Baseline:** repository after SLICE-12 (2026-11-23).
+**Baseline:** repository after SLICE-12A (2026-11-23).
 `fsrs_cards` is pinned at `37ba588`; the current checkout is `7ac9307` (exam_revision retired,
 advisory optimizer integration committed) with one untracked workspace file. APP-PIN-01B
 re-verified the adapter and advisory plan flow, but a pin correction still requires owner
@@ -21,11 +21,11 @@ live/plan-aware queue mode. The detailed plan is
 [`four-policy-implementation-plan.md`](four-policy-implementation-plan.md).
 Real calibration (SLICE-07B) remains blocked on reset-safe history.
 **Active workstreams:** ADR decisions (owner review, one at a time).
-**Last evidence:** SLICE-12
-([`slices/2026-11-23-SLICE-12-json-schemas.md`](slices/2026-11-23-SLICE-12-json-schemas.md)):
-JSON Schemas for `MemorySnapshot`, `ExamScenario`, `ScheduleResult`, and `PolicyComparison`
-are active; all four contract examples were regenerated from current code and validate.
-508 non-performance tests and 6 performance tests pass. No ADR decision remains open.
+**Last evidence:** SLICE-12A
+([`slices/2026-11-23-SLICE-12A-baseline-schema.md`](slices/2026-11-23-SLICE-12A-baseline-schema.md)):
+the `BaselineForecast` JSON Schema and a generated example complete the five public result
+schemas; all examples validate. 510 non-performance tests and 6 performance tests pass. No ADR
+decision remains open.
 
 ## Milestones
 
@@ -76,7 +76,8 @@ are active; all four contract examples were regenerated from current code and va
 | ADR-DECISIONS-04 | Record ADR-0013/0014/0018/0020 decisions; close the ADR register | ADR-0013/0014/0018/0020 | **Complete (2026-11-23)**; no open ADR decisions |
 | ADR-0018-IMPLEMENTATION | Work-unit budget plus optional app-configured time guard, with partial-result labels | ADR-0018, REQ-REP-001 | **Complete (2026-11-23)** |
 | EVIDENCE-01 | Close F-11 (dual retrievability parity) and measure the Gate-1 25k Python memory envelope | ADR-0003, NFR-PERF-001 | **Complete (2026-11-23)** |
-| SLICE-12 | JSON Schema assets for the four core v1 DTOs; regenerate and validate the contract examples | NFR-MAINT-001, 02_CONTRACTS | **Complete (2026-11-23)**; `BaselineForecast` schema is a future increment |
+| SLICE-12 | JSON Schema assets for the four core v1 DTOs; regenerate and validate the contract examples | NFR-MAINT-001, 02_CONTRACTS | **Complete (2026-11-23)** |
+| SLICE-12A | Add the `BaselineForecast` schema and example; complete the public result schemas | NFR-MAINT-001, 02_CONTRACTS | **Complete (2026-11-23)** |
 | SIBLING-FUZZ-REQUEST | Request a seedable fuzz draw from `fsrs-full` to unblock the ADR-0012 sensitivity preview | ADR-0012 | **Proposed (2026-11-23); awaiting sibling owner** |
 
 ## Transition
@@ -164,7 +165,7 @@ uv run pytest tests/performance -m slow
 uv run pytest tests/performance/test_four_policy_benchmark.py -m gate1b
 ```
 
-Per-slice gate: 508 passed. Performance: 6. GATE-1B: 1 passed, 1 failed on the staggered
+Per-slice gate: 510 passed. Performance: 6. GATE-1B: 1 passed, 1 failed on the staggered
 case's 600 s wall-clock guard (741.4 s) with policy numbers identical to the recorded run;
 the legacy case passed in 219.1 s. Historical GATE-1B timing remains 391.7 s primary / 207.6 s
 legacy. Records of completed slices are appended to [`slices/`](slices/README.md).
