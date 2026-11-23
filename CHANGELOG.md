@@ -34,7 +34,8 @@ First complete offline release candidate.
 
 ### Known limitations
 - Synthetic and uncalibrated only; no real fitted grade model.
-- No app adapter in this repository and no CI.
+- No app adapter in this repository. CI is a fast gate; performance and GATE-1B remain manual
+  release checks.
 - Fuzz preview requires `fsrs-full>=0.4.1,<0.5`.
 - GATE-1B timing is environment-sensitive; use a clean machine for release evidence.
 - No license file is declared yet.

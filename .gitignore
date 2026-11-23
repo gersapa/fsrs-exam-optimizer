@@ -24,3 +24,4 @@ Thumbs.db
 # Local environment
 .env
 *.local
+.ci/

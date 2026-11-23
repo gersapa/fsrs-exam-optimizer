@@ -25,6 +25,17 @@ repository's test layout and gates.
 | Performance | `tests/performance/` | 25k-card benchmark, memory, runtime |
 | Regression | alongside the fix | One test per confirmed bug |
 
+## CI
+
+`.github/workflows/ci.yml` runs on pull requests, pushes to `main`/`master`, and manual
+dispatch. It checks out the pinned `fsrs-full` sibling, installs with `uv sync --frozen`, and
+runs `ruff`, `mypy`, and the non-performance test layers. Performance and GATE-1B remain
+explicit release checks because of their runtime.
+
+The workflow reads `FSRS_FULL_REPOSITORY` and `FSRS_FULL_REF` repository variables (defaulting
+to `gersapa/fsrs-full` and `5e3910e8d16143b6b9ff1358a2f7f4c55102a27b`) and uses
+`SIBLING_REPOS_TOKEN` when the sibling is private.
+
 ## Mandatory invariants
 
 - Every simulated action is on an allowed study day and strictly before `exam_at`.

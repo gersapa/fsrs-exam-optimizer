@@ -55,8 +55,9 @@ Carlo rolling-horizon policy optimizer**; it supplies Policy D.
   with policy numbers identical to earlier runs;
   ruff and mypy are clean.
   ADR-0018's deterministic work-unit budget and optional app-configured time guard are
-  implemented with partial-result labels. There
-  is **no CI**, no real-data calibration, and no live app mode (the app's read-only adapter,
+  implemented with partial-result labels. CI runs the fast gate (ruff, mypy, non-performance
+  tests); performance and GATE-1B remain explicit release checks. There
+  is **no real-data calibration** and no live app mode (the app's read-only adapter,
   advisory mode, and explicit optimizer session are committed at `c3781ed`; SLICE-11 is not
   started). **All previously open ADRs are now accepted; no decision
   remains open.** Deferred follow-ups (time admission, per-user
