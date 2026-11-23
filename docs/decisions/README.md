@@ -58,6 +58,7 @@ the roadmap and their accepted ADRs; they are not open decisions.
 | [ADR-0031](0031-sibling-pins-0-4-1.md) | Sibling pin updated to `fsrs-full` 0.4.1 (`5e3910e`); dependency floor `>=0.4.1` | Accepted (2026-11-23) |
 | [ADR-0032](0032-app-pin-146c671.md) | App pin corrected to `fsrs_cards` `146c671`; supersedes the ADR-0027/0031 app-pin clause | Accepted (2026-11-23) |
 | [ADR-0033](0033-app-pin-c3781ed.md) | App pin corrected to `fsrs_cards` `c3781ed` after F-01 landed; supersedes ADR-0032's pin value | Accepted (2026-11-23) |
+| [ADR-0034](0034-app-time-cap-boundary.md) | App planner hides review-time caps in v0; compute deadline is separate | Accepted (2026-11-23) |
 
 > **Current pins:** ADR-0031 supersedes the `fsrs-full` pin values in ADR-0027 and the
 > dependency floor in ADR-0021/ADR-0028. ADR-0033 supersedes the app pin in ADR-0027,
