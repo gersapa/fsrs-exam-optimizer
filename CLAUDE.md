@@ -22,9 +22,9 @@ Carlo rolling-horizon policy optimizer**; it supplies Policy D.
 ## Integration targets (fixed)
 
 - Application and data source: `D:\_Projects\fsrs_cards`, pinned `master` @ `37ba588`;
-  **current checkout is `2e86b2c` with `exam_revision` retired and APP-PIN-01 re-verified
-  (2026-11-23); the app tree is dirty with uncommitted adapter/plan-store work, and re-pinning
-  requires owner approval — do not silently re-pin.**
+  **current checkout is `b877a99` with the read-only optimizer adapter committed and
+  `exam_revision` retired; APP-PIN-01A re-verified the adapter (Gate 2 tests pass), but the app
+  tree is dirty and re-pinning requires owner approval — do not silently re-pin.**
 - Authoritative FSRS-6 engine: `D:\_Projects\Kuremo\fsrs-full`, `master` @ `70d897e`
   (version 0.4.0).
 - `exam_revision` is out of scope and superseded. Never import, copy, or depend on it.

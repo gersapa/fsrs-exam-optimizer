@@ -7,23 +7,24 @@ date: "2026-11-22"
 
 # Slice roadmap
 
-**Baseline:** repository after SLICE-10. `fsrs_cards` is pinned at `37ba588`; the current
-checkout is `2e86b2c` (exam_revision retired) and is dirty with uncommitted adapter/plan-store
-work. APP-PIN-01 re-verification is complete, but a pin correction still requires owner approval.
+**Baseline:** repository after SLICE-10C and the ADR-0013/0014/0015/0016/0018 proposals.
+`fsrs_cards` is pinned at `37ba588`; the current checkout is `b877a99` (exam_revision retired,
+read-only adapter committed) and is dirty with rolling/planning work. APP-PIN-01A re-verified
+the adapter and its Gate 2 tests, but a pin correction still requires owner approval.
 `fsrs-full` @ `70d897e` (0.4.0), both `master`. See
 [`../PROJECT-INITIALIZATION-REPORT.md`](../PROJECT-INITIALIZATION-REPORT.md) and
-[`slices/2026-11-23-APP-PIN-01-reverification.md`](slices/2026-11-23-APP-PIN-01-reverification.md).
+[`slices/2026-11-23-APP-PIN-01A-adapter-reverification.md`](slices/2026-11-23-APP-PIN-01A-adapter-reverification.md).
 
-**Current milestone:** M5 orchestration is complete through SLICE-10 rolling replanning. Next:
-owner-approved app pin correction / committed app adapter, then SLICE-11 when authorized.
-The detailed plan is [`four-policy-implementation-plan.md`](four-policy-implementation-plan.md).
+**Current milestone:** M5 orchestration is complete through SLICE-10C. The app adapter is
+committed and Gate 2 passes. Next: a clean app tree and owner-approved pin/ADR decisions before
+SLICE-11. The detailed plan is
+[`four-policy-implementation-plan.md`](four-policy-implementation-plan.md).
 Real calibration (SLICE-07B) remains blocked on reset-safe history.
 **Active workstreams:** none.
-**Last evidence:** APP-PIN-01 application re-verification
-([`slices/2026-11-23-APP-PIN-01-reverification.md`](slices/2026-11-23-APP-PIN-01-reverification.md)):
-`exam_revision` is retired at HEAD `2e86b2c`, core interfaces are unchanged, and F-01 remains
-open. SLICE-10 evidence records 464 per-slice/property/statistical tests, 5 performance tests,
-and 2 GATE-1B tests passing.
+**Last evidence:** APP-PIN-01A adapter re-verification
+([`slices/2026-11-23-APP-PIN-01A-adapter-reverification.md`](slices/2026-11-23-APP-PIN-01A-adapter-reverification.md)):
+the app adapter is committed at `b877a99`, 3 Gate 2 adapter tests pass, and no card or review-log
+writes occurred. The library suite remains at 480 passing tests.
 
 ## Milestones
 
@@ -45,6 +46,7 @@ and 2 GATE-1B tests passing.
 |---|---|---|---|
 | SLICE-00 | Read-only Phase 0 verification of `fsrs_cards` and `fsrs-full`; confirm audit paths, semantics, and drift | ADR-0023/0027, R-001 | **Complete; re-verified (SLICE-00R)** |
 | APP-PIN-01 | Re-verify the application interface at the current checkout (exam_revision retired); correct the pin only with owner approval | ADR-0027/0023 | **Verified at `2e86b2c`; re-pin pending owner approval** |
+| APP-PIN-01A | Re-verify the committed read-only adapter and Gate 2 tests | ADR-0027/0023/0030 | **Verified at `b877a99`; re-pin pending** |
 | SLICE-01 | Read-only vertical slice: package skeleton (`fsrs-full>=0.4.0,<0.5`), DTOs, ports, typed errors, FSRS adapter, no-review evaluator, greedy baseline | REQ-API-001, REQ-MEM-001, REQ-SIM-001, REQ-OBJ-001, ADR-0001/0003/0005/0021/0024/0025/0026/0028 | **Complete** |
 | SLICE-02 | Parity hardening: every state/rating, calendar/DST, empty step lists, maximum interval, and adversarial configs against 0.4.0 | REQ-MEM-001, ADR-0003/0027 | **Complete** |
 | SLICE-03 | Snapshot contract round-trip and the no-write integration test (adapter-level import path) | REQ-SIM-001, NFR-DATA-001 | **Complete** |
@@ -93,14 +95,15 @@ removed at live cutover.
 12. SLICE-09 — **complete**; policy-aware scenarios, evaluated frontier, typed allocation refusal.
 13. SLICE-10 — **complete**; `ProgressLedger`, future-only reconciliation, stale rejection, and
     policy-aware rolling results.
-14. APP-PIN-01 — **re-verified at `2e86b2c`**; owner approval is still required to change the
-    pin. SLICE-10A — **complete**; versioned ledger JSON round-trip. SLICE-10B — **complete**;
-    `py.typed` ships in the wheel. SLICE-10C — **complete**; version/dependency/docs-index
-    checks. SLICE-07B waits for data; SLICE-11 waits for a clean app adapter target.
+14. SLICE-10A/B/C — **complete**; ledger round-trip, `py.typed`, and release/docs-index guards.
+15. APP-PIN-01 — **re-verified at `2e86b2c`**; owner approval is still required to change the
+    pin. APP-PIN-01A — **re-verified at `b877a99`**; committed adapter, Gate 2 tests pass, clean
+    tree and owner approval still required. SLICE-07B waits for data; SLICE-11 waits for the
+    ADR-0013/0014 decisions and a clean app target.
 
-In parallel, APP-PIN-01 has re-verified the app at `2e86b2c`; the app tree still needs a clean
-commit and owner approval before any re-pin or Phase 2 adapter work. The detailed sequence is in
-[`four-policy-implementation-plan.md`](four-policy-implementation-plan.md).
+In parallel, APP-PIN-01A has re-verified the committed adapter at `b877a99`; the app tree still
+needs a clean commit and owner approval before any re-pin or Phase 2 work. The detailed sequence
+is in [`four-policy-implementation-plan.md`](four-policy-implementation-plan.md).
 
 Do not implement Monte Carlo before the contract and parity slices pass. Do not claim a
 policy advantage until GATE-1B produces all four results under paired conditions. F-01
