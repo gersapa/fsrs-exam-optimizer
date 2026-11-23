@@ -5,21 +5,21 @@
   "personalized": false,
   "model_id": "fitted_state_rating_v1",
   "model_version": "0.1.0",
-  "artifact_hash": "b606e189c68d50851eb9ef1e0e3aae6f8501f947bc7d5c56616d3234fac78b70",
+  "artifact_hash": "97d98516d6d94caaf680751ec1d6aad82281db612745e5dffe5798434bcaccd3",
   "train_count": 36,
   "validation_count": 12,
   "test_count": 12,
-  "validation_log_loss": 0.6738257922223444,
-  "validation_brier": 0.44586555621653784,
-  "test_log_loss": 0.6738257922223444,
-  "test_brier": 0.44586555621653784,
+  "validation_log_loss": 0.06291382541056932,
+  "validation_brier": 0.00505651397977395,
+  "test_log_loss": 0.06291382541056932,
+  "test_brier": 0.00505651397977395,
   "bins": [
     {
       "index": 0,
       "lower": 0.0,
       "upper": 0.1,
-      "count": 0,
-      "mean_predicted": 0.0,
+      "count": 12,
+      "mean_predicted": 0.024390243902439022,
       "observed_frequency": 0.0
     },
     {
@@ -42,9 +42,9 @@
       "index": 3,
       "lower": 0.3,
       "upper": 0.4,
-      "count": 12,
-      "mean_predicted": 0.31707317073170727,
-      "observed_frequency": 0.3333333333333333
+      "count": 0,
+      "mean_predicted": 0.0,
+      "observed_frequency": 0.0
     },
     {
       "index": 4,

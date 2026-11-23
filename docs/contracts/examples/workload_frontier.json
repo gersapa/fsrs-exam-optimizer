@@ -11,33 +11,33 @@
       "daily_attempt_cap": 0,
       "total_attempt_cap": 0,
       "policy_recalls": {
-        "FULLY_OPTIMIZED": 1.68903745064913,
-        "NO_REVIEWS": 1.68903745064913,
-        "REGULAR_FSRS": 1.68903745064913
+        "FULLY_OPTIMIZED": 2.4373472941577123,
+        "NO_REVIEWS": 2.4373472941577123,
+        "REGULAR_FSRS": 2.4373472941577123
       },
-      "target_value": 1.68903745064913,
+      "target_value": 2.4373472941577123,
       "meets_target": true
     },
     {
       "daily_attempt_cap": 1,
       "total_attempt_cap": 10,
       "policy_recalls": {
-        "FULLY_OPTIMIZED": 1.9768257863463665,
-        "NO_REVIEWS": 1.68903745064913,
-        "REGULAR_FSRS": 1.9418344255957054
+        "FULLY_OPTIMIZED": 2.9278718359687286,
+        "NO_REVIEWS": 2.4373472941577123,
+        "REGULAR_FSRS": 2.8984486983733273
       },
-      "target_value": 1.9768257863463665,
+      "target_value": 2.9278718359687286,
       "meets_target": true
     },
     {
       "daily_attempt_cap": 2,
       "total_attempt_cap": 20,
       "policy_recalls": {
-        "FULLY_OPTIMIZED": 1.9832591906408457,
-        "NO_REVIEWS": 1.68903745064913,
-        "REGULAR_FSRS": 1.9372294619411066
+        "FULLY_OPTIMIZED": 2.9222497155680625,
+        "NO_REVIEWS": 2.4373472941577123,
+        "REGULAR_FSRS": 2.879567177023366
       },
-      "target_value": 1.9832591906408457,
+      "target_value": 2.9222497155680625,
       "meets_target": true
     }
   ],
@@ -45,11 +45,11 @@
     "daily_attempt_cap": 0,
     "total_attempt_cap": 0,
     "policy_recalls": {
-      "FULLY_OPTIMIZED": 1.68903745064913,
-      "NO_REVIEWS": 1.68903745064913,
-      "REGULAR_FSRS": 1.68903745064913
+      "FULLY_OPTIMIZED": 2.4373472941577123,
+      "NO_REVIEWS": 2.4373472941577123,
+      "REGULAR_FSRS": 2.4373472941577123
     },
-    "target_value": 1.68903745064913,
+    "target_value": 2.4373472941577123,
     "meets_target": true
   },
   "bracket_low": null,

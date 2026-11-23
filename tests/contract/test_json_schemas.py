@@ -208,11 +208,13 @@ def test_generated_payloads_validate_against_their_schemas() -> None:
 
 def test_schema_versions_match_the_code_constants() -> None:
     snapshot_schema = _load(SCHEMAS / "memory_snapshot.schema.json")
+    scenario_schema = _load(SCHEMAS / "exam_scenario.schema.json")
     result_schema = _load(SCHEMAS / "schedule_result.schema.json")
     baseline_schema = _load(SCHEMAS / "baseline_forecast.schema.json")
     comparison_schema = _load(SCHEMAS / "policy_comparison.schema.json")
     ledger_schema = _load(SCHEMAS / "progress_ledger.schema.json")
     assert snapshot_schema["properties"]["schema_version"]["const"] == SCHEMA_VERSION
+    assert scenario_schema["properties"]["schema_version"]["const"] == SCHEMA_VERSION
     assert result_schema["properties"]["schema_version"]["const"] == SCHEMA_VERSION
     assert baseline_schema["properties"]["schema_version"]["const"] == SCHEMA_VERSION
     assert (

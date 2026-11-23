@@ -540,6 +540,47 @@ class Scope:
     exclude_suspended: bool = True
     exclude_buried: bool = True
 
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "include_decks": list(self.include_decks),
+            "include_tags": list(self.include_tags),
+            "include_card_ids": list(self.include_card_ids),
+            "exclude_decks": list(self.exclude_decks),
+            "exclude_tags": list(self.exclude_tags),
+            "exclude_card_ids": list(self.exclude_card_ids),
+            "exclude_suspended": self.exclude_suspended,
+            "exclude_buried": self.exclude_buried,
+        }
+
+    @classmethod
+    def from_dict(cls, payload: Mapping[str, object]) -> Scope:
+        def _values(key: str) -> tuple[str, ...]:
+            value = payload.get(key, [])
+            if value is None:
+                return ()
+            if not isinstance(value, (list, tuple)):
+                raise InvalidScenario(f"scope.{key} must be a JSON array")
+            if any(not isinstance(item, str) for item in value):
+                raise InvalidScenario(f"scope.{key} entries must be strings")
+            return tuple(cast(list[str], list(value)))
+
+        def _flag(key: str, default: bool) -> bool:
+            value = payload.get(key, default)
+            if not isinstance(value, bool):
+                raise InvalidScenario(f"scope.{key} must be a boolean")
+            return value
+
+        return cls(
+            include_decks=_values("include_decks"),
+            include_tags=_values("include_tags"),
+            include_card_ids=_values("include_card_ids"),
+            exclude_decks=_values("exclude_decks"),
+            exclude_tags=_values("exclude_tags"),
+            exclude_card_ids=_values("exclude_card_ids"),
+            exclude_suspended=_flag("exclude_suspended", True),
+            exclude_buried=_flag("exclude_buried", True),
+        )
+
 
 @dataclass(frozen=True, slots=True)
 class NewCardPolicy:
@@ -554,6 +595,34 @@ class NewCardPolicy:
             raise InvalidScenario(f"unknown new-card mode: {self.mode!r}")
         if self.maximum_per_day < 0:
             raise InvalidScenario("maximum_per_day must be non-negative")
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "mode": self.mode,
+            "maximum_per_day": self.maximum_per_day,
+            "candidate_pool_ref": self.candidate_pool_ref,
+        }
+
+    @classmethod
+    def from_dict(cls, payload: Mapping[str, object]) -> NewCardPolicy:
+        mode = payload.get("mode", "none")
+        if not isinstance(mode, str):
+            raise InvalidScenario("new_card_policy.mode must be a string")
+        maximum = payload.get("maximum_per_day", 0)
+        if isinstance(maximum, bool) or not isinstance(maximum, int):
+            raise InvalidScenario(
+                "new_card_policy.maximum_per_day must be an integer"
+            )
+        pool = payload.get("candidate_pool_ref")
+        if pool is not None and not isinstance(pool, str):
+            raise InvalidScenario(
+                "new_card_policy.candidate_pool_ref must be a string or null"
+            )
+        return cls(
+            mode=cast(Literal["none", "capped", "optimizer_decides"], mode),
+            maximum_per_day=maximum,
+            candidate_pool_ref=pool,
+        )
 
 
 @dataclass(frozen=True, slots=True)
@@ -570,6 +639,27 @@ class Objective:
         if self.default_card_weight < 0:
             raise InvalidScenario("default_card_weight must be non-negative")
 
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "type": self.type,
+            "default_card_weight": self.default_card_weight,
+        }
+
+    @classmethod
+    def from_dict(cls, payload: Mapping[str, object]) -> Objective:
+        objective_type = payload.get("type", "maximize_expected_recall")
+        if not isinstance(objective_type, str):
+            raise InvalidScenario("objective.type must be a string")
+        if objective_type != "maximize_expected_recall":
+            raise InvalidScenario(f"unknown objective: {objective_type!r}")
+        weight = payload.get("default_card_weight", 1.0)
+        if isinstance(weight, bool) or not isinstance(weight, (int, float)):
+            raise InvalidScenario("objective.default_card_weight must be a number")
+        return cls(
+            type="maximize_expected_recall",
+            default_card_weight=float(weight),
+        )
+
 
 @dataclass(frozen=True, slots=True)
 class Replanning:
@@ -581,6 +671,19 @@ class Replanning:
     def __post_init__(self) -> None:
         if self.mode not in ("static", "rolling"):
             raise InvalidScenario(f"unknown replanning mode: {self.mode!r}")
+
+    def to_dict(self) -> dict[str, object]:
+        return {"mode": self.mode, "trigger": self.trigger}
+
+    @classmethod
+    def from_dict(cls, payload: Mapping[str, object]) -> Replanning:
+        mode = payload.get("mode", "static")
+        if mode not in ("static", "rolling"):
+            raise InvalidScenario(f"unknown replanning mode: {mode!r}")
+        trigger = payload.get("trigger", "after_actual_review")
+        if not isinstance(trigger, str):
+            raise InvalidScenario("replanning.trigger must be a string")
+        return cls(mode=mode, trigger=trigger)
 
 
 @dataclass(frozen=True, slots=True)
@@ -616,6 +719,50 @@ class OptimizerOptions:
             _finite(self.deadline_seconds, "deadline_seconds", InvalidScenario)
             if self.deadline_seconds <= 0.0:
                 raise InvalidScenario("deadline_seconds must be positive")
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "seed": self.seed,
+            "search_rollouts": self.search_rollouts,
+            "evaluation_rollouts": self.evaluation_rollouts,
+            "search_seed": self.search_seed,
+            "evaluation_seed": self.evaluation_seed,
+            "work_unit_budget": self.work_unit_budget,
+            "deadline_seconds": self.deadline_seconds,
+        }
+
+    @classmethod
+    def from_dict(cls, payload: Mapping[str, object]) -> OptimizerOptions:
+        def _optional_int(key: str) -> int | None:
+            value = payload.get(key)
+            if value is None:
+                return None
+            if isinstance(value, bool) or not isinstance(value, int):
+                raise InvalidScenario(f"optimizer.{key} must be an integer or null")
+            return value
+
+        def _int_default(key: str, default: int) -> int:
+            value = payload.get(key)
+            if value is None:
+                return default
+            if isinstance(value, bool) or not isinstance(value, int):
+                raise InvalidScenario(f"optimizer.{key} must be an integer")
+            return value
+
+        deadline = payload.get("deadline_seconds")
+        if deadline is not None and (
+            isinstance(deadline, bool) or not isinstance(deadline, (int, float))
+        ):
+            raise InvalidScenario("optimizer.deadline_seconds must be a number or null")
+        return cls(
+            seed=_optional_int("seed"),
+            search_rollouts=_int_default("search_rollouts", 1),
+            evaluation_rollouts=_int_default("evaluation_rollouts", 3),
+            search_seed=_optional_int("search_seed"),
+            evaluation_seed=_optional_int("evaluation_seed"),
+            work_unit_budget=_optional_int("work_unit_budget"),
+            deadline_seconds=None if deadline is None else float(deadline),
+        )
 
 
 @dataclass(frozen=True, slots=True)
@@ -713,6 +860,7 @@ class ExamScenario:
 
     def to_dict(self) -> dict[str, object]:
         return {
+            "schema_version": SCHEMA_VERSION,
             "scenario_id": self.scenario_id,
             "exam_at": _iso(self.exam_at),
             "plan_start_at": _iso(self.plan_start_at),
@@ -736,18 +884,146 @@ class ExamScenario:
             "total_attempt_cap": self.total_attempt_cap,
             "daily_time_cap_seconds": self.daily_time_cap_seconds,
             "total_time_cap_seconds": self.total_time_cap_seconds,
-            "new_card_policy": {
-                "mode": self.new_card_policy.mode,
-                "maximum_per_day": self.new_card_policy.maximum_per_day,
-            },
-            "objective": {
-                "type": self.objective.type,
-                "default_card_weight": self.objective.default_card_weight,
-            },
+            "scope": self.scope.to_dict(),
+            "new_card_policy": self.new_card_policy.to_dict(),
+            "objective": self.objective.to_dict(),
             "baseline": self.baseline,
-            "replanning": {"mode": self.replanning.mode, "trigger": self.replanning.trigger},
+            "replanning": self.replanning.to_dict(),
+            "optimizer": self.optimizer.to_dict(),
             "seed": self.optimizer.seed,
         }
+
+    @classmethod
+    def from_dict(cls, payload: Mapping[str, object]) -> ExamScenario:
+        """Rebuild a scenario from its canonical JSON object.
+
+        Unknown additive keys are ignored. A ``schema_version`` is validated when
+        present; payloads written before it was added remain readable.
+        """
+        if not isinstance(payload, Mapping):
+            raise InvalidScenario("scenario payload must be a JSON object")
+        version = payload.get("schema_version")
+        if version is not None and version != SCHEMA_VERSION:
+            raise InvalidScenario(
+                f"unsupported scenario schema_version {version!r}; "
+                f"expected {SCHEMA_VERSION!r}"
+            )
+
+        def _text_field(key: str) -> str:
+            value = payload.get(key)
+            if not isinstance(value, str) or not value:
+                raise InvalidScenario(f"{key} must be a non-empty string")
+            return value
+
+        def _time_field(key: str) -> datetime:
+            value = payload.get(key)
+            if not isinstance(value, str):
+                raise InvalidScenario(f"{key} must be an ISO-8601 string")
+            try:
+                return datetime.fromisoformat(value)
+            except ValueError as exc:
+                raise InvalidScenario(f"{key} is not a valid ISO-8601 timestamp") from exc
+
+        def _optional_int(key: str) -> int | None:
+            value = payload.get(key)
+            if value is None:
+                return None
+            if isinstance(value, bool) or not isinstance(value, int):
+                raise InvalidScenario(f"{key} must be an integer or null")
+            return value
+
+        def _int_default(key: str, default: int) -> int:
+            value = payload.get(key)
+            if value is None:
+                return default
+            if isinstance(value, bool) or not isinstance(value, int):
+                raise InvalidScenario(f"{key} must be an integer")
+            return value
+
+        def _mapping_field(key: str) -> Mapping[str, object]:
+            value = payload.get(key)
+            if value is None:
+                return {}
+            if not isinstance(value, Mapping):
+                raise InvalidScenario(f"{key} must be a JSON object")
+            return cast(Mapping[str, object], value)
+
+        def _date_list(key: str, *, optional: bool) -> tuple[date, ...] | None:
+            value = payload.get(key)
+            if value is None:
+                return None if optional else ()
+            if not isinstance(value, (list, tuple)):
+                raise InvalidScenario(f"{key} must be a JSON array")
+            result: list[date] = []
+            for item in value:
+                if not isinstance(item, str):
+                    raise InvalidScenario(f"{key} entries must be ISO date strings")
+                try:
+                    result.append(date.fromisoformat(item))
+                except ValueError as exc:
+                    raise InvalidScenario(
+                        f"{key} contains an invalid ISO date"
+                    ) from exc
+            return tuple(result)
+
+        def _cap_map(key: str) -> dict[date, int] | None:
+            value = payload.get(key)
+            if value is None:
+                return None
+            if not isinstance(value, Mapping):
+                raise InvalidScenario(f"{key} must be a JSON object")
+            result: dict[date, int] = {}
+            for day_text, cap in value.items():
+                if not isinstance(day_text, str):
+                    raise InvalidScenario(f"{key} keys must be ISO date strings")
+                if isinstance(cap, bool) or not isinstance(cap, int):
+                    raise InvalidScenario(f"{key} values must be integers")
+                try:
+                    result[date.fromisoformat(day_text)] = cap
+                except ValueError as exc:
+                    raise InvalidScenario(
+                        f"{key} contains an invalid ISO date"
+                    ) from exc
+            return result
+
+        baseline = payload.get("baseline", NO_EXTRA_REVIEWS)
+        if not isinstance(baseline, str):
+            raise InvalidScenario("baseline must be a string")
+
+        optimizer_payload = _mapping_field("optimizer")
+        if not optimizer_payload and payload.get("seed") is not None:
+            # Legacy payloads carried only a top-level seed.
+            optimizer_payload = {"seed": payload.get("seed")}
+
+        return cls(
+            scenario_id=_text_field("scenario_id"),
+            exam_at=_time_field("exam_at"),
+            plan_start_at=_time_field("plan_start_at"),
+            time_zone=_text_field("time_zone"),
+            day_start_hour=_int_default("day_start_hour", 4),
+            allowed_study_dates=_date_list("allowed_study_dates", optional=True),
+            blackout_dates=_date_list("blackout_dates", optional=False) or (),
+            daily_attempt_cap=_optional_int("daily_attempt_cap"),
+            daily_attempt_caps=_cap_map("daily_attempt_caps"),
+            total_attempt_cap=_optional_int("total_attempt_cap"),
+            daily_time_cap_seconds=_optional_int("daily_time_cap_seconds"),
+            total_time_cap_seconds=_optional_int("total_time_cap_seconds"),
+            scope=Scope.from_dict(_mapping_field("scope")),
+            new_card_policy=NewCardPolicy.from_dict(
+                _mapping_field("new_card_policy")
+            ),
+            objective=Objective.from_dict(_mapping_field("objective")),
+            baseline=cast(
+                Literal[
+                    "no_extra_reviews",
+                    "continue_standard_policy",
+                    "supplied_reference_policy",
+                ],
+                baseline,
+            ),
+            replanning=Replanning.from_dict(_mapping_field("replanning")),
+            optimizer=OptimizerOptions.from_dict(optimizer_payload),
+        )
 
 
 @dataclass(frozen=True, slots=True)

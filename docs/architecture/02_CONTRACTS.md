@@ -64,11 +64,14 @@ canonical name.
 - `scenario_id`, `exam_at` (timezone-aware instant), `plan_start_at`, `time_zone`, `day_start_hour`.
 - `allowed_study_dates` or bounded rule plus explicit `blackout_dates`; canonicalize to a single exact allowed set; no implicit reviews on excluded days.
 - `daily_attempt_cap`: one number or date→number map, `daily_time_cap_seconds` optional, `total_attempt_cap` optional, `total_time_cap_seconds` optional. All active caps enforced simultaneously.
-- `scope`: included/excluded decks/tags/card IDs, eligible states, suspended/buried behavior.
+- `scope`: included/excluded decks, tags, and card IDs; suspended/buried behavior.
 - `new_card_policy`: `{mode: none|capped|optimizer_decides, maximum_per_day, candidate_pool_ref}`.
 - `objective`: `maximize_expected_recall` initially; `minimize_workload_for_target` handled by orchestrator; optional weights and risk tolerance.
+- `optimizer`: the full `OptimizerOptions` block (`seed`, rollout counts, seeds, `work_unit_budget`, `deadline_seconds`). A legacy top-level `seed` alias is still emitted.
+- `schema_version` (`0.1.0`) is part of the canonical payload. `to_dict()` / `from_dict()` round-trip every field, ignore unknown additive keys, and accept legacy payloads that omit `schema_version` or carry only the top-level seed.
 - `policies`: **not an `ExamScenario` field (D5 accepted, 2026-11-22).** Policy selection is a
-  `compare_policies` argument, so scenario serialization and legacy run IDs stay unchanged.
+  `compare_policies` argument, so scenario serialization does not encode policies. The complete
+  scenario payload changes run-ID/fingerprint inputs once (SLICE-15); it is stable afterwards.
   Legacy `baseline` (`no_extra_reviews`/`continue_standard_policy`/
   `supplied_reference_policy`) is accepted as a compatibility alias for a single-policy request.
 - `replanning`: `{mode: static|rolling, trigger: review|day|manual, replan_budget}`.

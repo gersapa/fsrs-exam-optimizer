@@ -38,10 +38,11 @@ Carlo rolling-horizon policy optimizer**; it supplies Policy D.
   (2026-11-23):** all four policies and five comparisons are implemented; Policy D is bounded
   Monte Carlo; synthetic calibration, scenario comparison, an evaluated workload frontier, and
   future-only rolling replanning and versioned ledger persistence exist; new-card allocation
-  is typed unsupported. **542 per-slice/property/statistical tests and 6 performance tests
+  is typed unsupported. **554 per-slice/property/statistical tests and 6 performance tests
   pass**; F-11 is closed, the Gate-1 25k workload measured 113.4 MiB and the GATE-1B
   four-policy one-rollout proxy measured 55.6 MiB peak Python allocation,
-  JSON Schemas for all twelve JSON-emitting DTOs are active, the F-10 canonical observation
+  JSON Schemas for all twelve JSON-emitting DTOs are active, `ExamScenario` has a full JSON
+  round-trip, the F-10 canonical observation
   ordering/reset-episode guardrail is enforced in calibration, and the ADR-0012 fuzz
   sensitivity preview is implemented (verified against `fsrs-full` 0.4.1);
   the latest GATE-1B re-run passed the legacy case and failed the staggered case's
