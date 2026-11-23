@@ -8,6 +8,7 @@ date: "2026-11-22"
 
 | Term | Definition / important limitation |
 |---|---|
+| DTO (Data Transfer Object) | A validated, serializable data container crossing the library boundary (for example `MemorySnapshot`, `ExamScenario`, `ScheduleResult`, `PolicyComparison`). It carries data and invariants, not database or ORM behavior. |
 | `R(t)` or retrievability | FSRS-estimated probability of retrieving a card at time `t` under its present memory state. |
 | `S`, stability | FSRS latent memory stability; model estimate, not direct biological measurement. |
 | `D`, difficulty | FSRS latent difficulty; influences memory-state updates. |

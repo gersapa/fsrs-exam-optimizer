@@ -44,6 +44,7 @@ Slice NN — <name>
 | [2026-11-22-GATE-1-25k-benchmark.md](2026-11-22-GATE-1-25k-benchmark.md) | Passed — offline 25k/10-day benchmark |
 | [2026-11-22-SLICE-06-event-simulator.md](2026-11-22-SLICE-06-event-simulator.md) | Complete — stochastic event simulator and property tests |
 | [2026-11-22-FE-001-four-policy-amendment.md](2026-11-22-FE-001-four-policy-amendment.md) | Documented — four-policy specification amendment; implementation pending |
+| [2026-11-22-POLICY-01-policy-contract.md](2026-11-22-POLICY-01-policy-contract.md) | Complete — policy IDs, comparison DTOs, five deltas, facade shell |
 
 Records dated before FE DE ERRATAS 001 use the legacy baseline names (`NO_EXTRA_REVIEWS`,
 `CONTINUE_STANDARD_POLICY`); they are historical evidence and are not rewritten. The canonical

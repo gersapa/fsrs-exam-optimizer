@@ -21,7 +21,9 @@ Carlo rolling-horizon policy optimizer**; it supplies Policy D.
 
 ## Integration targets (fixed)
 
-- Application and data source: `D:\_Projects\fsrs_cards`, `master` @ `37ba588`.
+- Application and data source: `D:\_Projects\fsrs_cards`, pinned `master` @ `37ba588`;
+  **current checkout is `58336d6` with `exam_revision` retired — re-verification pending
+  (APP-PIN-01); do not silently re-pin.**
 - Authoritative FSRS-6 engine: `D:\_Projects\Kuremo\fsrs-full`, `master` @ `70d897e`
   (version 0.4.0).
 - `exam_revision` is out of scope and superseded. Never import, copy, or depend on it.
@@ -30,16 +32,12 @@ Carlo rolling-horizon policy optimizer**; it supplies Policy D.
 
 ## Status and authority
 
-- **SLICE-01–06 and Gate 1 are complete (2026-11-22):** `fsrs-exam-optimizer` 0.1.0 exists
-  with neutral DTOs, ports, typed errors, the `fsrs_core` adapter, the ADR-0026 no-review
-  evaluator, a deterministic greedy Policy-D prototype with episode-aware attempt budgets,
-  hardened parity, canonical snapshot JSON, a zero-write SQLite path, a provenance-bearing
-  `NO_REVIEWS` result, and a policy-driven stochastic event simulator with a generic fallback
-  grade model.
-  **342 per-slice/property tests plus 2 benchmark tests pass** (unit 90, contract 22, parity
+- **POLICY-01 is complete (2026-11-22):** canonical policy IDs/aliases,
+  `POLICY_SCHEMA_VERSION` `0.2.0`, `PolicyResult`/`PolicyComparison`, five deltas with
+  uncertainty, and a fail-closed `compare_policies` facade registering only `NO_REVIEWS`.
+  **371 per-slice/property tests plus 2 benchmark tests pass** (unit 113, contract 28, parity
   222, architecture 3, integration 4, property 1, performance 2); ruff and mypy are clean.
-  There is **no CI** and no Monte Carlo search yet. **FE DE ERRATAS 001 (ADR-0029) is accepted
-  and documented; the four-policy framework is specified but not yet implemented.** See
+  There is **no CI**, no B/C/D evaluator, and no Monte Carlo search yet. See
   [`docs/tasks/slices/`](docs/tasks/slices/README.md).
 - **SLICE-00 interface verification is complete and re-verified (SLICE-00R, 2026-11-22)** at
   the commits above, including `fsrs-full` 0.4.0. See
@@ -82,10 +80,11 @@ Full text, rationale, and links: [`docs/architecture/00_INVARIANTS.md`](docs/arc
 ## Public capabilities
 
 `optimize_schedule` and `no_extra_reviews` are implemented for SLICE-01 (greedy engine only).
-`compare_policies` is the required four-policy evaluation facade (ADR-0029; not implemented).
-`compare_scenarios`, `find_minimum_workload`, `optimize_new_card_allocation`, and
-`rolling_replan` remain design-level versioned contracts. A new-card request without a pool or
-first-learning model returns `unsupported`/`insufficient_data`, never fabricated gains.
+`compare_policies` is implemented as a fail-closed shell (POLICY-01; only `NO_REVIEWS` is
+registered). `compare_scenarios`, `find_minimum_workload`,
+`optimize_new_card_allocation`, and `rolling_replan` remain design-level versioned contracts. A
+new-card request without a pool or first-learning model returns
+`unsupported`/`insufficient_data`, never fabricated gains.
 **Detail:** [`docs/architecture/02_CONTRACTS.md`](docs/architecture/02_CONTRACTS.md).
 
 ## Benchmark
@@ -118,6 +117,7 @@ any cross-policy claim.
 | Phases and deliverables | [`docs/architecture/10_IMPLEMENTATION_PLAN.md`](docs/architecture/10_IMPLEMENTATION_PLAN.md) |
 | Decisions and open questions | [`docs/decisions/README.md`](docs/decisions/README.md) |
 | Current slice and handoff | [`docs/tasks/slice-roadmap.md`](docs/tasks/slice-roadmap.md) |
+| Sequential four-policy plan | [`docs/tasks/four-policy-implementation-plan.md`](docs/tasks/four-policy-implementation-plan.md) |
 | App transition from `exam_revision` | [`docs/tasks/transition-plan.md`](docs/tasks/transition-plan.md) |
 | Work ownership | [`docs/tasks/ownership.md`](docs/tasks/ownership.md) |
 | Process authority | [`docs/SDLC-GOVERNANCE.md`](docs/SDLC-GOVERNANCE.md) |
@@ -134,7 +134,7 @@ uv run pytest tests/unit tests/contract tests/parity tests/architecture tests/in
 uv run pytest tests/performance -m slow
 ```
 
-`tests/property` and `tests/statistical` do not exist yet. Report commands exactly as run;
+`tests/statistical` does not exist yet. Report commands exactly as run;
 do not claim unexecuted or future commands as passing.
 
 ## Workflow

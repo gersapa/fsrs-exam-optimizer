@@ -1,16 +1,21 @@
 """Standalone exam-oriented FSRS scheduling optimizer.
 
-The public facade is :func:`optimize_schedule` and :func:`no_extra_reviews`.
-The library owns neutral contracts, the objective, and policy search; it never
-imports the application, an ORM, or ``exam_revision``.
+The public facade includes :func:`optimize_schedule`, :func:`no_extra_reviews`,
+and :func:`compare_policies`. The library owns neutral contracts, the
+objective, and policy search; it never imports the application, an ORM, or
+``exam_revision``.
 """
 
-from .api import no_extra_reviews, optimize_schedule
+from .api import compare_policies, no_extra_reviews, optimize_schedule
 from .contracts import (
+    ALL_POLICIES,
+    COMPARISON_NAMES,
+    POLICY_SCHEMA_VERSION,
     SCHEMA_VERSION,
     BaselineForecast,
     CardMemoryState,
     CardState,
+    ComparisonName,
     DailyPlan,
     ExamOptimizerError,
     ExamScenario,
@@ -23,7 +28,15 @@ from .contracts import (
     Objective,
     OptimizationBudgetExceeded,
     OptimizerOptions,
+    PairingMethod,
     PlannedAction,
+    PolicyComparison,
+    PolicyComparisonOptions,
+    PolicyComparisonValue,
+    PolicyId,
+    PolicyProvenance,
+    PolicyResult,
+    PolicyUncertainty,
     Predictions,
     PresetConfig,
     Rating,
@@ -35,14 +48,20 @@ from .contracts import (
     StaleSnapshot,
     Transition,
     UnsupportedCapability,
+    normalize_policies,
+    normalize_policy_id,
 )
 from .version import __version__
 
 __all__ = [
+    "ALL_POLICIES",
+    "COMPARISON_NAMES",
+    "POLICY_SCHEMA_VERSION",
     "SCHEMA_VERSION",
     "BaselineForecast",
     "CardMemoryState",
     "CardState",
+    "ComparisonName",
     "DailyPlan",
     "ExamOptimizerError",
     "ExamScenario",
@@ -55,7 +74,15 @@ __all__ = [
     "Objective",
     "OptimizationBudgetExceeded",
     "OptimizerOptions",
+    "PairingMethod",
     "PlannedAction",
+    "PolicyComparison",
+    "PolicyComparisonOptions",
+    "PolicyComparisonValue",
+    "PolicyId",
+    "PolicyProvenance",
+    "PolicyResult",
+    "PolicyUncertainty",
     "Predictions",
     "PresetConfig",
     "Rating",
@@ -68,6 +95,9 @@ __all__ = [
     "Transition",
     "UnsupportedCapability",
     "__version__",
+    "compare_policies",
     "no_extra_reviews",
+    "normalize_policy_id",
+    "normalize_policies",
     "optimize_schedule",
 ]
