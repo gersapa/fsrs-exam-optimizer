@@ -1,18 +1,42 @@
 {
-  "schema_version": "1.0.0-draft",
   "scenario_id": "illustrative-25k-10days",
-  "exam_at": "2026-12-04T09:00:00-07:00",
-  "plan_start_at": "2026-11-22T09:00:00-07:00",
+  "exam_at": "2026-12-04T16:00:00+00:00",
+  "plan_start_at": "2026-11-22T16:00:00+00:00",
   "time_zone": "America/Denver",
   "day_start_hour": 4,
-  "allowed_study_dates": ["2026-11-22", "2026-11-23", "2026-11-24", "2026-11-25", "2026-11-26", "2026-11-27", "2026-11-28", "2026-11-29", "2026-11-30", "2026-12-01"],
-  "blackout_dates": ["2026-12-02", "2026-12-03"],
+  "allowed_study_dates": [
+    "2026-11-22",
+    "2026-11-23",
+    "2026-11-24",
+    "2026-11-25",
+    "2026-11-26",
+    "2026-11-27",
+    "2026-11-28",
+    "2026-11-29",
+    "2026-11-30",
+    "2026-12-01"
+  ],
+  "blackout_dates": [
+    "2026-12-02",
+    "2026-12-03"
+  ],
   "daily_attempt_cap": 500,
-  "daily_time_cap_seconds": null,
+  "daily_attempt_caps": null,
   "total_attempt_cap": 5000,
-  "scope": {"include_decks": [], "include_tags": [], "exclude_suspended": true, "exclude_buried": true, "card_count_hint": 25000},
-  "new_card_policy": {"mode": "none", "maximum_per_day": 0},
-  "objective": {"type": "maximize_expected_recall", "default_card_weight": 1.0},
-  "replanning": {"mode": "rolling", "trigger": "after_actual_review"},
-  "optimizer": {"engine_id": "monte_carlo_v1", "seed": 20261122, "search_rollouts": 250, "evaluation_rollouts": 1000}
+  "daily_time_cap_seconds": null,
+  "total_time_cap_seconds": null,
+  "new_card_policy": {
+    "mode": "none",
+    "maximum_per_day": 0
+  },
+  "objective": {
+    "type": "maximize_expected_recall",
+    "default_card_weight": 1.0
+  },
+  "baseline": "no_extra_reviews",
+  "replanning": {
+    "mode": "static",
+    "trigger": "after_actual_review"
+  },
+  "seed": null
 }

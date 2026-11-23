@@ -1,61 +1,879 @@
 {
   "schema_version": "0.2.0",
-  "run_id": "illustrative-policy-comparison-not-run",
-  "scenario_id": "illustrative-25k-10days",
-  "snapshot_fingerprint": "illustrative-sha256-not-real",
-  "shared_conditions_fingerprint": "illustrative-shared-conditions-not-real",
-  "policies": ["NO_REVIEWS", "REGULAR_FSRS", "FSRS_PLUS_OPTIMIZED", "FULLY_OPTIMIZED"],
+  "run_id": "cmp-681c52954d544973",
+  "scenario_id": "illustrative-3-card-example",
+  "snapshot_fingerprint": "c029dbeb27130b47af17a334512612c76ac61c7522cfb4023a9580db8612846f",
+  "shared_conditions_fingerprint": "b743e649b3cc5a6b7edda8924d1fa5e4e2ae421d4108f8f535bf31180f7047a8",
+  "policies": [
+    "NO_REVIEWS",
+    "REGULAR_FSRS",
+    "FSRS_PLUS_OPTIMIZED",
+    "FULLY_OPTIMIZED"
+  ],
   "policy_results": [
     {
       "policy": "NO_REVIEWS",
-      "status": "illustrative",
-      "weighted_recall": null,
+      "status": "feasible",
+      "weighted_recall": 2.4373472941577123,
+      "unweighted_recall": 2.4373472941577123,
+      "mean_terminal_recall": 0.8124490980525708,
       "attempts_used": 0,
       "attempts_allowed": 5000,
-      "uncertainty": {"method": "none", "sample_count": 0},
-      "warnings": ["Schema illustration only; no policy was run."]
+      "time_used_seconds": null,
+      "time_allowed_seconds": null,
+      "work_units_used": null,
+      "work_units_allowed": null,
+      "attempts_by_day": {},
+      "daily_schedule": [],
+      "uncertainty": {
+        "method": "none",
+        "sample_count": 0,
+        "standard_error": null,
+        "ci_low": null,
+        "ci_high": null,
+        "level": 0.95,
+        "paired": false
+      },
+      "provenance": {
+        "engine_id": "no_extra_reviews_v1",
+        "engine_version": "0.1.0",
+        "memory_model_id": "fsrs_core",
+        "memory_model_version": "0.4.0",
+        "grade_model_id": null,
+        "grade_model_version": null
+      },
+      "warnings": [
+        "no_extra_reviews: present states are frozen until the exam; due cards are not assumed to be reviewed.",
+        "terminal_recall: NEW cards contribute 0.0 and are reported as unlearned (ADR-0026); they are never given a fabricated recall estimate.",
+        "terminal_recall: REVIEW uses the RSD primitive; LEARNING/RELEARNING use the engine retrievability from their simulated S/D.",
+        "fuzz_convention: simulated due dates use unfuzzed intervals (ADR-0012); the app may fuzz real due dates, so this plan can differ from the live schedule.",
+        "exam_time_resolution: exam_at is evaluated with study-day resolution (ADR-0022); the exam clock time inside the study day is not modeled.",
+        "no_reviews_policy: no attempts are made during the preparation period."
+      ],
+      "rollout_recalls": null
     },
     {
       "policy": "REGULAR_FSRS",
-      "status": "illustrative",
-      "weighted_recall": null,
-      "attempts_used": null,
+      "status": "feasible",
+      "weighted_recall": 2.7926802912194684,
+      "unweighted_recall": 2.7926802912194684,
+      "mean_terminal_recall": 0.9308934304064894,
+      "attempts_used": 7,
       "attempts_allowed": 5000,
-      "uncertainty": null,
-      "warnings": ["Selection rules must be verified against the application."]
+      "time_used_seconds": null,
+      "time_allowed_seconds": null,
+      "work_units_used": 15,
+      "work_units_allowed": null,
+      "attempts_by_day": {
+        "2026-11-27": 5,
+        "2026-11-30": 2
+      },
+      "daily_schedule": [
+        {
+          "study_date": "2026-11-27",
+          "planned_actions": [
+            {
+              "card_id": "11111111-1111-4111-8111-111111111111",
+              "action_type": "review",
+              "priority": 1,
+              "estimated_marginal_gain": null
+            },
+            {
+              "card_id": "44444444-4444-4444-8444-444444444444",
+              "action_type": "review",
+              "priority": 2,
+              "estimated_marginal_gain": null
+            },
+            {
+              "card_id": "55555555-5555-4555-8555-555555555555",
+              "action_type": "review",
+              "priority": 3,
+              "estimated_marginal_gain": null
+            }
+          ],
+          "expected_attempts": 3,
+          "attempt_cap": 500,
+          "remaining_budget": 497,
+          "contingency": "On an unexpected Again, replan or reserve attempts for relearning; later actions may be displaced."
+        }
+      ],
+      "uncertainty": {
+        "method": "paired_index",
+        "sample_count": 2,
+        "standard_error": 0.09982520714965391,
+        "ci_low": 2.5970264804568965,
+        "ci_high": 2.98833410198204,
+        "level": 0.95,
+        "paired": true
+      },
+      "provenance": {
+        "engine_id": "event_simulator_v1",
+        "engine_version": "0.1.0",
+        "memory_model_id": "fsrs_core",
+        "memory_model_version": "0.4.0",
+        "grade_model_id": "fsrs_profile_defaults",
+        "grade_model_version": "fsrs-6.6.2 defaults via fsrs-full 0.4.0"
+      },
+      "warnings": [
+        "uncalibrated_grade_model: probabilities come from the generic fsrs 6.6.2 simulation profile, not from this user's history (SLICE-07).",
+        "single_path: one sampled outcome path; this is not an expected value or a confidence interval.",
+        "new_cards: NEW cards are never introduced and contribute 0.0.",
+        "fuzz_convention: simulated due dates use unfuzzed intervals (ADR-0012); the app may fuzz real due dates, so this plan can differ from the live schedule.",
+        "exam_time_resolution: exam_at is evaluated with study-day resolution (ADR-0022); the exam clock time inside the study day is not modeled.",
+        "representative_rollout_schedule: the daily schedule is from the first evaluation rollout, not an expected plan."
+      ],
+      "rollout_recalls": [
+        2.8925054983691223,
+        2.6928550840698144
+      ]
     },
     {
       "policy": "FSRS_PLUS_OPTIMIZED",
-      "status": "illustrative",
-      "weighted_recall": null,
-      "attempts_used": null,
+      "status": "feasible",
+      "weighted_recall": 2.935383470389721,
+      "unweighted_recall": 2.935383470389721,
+      "mean_terminal_recall": 0.9784611567965736,
+      "attempts_used": 33,
       "attempts_allowed": 5000,
-      "uncertainty": null,
-      "warnings": ["Residual capacity only; regular reviews are not displaced."]
+      "time_used_seconds": null,
+      "time_allowed_seconds": null,
+      "work_units_used": 66,
+      "work_units_allowed": null,
+      "attempts_by_day": {
+        "2026-11-22": 5,
+        "2026-11-23": 3,
+        "2026-11-24": 3,
+        "2026-11-25": 4,
+        "2026-11-26": 3,
+        "2026-11-27": 3,
+        "2026-11-28": 3,
+        "2026-11-29": 3,
+        "2026-11-30": 3,
+        "2026-12-01": 3
+      },
+      "daily_schedule": [
+        {
+          "study_date": "2026-11-22",
+          "planned_actions": [
+            {
+              "card_id": "55555555-5555-4555-8555-555555555555",
+              "action_type": "review",
+              "priority": 1,
+              "estimated_marginal_gain": null
+            },
+            {
+              "card_id": "11111111-1111-4111-8111-111111111111",
+              "action_type": "review",
+              "priority": 2,
+              "estimated_marginal_gain": null
+            },
+            {
+              "card_id": "44444444-4444-4444-8444-444444444444",
+              "action_type": "review",
+              "priority": 3,
+              "estimated_marginal_gain": null
+            }
+          ],
+          "expected_attempts": 3,
+          "attempt_cap": 500,
+          "remaining_budget": 497,
+          "contingency": "On an unexpected Again, replan or reserve attempts for relearning; later actions may be displaced."
+        },
+        {
+          "study_date": "2026-11-23",
+          "planned_actions": [
+            {
+              "card_id": "55555555-5555-4555-8555-555555555555",
+              "action_type": "review",
+              "priority": 1,
+              "estimated_marginal_gain": null
+            },
+            {
+              "card_id": "11111111-1111-4111-8111-111111111111",
+              "action_type": "review",
+              "priority": 2,
+              "estimated_marginal_gain": null
+            },
+            {
+              "card_id": "44444444-4444-4444-8444-444444444444",
+              "action_type": "review",
+              "priority": 3,
+              "estimated_marginal_gain": null
+            }
+          ],
+          "expected_attempts": 3,
+          "attempt_cap": 500,
+          "remaining_budget": 497,
+          "contingency": "On an unexpected Again, replan or reserve attempts for relearning; later actions may be displaced."
+        },
+        {
+          "study_date": "2026-11-24",
+          "planned_actions": [
+            {
+              "card_id": "55555555-5555-4555-8555-555555555555",
+              "action_type": "review",
+              "priority": 1,
+              "estimated_marginal_gain": null
+            },
+            {
+              "card_id": "11111111-1111-4111-8111-111111111111",
+              "action_type": "review",
+              "priority": 2,
+              "estimated_marginal_gain": null
+            },
+            {
+              "card_id": "44444444-4444-4444-8444-444444444444",
+              "action_type": "review",
+              "priority": 3,
+              "estimated_marginal_gain": null
+            }
+          ],
+          "expected_attempts": 3,
+          "attempt_cap": 500,
+          "remaining_budget": 497,
+          "contingency": "On an unexpected Again, replan or reserve attempts for relearning; later actions may be displaced."
+        },
+        {
+          "study_date": "2026-11-25",
+          "planned_actions": [
+            {
+              "card_id": "55555555-5555-4555-8555-555555555555",
+              "action_type": "review",
+              "priority": 1,
+              "estimated_marginal_gain": null
+            },
+            {
+              "card_id": "11111111-1111-4111-8111-111111111111",
+              "action_type": "review",
+              "priority": 2,
+              "estimated_marginal_gain": null
+            },
+            {
+              "card_id": "44444444-4444-4444-8444-444444444444",
+              "action_type": "review",
+              "priority": 3,
+              "estimated_marginal_gain": null
+            }
+          ],
+          "expected_attempts": 3,
+          "attempt_cap": 500,
+          "remaining_budget": 497,
+          "contingency": "On an unexpected Again, replan or reserve attempts for relearning; later actions may be displaced."
+        },
+        {
+          "study_date": "2026-11-26",
+          "planned_actions": [
+            {
+              "card_id": "55555555-5555-4555-8555-555555555555",
+              "action_type": "review",
+              "priority": 1,
+              "estimated_marginal_gain": null
+            },
+            {
+              "card_id": "11111111-1111-4111-8111-111111111111",
+              "action_type": "review",
+              "priority": 2,
+              "estimated_marginal_gain": null
+            },
+            {
+              "card_id": "44444444-4444-4444-8444-444444444444",
+              "action_type": "review",
+              "priority": 3,
+              "estimated_marginal_gain": null
+            }
+          ],
+          "expected_attempts": 3,
+          "attempt_cap": 500,
+          "remaining_budget": 497,
+          "contingency": "On an unexpected Again, replan or reserve attempts for relearning; later actions may be displaced."
+        },
+        {
+          "study_date": "2026-11-27",
+          "planned_actions": [
+            {
+              "card_id": "55555555-5555-4555-8555-555555555555",
+              "action_type": "review",
+              "priority": 1,
+              "estimated_marginal_gain": null
+            },
+            {
+              "card_id": "11111111-1111-4111-8111-111111111111",
+              "action_type": "review",
+              "priority": 2,
+              "estimated_marginal_gain": null
+            },
+            {
+              "card_id": "44444444-4444-4444-8444-444444444444",
+              "action_type": "review",
+              "priority": 3,
+              "estimated_marginal_gain": null
+            }
+          ],
+          "expected_attempts": 3,
+          "attempt_cap": 500,
+          "remaining_budget": 497,
+          "contingency": "On an unexpected Again, replan or reserve attempts for relearning; later actions may be displaced."
+        },
+        {
+          "study_date": "2026-11-28",
+          "planned_actions": [
+            {
+              "card_id": "55555555-5555-4555-8555-555555555555",
+              "action_type": "review",
+              "priority": 1,
+              "estimated_marginal_gain": null
+            },
+            {
+              "card_id": "11111111-1111-4111-8111-111111111111",
+              "action_type": "review",
+              "priority": 2,
+              "estimated_marginal_gain": null
+            },
+            {
+              "card_id": "44444444-4444-4444-8444-444444444444",
+              "action_type": "review",
+              "priority": 3,
+              "estimated_marginal_gain": null
+            }
+          ],
+          "expected_attempts": 3,
+          "attempt_cap": 500,
+          "remaining_budget": 497,
+          "contingency": "On an unexpected Again, replan or reserve attempts for relearning; later actions may be displaced."
+        },
+        {
+          "study_date": "2026-11-29",
+          "planned_actions": [
+            {
+              "card_id": "55555555-5555-4555-8555-555555555555",
+              "action_type": "review",
+              "priority": 1,
+              "estimated_marginal_gain": null
+            },
+            {
+              "card_id": "44444444-4444-4444-8444-444444444444",
+              "action_type": "review",
+              "priority": 2,
+              "estimated_marginal_gain": null
+            },
+            {
+              "card_id": "11111111-1111-4111-8111-111111111111",
+              "action_type": "review",
+              "priority": 3,
+              "estimated_marginal_gain": null
+            }
+          ],
+          "expected_attempts": 3,
+          "attempt_cap": 500,
+          "remaining_budget": 497,
+          "contingency": "On an unexpected Again, replan or reserve attempts for relearning; later actions may be displaced."
+        },
+        {
+          "study_date": "2026-11-30",
+          "planned_actions": [
+            {
+              "card_id": "55555555-5555-4555-8555-555555555555",
+              "action_type": "review",
+              "priority": 1,
+              "estimated_marginal_gain": null
+            },
+            {
+              "card_id": "44444444-4444-4444-8444-444444444444",
+              "action_type": "review",
+              "priority": 2,
+              "estimated_marginal_gain": null
+            },
+            {
+              "card_id": "11111111-1111-4111-8111-111111111111",
+              "action_type": "review",
+              "priority": 3,
+              "estimated_marginal_gain": null
+            }
+          ],
+          "expected_attempts": 3,
+          "attempt_cap": 500,
+          "remaining_budget": 497,
+          "contingency": "On an unexpected Again, replan or reserve attempts for relearning; later actions may be displaced."
+        },
+        {
+          "study_date": "2026-12-01",
+          "planned_actions": [
+            {
+              "card_id": "55555555-5555-4555-8555-555555555555",
+              "action_type": "review",
+              "priority": 1,
+              "estimated_marginal_gain": null
+            },
+            {
+              "card_id": "44444444-4444-4444-8444-444444444444",
+              "action_type": "review",
+              "priority": 2,
+              "estimated_marginal_gain": null
+            },
+            {
+              "card_id": "11111111-1111-4111-8111-111111111111",
+              "action_type": "review",
+              "priority": 3,
+              "estimated_marginal_gain": null
+            }
+          ],
+          "expected_attempts": 3,
+          "attempt_cap": 500,
+          "remaining_budget": 497,
+          "contingency": "On an unexpected Again, replan or reserve attempts for relearning; later actions may be displaced."
+        }
+      ],
+      "uncertainty": {
+        "method": "paired_index",
+        "sample_count": 2,
+        "standard_error": 0.03865324490941324,
+        "ci_low": 2.8596245024816644,
+        "ci_high": 3.011142438297777,
+        "level": 0.95,
+        "paired": true
+      },
+      "provenance": {
+        "engine_id": "event_simulator_v1",
+        "engine_version": "0.1.0",
+        "memory_model_id": "fsrs_core",
+        "memory_model_version": "0.4.0",
+        "grade_model_id": "fsrs_profile_defaults",
+        "grade_model_version": "fsrs-6.6.2 defaults via fsrs-full 0.4.0"
+      },
+      "warnings": [
+        "uncalibrated_grade_model: probabilities come from the generic fsrs 6.6.2 simulation profile, not from this user's history (SLICE-07).",
+        "single_path: one sampled outcome path; this is not an expected value or a confidence interval.",
+        "new_cards: NEW cards are never introduced and contribute 0.0.",
+        "fuzz_convention: simulated due dates use unfuzzed intervals (ADR-0012); the app may fuzz real due dates, so this plan can differ from the live schedule.",
+        "exam_time_resolution: exam_at is evaluated with study-day resolution (ADR-0022); the exam clock time inside the study day is not modeled.",
+        "representative_rollout_schedule: the daily schedule is from the first evaluation rollout, not an expected plan."
+      ],
+      "rollout_recalls": [
+        2.974036715299134,
+        2.8967302254803076
+      ]
     },
     {
       "policy": "FULLY_OPTIMIZED",
-      "status": "illustrative",
-      "weighted_recall": null,
-      "attempts_used": null,
+      "status": "feasible",
+      "weighted_recall": 2.935383470389721,
+      "unweighted_recall": 2.935383470389721,
+      "mean_terminal_recall": 0.9784611567965736,
+      "attempts_used": 33,
       "attempts_allowed": 5000,
-      "uncertainty": null,
-      "warnings": ["No optimizer was run."]
+      "time_used_seconds": null,
+      "time_allowed_seconds": null,
+      "work_units_used": 66,
+      "work_units_allowed": null,
+      "attempts_by_day": {
+        "2026-11-22": 5,
+        "2026-11-23": 3,
+        "2026-11-24": 3,
+        "2026-11-25": 4,
+        "2026-11-26": 3,
+        "2026-11-27": 3,
+        "2026-11-28": 3,
+        "2026-11-29": 3,
+        "2026-11-30": 3,
+        "2026-12-01": 3
+      },
+      "daily_schedule": [
+        {
+          "study_date": "2026-11-22",
+          "planned_actions": [
+            {
+              "card_id": "55555555-5555-4555-8555-555555555555",
+              "action_type": "review",
+              "priority": 1,
+              "estimated_marginal_gain": null
+            },
+            {
+              "card_id": "11111111-1111-4111-8111-111111111111",
+              "action_type": "review",
+              "priority": 2,
+              "estimated_marginal_gain": null
+            },
+            {
+              "card_id": "44444444-4444-4444-8444-444444444444",
+              "action_type": "review",
+              "priority": 3,
+              "estimated_marginal_gain": null
+            }
+          ],
+          "expected_attempts": 3,
+          "attempt_cap": 500,
+          "remaining_budget": 497,
+          "contingency": "On an unexpected Again, replan or reserve attempts for relearning; later actions may be displaced."
+        },
+        {
+          "study_date": "2026-11-23",
+          "planned_actions": [
+            {
+              "card_id": "55555555-5555-4555-8555-555555555555",
+              "action_type": "review",
+              "priority": 1,
+              "estimated_marginal_gain": null
+            },
+            {
+              "card_id": "11111111-1111-4111-8111-111111111111",
+              "action_type": "review",
+              "priority": 2,
+              "estimated_marginal_gain": null
+            },
+            {
+              "card_id": "44444444-4444-4444-8444-444444444444",
+              "action_type": "review",
+              "priority": 3,
+              "estimated_marginal_gain": null
+            }
+          ],
+          "expected_attempts": 3,
+          "attempt_cap": 500,
+          "remaining_budget": 497,
+          "contingency": "On an unexpected Again, replan or reserve attempts for relearning; later actions may be displaced."
+        },
+        {
+          "study_date": "2026-11-24",
+          "planned_actions": [
+            {
+              "card_id": "55555555-5555-4555-8555-555555555555",
+              "action_type": "review",
+              "priority": 1,
+              "estimated_marginal_gain": null
+            },
+            {
+              "card_id": "11111111-1111-4111-8111-111111111111",
+              "action_type": "review",
+              "priority": 2,
+              "estimated_marginal_gain": null
+            },
+            {
+              "card_id": "44444444-4444-4444-8444-444444444444",
+              "action_type": "review",
+              "priority": 3,
+              "estimated_marginal_gain": null
+            }
+          ],
+          "expected_attempts": 3,
+          "attempt_cap": 500,
+          "remaining_budget": 497,
+          "contingency": "On an unexpected Again, replan or reserve attempts for relearning; later actions may be displaced."
+        },
+        {
+          "study_date": "2026-11-25",
+          "planned_actions": [
+            {
+              "card_id": "55555555-5555-4555-8555-555555555555",
+              "action_type": "review",
+              "priority": 1,
+              "estimated_marginal_gain": null
+            },
+            {
+              "card_id": "11111111-1111-4111-8111-111111111111",
+              "action_type": "review",
+              "priority": 2,
+              "estimated_marginal_gain": null
+            },
+            {
+              "card_id": "44444444-4444-4444-8444-444444444444",
+              "action_type": "review",
+              "priority": 3,
+              "estimated_marginal_gain": null
+            }
+          ],
+          "expected_attempts": 3,
+          "attempt_cap": 500,
+          "remaining_budget": 497,
+          "contingency": "On an unexpected Again, replan or reserve attempts for relearning; later actions may be displaced."
+        },
+        {
+          "study_date": "2026-11-26",
+          "planned_actions": [
+            {
+              "card_id": "55555555-5555-4555-8555-555555555555",
+              "action_type": "review",
+              "priority": 1,
+              "estimated_marginal_gain": null
+            },
+            {
+              "card_id": "11111111-1111-4111-8111-111111111111",
+              "action_type": "review",
+              "priority": 2,
+              "estimated_marginal_gain": null
+            },
+            {
+              "card_id": "44444444-4444-4444-8444-444444444444",
+              "action_type": "review",
+              "priority": 3,
+              "estimated_marginal_gain": null
+            }
+          ],
+          "expected_attempts": 3,
+          "attempt_cap": 500,
+          "remaining_budget": 497,
+          "contingency": "On an unexpected Again, replan or reserve attempts for relearning; later actions may be displaced."
+        },
+        {
+          "study_date": "2026-11-27",
+          "planned_actions": [
+            {
+              "card_id": "55555555-5555-4555-8555-555555555555",
+              "action_type": "review",
+              "priority": 1,
+              "estimated_marginal_gain": null
+            },
+            {
+              "card_id": "11111111-1111-4111-8111-111111111111",
+              "action_type": "review",
+              "priority": 2,
+              "estimated_marginal_gain": null
+            },
+            {
+              "card_id": "44444444-4444-4444-8444-444444444444",
+              "action_type": "review",
+              "priority": 3,
+              "estimated_marginal_gain": null
+            }
+          ],
+          "expected_attempts": 3,
+          "attempt_cap": 500,
+          "remaining_budget": 497,
+          "contingency": "On an unexpected Again, replan or reserve attempts for relearning; later actions may be displaced."
+        },
+        {
+          "study_date": "2026-11-28",
+          "planned_actions": [
+            {
+              "card_id": "55555555-5555-4555-8555-555555555555",
+              "action_type": "review",
+              "priority": 1,
+              "estimated_marginal_gain": null
+            },
+            {
+              "card_id": "11111111-1111-4111-8111-111111111111",
+              "action_type": "review",
+              "priority": 2,
+              "estimated_marginal_gain": null
+            },
+            {
+              "card_id": "44444444-4444-4444-8444-444444444444",
+              "action_type": "review",
+              "priority": 3,
+              "estimated_marginal_gain": null
+            }
+          ],
+          "expected_attempts": 3,
+          "attempt_cap": 500,
+          "remaining_budget": 497,
+          "contingency": "On an unexpected Again, replan or reserve attempts for relearning; later actions may be displaced."
+        },
+        {
+          "study_date": "2026-11-29",
+          "planned_actions": [
+            {
+              "card_id": "55555555-5555-4555-8555-555555555555",
+              "action_type": "review",
+              "priority": 1,
+              "estimated_marginal_gain": null
+            },
+            {
+              "card_id": "44444444-4444-4444-8444-444444444444",
+              "action_type": "review",
+              "priority": 2,
+              "estimated_marginal_gain": null
+            },
+            {
+              "card_id": "11111111-1111-4111-8111-111111111111",
+              "action_type": "review",
+              "priority": 3,
+              "estimated_marginal_gain": null
+            }
+          ],
+          "expected_attempts": 3,
+          "attempt_cap": 500,
+          "remaining_budget": 497,
+          "contingency": "On an unexpected Again, replan or reserve attempts for relearning; later actions may be displaced."
+        },
+        {
+          "study_date": "2026-11-30",
+          "planned_actions": [
+            {
+              "card_id": "55555555-5555-4555-8555-555555555555",
+              "action_type": "review",
+              "priority": 1,
+              "estimated_marginal_gain": null
+            },
+            {
+              "card_id": "44444444-4444-4444-8444-444444444444",
+              "action_type": "review",
+              "priority": 2,
+              "estimated_marginal_gain": null
+            },
+            {
+              "card_id": "11111111-1111-4111-8111-111111111111",
+              "action_type": "review",
+              "priority": 3,
+              "estimated_marginal_gain": null
+            }
+          ],
+          "expected_attempts": 3,
+          "attempt_cap": 500,
+          "remaining_budget": 497,
+          "contingency": "On an unexpected Again, replan or reserve attempts for relearning; later actions may be displaced."
+        },
+        {
+          "study_date": "2026-12-01",
+          "planned_actions": [
+            {
+              "card_id": "55555555-5555-4555-8555-555555555555",
+              "action_type": "review",
+              "priority": 1,
+              "estimated_marginal_gain": null
+            },
+            {
+              "card_id": "44444444-4444-4444-8444-444444444444",
+              "action_type": "review",
+              "priority": 2,
+              "estimated_marginal_gain": null
+            },
+            {
+              "card_id": "11111111-1111-4111-8111-111111111111",
+              "action_type": "review",
+              "priority": 3,
+              "estimated_marginal_gain": null
+            }
+          ],
+          "expected_attempts": 3,
+          "attempt_cap": 500,
+          "remaining_budget": 497,
+          "contingency": "On an unexpected Again, replan or reserve attempts for relearning; later actions may be displaced."
+        }
+      ],
+      "uncertainty": {
+        "method": "paired_index",
+        "sample_count": 2,
+        "standard_error": 0.03865324490941324,
+        "ci_low": 2.8596245024816644,
+        "ci_high": 3.011142438297777,
+        "level": 0.95,
+        "paired": true
+      },
+      "provenance": {
+        "engine_id": "monte_carlo_v1",
+        "engine_version": "0.1.0",
+        "memory_model_id": "fsrs_core",
+        "memory_model_version": "0.4.0",
+        "grade_model_id": "fsrs_profile_defaults",
+        "grade_model_version": "fsrs-6.6.2 defaults via fsrs-full 0.4.0"
+      },
+      "warnings": [
+        "uncalibrated_grade_model: probabilities come from the generic fsrs 6.6.2 simulation profile, not from this user's history (SLICE-07).",
+        "single_path: one sampled outcome path; this is not an expected value or a confidence interval.",
+        "new_cards: NEW cards are never introduced and contribute 0.0.",
+        "fuzz_convention: simulated due dates use unfuzzed intervals (ADR-0012); the app may fuzz real due dates, so this plan can differ from the live schedule.",
+        "exam_time_resolution: exam_at is evaluated with study-day resolution (ADR-0022); the exam clock time inside the study day is not modeled.",
+        "representative_rollout_schedule: the daily schedule is from the first evaluation rollout, not an expected plan.",
+        "monte_carlo_best_found: selected rank mode 'lowest_recall' from 3 candidates after 1 search rollout(s); not a global optimum.",
+        "monte_carlo_held_out: search seed and evaluation seed are distinct."
+      ],
+      "rollout_recalls": [
+        2.974036715299134,
+        2.8967302254803076
+      ]
     }
   ],
   "comparisons": {
-    "regular_vs_none": null,
-    "supplemental_vs_regular": null,
-    "optimized_vs_regular": null,
-    "optimized_vs_none": null,
-    "optimized_vs_supplemental": null
+    "regular_vs_none": {
+      "name": "regular_vs_none",
+      "left": "NO_REVIEWS",
+      "right": "REGULAR_FSRS",
+      "difference": 0.35533299706175603,
+      "denominator": "NO_REVIEWS",
+      "relative": 0.1457867731502541,
+      "uncertainty": {
+        "method": "independent",
+        "sample_count": 2,
+        "standard_error": 0.09982520714965391,
+        "ci_low": 0.15967918629918404,
+        "ci_high": 0.5509868078243281,
+        "level": 0.95,
+        "paired": false
+      }
+    },
+    "supplemental_vs_regular": {
+      "name": "supplemental_vs_regular",
+      "left": "REGULAR_FSRS",
+      "right": "FSRS_PLUS_OPTIMIZED",
+      "difference": 0.14270317917025244,
+      "denominator": "REGULAR_FSRS",
+      "relative": 0.05109900321169195,
+      "uncertainty": {
+        "method": "paired_index",
+        "sample_count": 2,
+        "standard_error": 0.06117196224024068,
+        "ci_low": 0.022808336315736588,
+        "ci_high": 0.2625980220247683,
+        "level": 0.95,
+        "paired": true
+      }
+    },
+    "optimized_vs_regular": {
+      "name": "optimized_vs_regular",
+      "left": "REGULAR_FSRS",
+      "right": "FULLY_OPTIMIZED",
+      "difference": 0.14270317917025244,
+      "denominator": "REGULAR_FSRS",
+      "relative": 0.05109900321169195,
+      "uncertainty": {
+        "method": "paired_index",
+        "sample_count": 2,
+        "standard_error": 0.06117196224024068,
+        "ci_low": 0.022808336315736588,
+        "ci_high": 0.2625980220247683,
+        "level": 0.95,
+        "paired": true
+      }
+    },
+    "optimized_vs_none": {
+      "name": "optimized_vs_none",
+      "left": "NO_REVIEWS",
+      "right": "FULLY_OPTIMIZED",
+      "difference": 0.49803617623200847,
+      "denominator": "NO_REVIEWS",
+      "relative": 0.2043353351513731,
+      "uncertainty": {
+        "method": "independent",
+        "sample_count": 2,
+        "standard_error": 0.03865324490941324,
+        "ci_low": 0.4222772083239523,
+        "ci_high": 0.5737951441400646,
+        "level": 0.95,
+        "paired": false
+      }
+    },
+    "optimized_vs_supplemental": {
+      "name": "optimized_vs_supplemental",
+      "left": "FSRS_PLUS_OPTIMIZED",
+      "right": "FULLY_OPTIMIZED",
+      "difference": 0.0,
+      "denominator": "FSRS_PLUS_OPTIMIZED",
+      "relative": 0.0,
+      "uncertainty": {
+        "method": "paired_index",
+        "sample_count": 2,
+        "standard_error": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "level": 0.95,
+        "paired": true
+      }
+    }
   },
   "primary_comparison": "optimized_vs_regular",
   "search_seed": null,
   "evaluation_seed": 0,
-  "evaluation_rollouts": 100,
+  "evaluation_rollouts": 2,
+  "search_rollouts": 1,
   "pairing": "paired_index",
-  "warnings": [
-    "Illustrative shape only. No numeric values are empirical results or benchmark expectations."
-  ]
+  "warnings": []
 }
