@@ -7,7 +7,8 @@ date: "2026-11-22"
 
 # Slice roadmap
 
-**Baseline:** repository after APP-PIN-01C, GATE-1B-RELEASE-RUN, and SLICE-17 (2026-11-23).
+**Baseline:** repository after APP-PIN-01C, GATE-1B-RELEASE-RUN, SLICE-17, and SLICE-18
+(2026-11-23).
 `fsrs_cards` is pinned at `master` @ `146c671` (ADR-0032; clean source except one untracked
 workspace file), with the advisory optimizer integration, advisory mode, explicit optimizer
 session (schema 50), and sibling re-pin committed. The app depends on `fsrs-exam-optimizer`
@@ -30,7 +31,8 @@ Library evidence: GATE-1B-RELEASE-RUN
 ([`slices/2026-11-23-GATE-1B-release-run.md`](slices/2026-11-23-GATE-1B-release-run.md)):
 all three GATE-1B tests pass (staggered 454.5 s, legacy 190.5 s, memory proxy 55.5 MiB);
 the five-rollout memory profile is 61.7 MiB. SLICE-17 built a clean wheel with `py.typed`,
-no tests, and complete metadata; 561 non-performance tests pass.
+no tests, and complete metadata; SLICE-18 added budget property invariants. 564 non-performance
+tests pass.
 
 ## Milestones
 
@@ -97,6 +99,7 @@ no tests, and complete metadata; 561 non-performance tests pass.
 | SLICE-16 | Publish batch and interactive compute profiles | ADR-0018, NFR-PERF-001 | **Complete (2026-11-23)**; starting points, not SLOs |
 | SLICE-17 | Release packaging: build, wheel contents, metadata, changelog | NFR-MAINT-001 | **Complete (2026-11-23)**; no license declared yet |
 | GATE-1B-RELEASE-RUN | Clean GATE-1B timing and five-rollout memory | ADR-0018, NFR-PERF-001 | **Complete (2026-11-23)**; all three gate tests pass |
+| SLICE-18 | Property invariants for the work-unit budget and partial results | ADR-0018, NFR-REL-001 | **Complete (2026-11-23)** |
 | SIBLING-FUZZ-REQUEST | Request a seedable fuzz draw from `fsrs-full` to unblock the ADR-0012 sensitivity preview | ADR-0012 | **Landed in `fsrs-full` 0.4.1 (`5e3910e`); re-pinned under ADR-0031** |
 
 ## Transition
@@ -183,7 +186,7 @@ uv run pytest tests/performance -m slow
 uv run pytest tests/performance/test_four_policy_benchmark.py -m gate1b
 ```
 
-Per-slice gate: 561 passed. Performance: 6 slow. GATE-1B: 3 passed — staggered 454.5 s,
+Per-slice gate: 564 passed. Performance: 6 slow. GATE-1B: 3 passed — staggered 454.5 s,
 legacy 190.5 s, memory proxy 55.5 MiB; five-rollout memory 61.7 MiB (instrumented).
 Historical GATE-1B timing remains 391.7 s primary / 207.6 s legacy. Records of completed
 slices are appended to [`slices/`](slices/README.md).
