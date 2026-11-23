@@ -1,12 +1,12 @@
 ---
 title: "ADR-0024 — Reuse fsrs_core behavior and planning primitives"
-status: "Proposed"
+status: "Accepted"
 date: "2026-11-22"
 ---
 
 # ADR-0024 — Reuse `fsrs_core` behavior and planning primitives
 
-- **Status:** Proposed
+- **Status:** Accepted (owner approval, 2026-11-22)
 - **Date:** 2026-11-22
 
 ## Context

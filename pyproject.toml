@@ -1,0 +1,46 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "fsrs-exam-optimizer"
+version = "0.1.0"
+description = "Exam-oriented FSRS scheduling optimizer over fsrs-full"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "fsrs-full>=0.4.0,<0.5",
+    "tzdata>=2025.2",
+]
+
+[dependency-groups]
+dev = [
+    "mypy>=1.11",
+    "pytest>=8",
+    "ruff>=0.6",
+]
+
+[tool.uv.sources]
+fsrs-full = { path = "../Kuremo/fsrs-full", editable = true }
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/fsrs_exam_optimizer"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["E501"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+mypy_path = "src"
+packages = ["fsrs_exam_optimizer"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+pythonpath = ["src", "."]

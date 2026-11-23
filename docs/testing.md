@@ -50,9 +50,9 @@ estimated policy mean, the predictive interval for a future realized outcome, an
 sensitivity. A trajectory percentile band is not a confidence interval for the mean. Policy
 comparisons use paired held-out evaluation draws with separate search and evaluation seeds.
 
-## Local gates (planned)
+## Local gates
 
-No implementation exists yet. When the package is created, the gate is:
+SLICE-01 created the package. The gate is:
 
 ```powershell
 uv sync
@@ -60,12 +60,14 @@ uv run ruff check .
 uv run mypy src
 uv run pytest tests/unit tests/contract -q
 uv run pytest tests/parity -q
+uv run pytest tests/integration -q
 uv run pytest tests/property -q
 uv run pytest tests/statistical -q
 ```
 
-The full baseline runs at integration, nightly, and release; per-slice workstreams run the
-affected subsets (scoped verification, see `tasks/ownership.md`).
+`tests/property` and `tests/statistical` do not exist yet. The full baseline runs at
+integration, nightly, and release; per-slice workstreams run the affected subsets (scoped
+verification, see `tasks/ownership.md`).
 
 ## Release gates
 
@@ -85,5 +87,15 @@ evidence.
 
 | Gate | Status |
 |---|---|
-| G0 | **Not started.** No populated profile has been profiled; audit database was empty. |
-| G1–G5 | **Not started.** No implementation exists. |
+| G0 | **Partial (SLICE-03).** The synthetic snapshot contract round-trips and a read-only SQLite import proves zero writes. No populated real profile exists; the audit database was 0 bytes. |
+| G1 | **Partial (SLICE-01–05).** 4 states × 4 ratings plus adversarial transitions, preview, retrievability, RSD, elapsed, parameter hashes, calendar/DST across six zones, empty step lists, maximum-interval caps, and configuration bounds match 0.4.0; zero-write integration, import boundaries, a labeled provenance-bearing baseline, the ADR-0026 terminal rule for every state, and episode-aware attempt budgets are proven. The 25k benchmark (`tests/performance`) remains (Gate 1). |
+| G2 | **Partial (SLICE-05).** Deterministic Good-path learning/relearning episodes respect daily and total caps and blackouts; the stochastic event simulator, failure paths, and property tests remain (SLICE-06/07). |
+| G3 | **Not started.** Only the greedy engine exists; no Monte Carlo comparison. |
+| G4 | **Not started.** No orchestration capabilities. |
+| G5 | **Not started.** No application adapter. |
+
+SLICE-01 evidence: [`tasks/slices/2026-11-22-SLICE-01-readonly-vertical-slice.md`](tasks/slices/2026-11-22-SLICE-01-readonly-vertical-slice.md).
+SLICE-02 evidence: [`tasks/slices/2026-11-22-SLICE-02-parity-hardening.md`](tasks/slices/2026-11-22-SLICE-02-parity-hardening.md).
+SLICE-03 evidence: [`tasks/slices/2026-11-22-SLICE-03-snapshot-contract.md`](tasks/slices/2026-11-22-SLICE-03-snapshot-contract.md).
+SLICE-04 evidence: [`tasks/slices/2026-11-22-SLICE-04-baseline-result.md`](tasks/slices/2026-11-22-SLICE-04-baseline-result.md).
+SLICE-05 evidence: [`tasks/slices/2026-11-22-SLICE-05-budget-accounting.md`](tasks/slices/2026-11-22-SLICE-05-budget-accounting.md).

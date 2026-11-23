@@ -19,66 +19,6 @@ The rule for the whole transition: **the library becomes usable standalone befor
 depends on it; the app gains a read-only adapter before any behavior changes; the user sees a
 shadow plan before an advisory plan; advisory before live.**
 
-## Lockstep protocol
-
-The app-side plan is [`transition-plan-app-side.md`](transition-plan-app-side.md). It is written
-to be copied to `fsrs_cards/docs/tasks/transition-plan.md`; this repository remains the
-authority for the optimizer contract, and the app repository remains the authority for its
-adapter, persistence, and UI. Neither side advances a gate alone.
-
-### Paired gates
-
-| Gate | Optimizer artifact (this repo) | App artifact (`fsrs_cards`) | Both must show |
-|---|---|---|---|
-| L0 — Decisions | ADRs 0024/0025/0026/0028 accepted; package name fixed | App transition plan accepted; F-01 owner assigned; adapter path chosen | Same package name, same `fsrs-full` range |
-| L1 — Library offline | SLICE-01–05 complete; contracts frozen; fixture published | Adapter work may start only after the DTOs are frozen | Parity + no-write evidence; app has not changed behavior |
-| L2 — Adapter | Contract tests against the app fixture | `infrastructure/exam_optimizer/` builds snapshots and maps results, flag off | Adapter round-trip on the same fixture; zero writes |
-| L3 — Shadow | Library commit pinned by the app | Shadow job + comparison report, no user-visible change | Same snapshot produces explainable plans |
-| L4 — Preview | Rolling-replan contract verified | Advisory UI, one active card, real ledger, kill switch | Plan → review → replan end to end |
-| L5 — Cutover | Release version and schema version recorded | `PlanningService` replaced; `exam_revision` removed | Full app suite green; rollback build exists |
-
-### Paired commit ledger
-
-Record every gate crossing in **both** repositories. The optimizer copy is authoritative for
-the library side; the app copy is authoritative for the adapter side.
-
-| Gate | Optimizer commit | App commit | `fsrs-full` commit | Evidence |
-|---|---|---|---|---|
-| L0 | | | `70d897e` (0.4.0) | ADRs, this plan |
-| L1 | | — | `70d897e` (0.4.0) | SLICE-01–05 record |
-| L2 | | | `70d897e` (0.4.0) | Adapter round-trip |
-| L3 | | | | Shadow report |
-| L4 | | | | Preview E2E |
-| L5 | | | | Cutover + rollback drill |
-
-### Contract change rule
-
-- The public DTOs and schema version are owned by this repository. The app adapter may not
-  invent fields or reinterpret statuses.
-- A contract change is a paired slice: bump the library schema/version, update the app
-  adapter, and update both sides' tests in the same gate. No unilateral change.
-- The app may pin an exact optimizer commit during development; it must not depend on an
-  unreleased branch in a release build.
-- `fsrs-full` is pinned once per gate and must resolve to the same version in both
-  environments. A sibling upgrade re-runs the optimizer parity suite before the app lockfile
-  moves.
-
-### Shared fixtures
-
-- Synthetic snapshots and expected results are authored in this repository under
-  `docs/contracts/` (or a future `fixtures/` directory) and versioned.
-- The app copies the fixture it tests against and records the file hash in its slice record.
-- The 25k-card benchmark fixture is synthetic. Never use real user data in either repository.
-
-### Workstream boundary
-
-- Optimizer workstream owns `src/`, `tests/`, `docs/architecture/`, `docs/decisions/`.
-- App workstream owns `apps/api/src/fsrs_cards_api/infrastructure/exam_optimizer/`,
-  `modules/planning/`, `infrastructure/planning/`, and the app manifest.
-- Shared files (`CLAUDE.md`, CI workflows, lockfiles) go through the named integrator.
-- A gate is not passed until both sides have recorded evidence. If one side is blocked, the
-  other stops at the previous gate rather than jumping ahead.
-
 ## Phase 0 — Decisions and prerequisites
 
 | Item | Decision needed | Recommended default |
@@ -91,6 +31,11 @@ the library side; the app copy is authoritative for the adapter side.
 | Test data | Populated library copy | A read-only copy or synthetic fixture; never the live DB |
 
 **Gate 0:** ADRs 0024, 0025, 0026, 0028 accepted; package name chosen; F-01 owner assigned.
+
+**Status 2026-11-22: PASSED.** ADR-0021/0024/0025/0026 accepted; ADR-0027/0028 already
+accepted. Package `fsrs-exam-optimizer` / `fsrs_exam_optimizer` `0.1.0`, `fsrs-full`
+`>=0.4.0,<0.5`. F-01 assigned to the app workstream for a fix in `fsrs_cards`. Evidence:
+[`slices/2026-11-22-TRANSITION-P0-gate0.md`](slices/2026-11-22-TRANSITION-P0-gate0.md).
 
 ## Phase 1 — Build the library offline (SLICE-01–05)
 
@@ -106,6 +51,16 @@ No app changes. Work from synthetic fixtures and the `fsrs-full` parity corpus.
 
 **Gate 1:** the 25k/10-day benchmark runs offline; results carry engine version, seed,
 parameter hash, and snapshot fingerprint; no writes.
+
+**Status 2026-11-22: SLICE-01–05 complete; Gate 1 open.** Package, contracts, FSRS adapter,
+no-review evaluator, greedy baseline, hardened parity, a canonical snapshot/zero-write path, a
+provenance-bearing labeled baseline, and episode-aware attempt budgets exist with 325 passing
+tests. Gate 1 now needs only the offline 25k/10-day benchmark. Evidence:
+[`slices/2026-11-22-SLICE-01-readonly-vertical-slice.md`](slices/2026-11-22-SLICE-01-readonly-vertical-slice.md),
+[`slices/2026-11-22-SLICE-02-parity-hardening.md`](slices/2026-11-22-SLICE-02-parity-hardening.md),
+[`slices/2026-11-22-SLICE-03-snapshot-contract.md`](slices/2026-11-22-SLICE-03-snapshot-contract.md),
+[`slices/2026-11-22-SLICE-04-baseline-result.md`](slices/2026-11-22-SLICE-04-baseline-result.md),
+[`slices/2026-11-22-SLICE-05-budget-accounting.md`](slices/2026-11-22-SLICE-05-budget-accounting.md).
 
 Commands (once the package exists):
 
@@ -204,7 +159,8 @@ library's contracts. Use the ownership register.
 
 ## Immediate next actions
 
-1. Approve SLICE-01 and accept ADRs 0024, 0025, 0026, 0028.
+1. ~~Approve SLICE-01 and accept ADRs 0024, 0025, 0026, 0028.~~ Done at Gate 0 (2026-11-22);
+   ADR-0021 accepted with the package identity.
 2. Create the library `pyproject.toml` with `fsrs-full>=0.4.0,<0.5`.
 3. Implement DTOs, ports, and the FSRS adapter; run parity against 0.4.0.
 4. Implement the no-review evaluator and greedy baseline.

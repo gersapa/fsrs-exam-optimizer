@@ -2,6 +2,17 @@
 
 > Contract examples are **design proposals**, not implemented classes. An engineer should reconcile the exact types and the app's existing FSRS conventions before freezing API v1.
 >
+> **SLICE-01 status (2026-11-22):** `MemorySnapshot`, `CardMemoryState`, `PresetConfig`,
+> `ExamScenario`, `ScheduleResult`, `BaselineForecast`, the typed errors, and
+> `optimize_schedule`/`no_extra_reviews` are implemented in `src/fsrs_exam_optimizer/contracts/`.
+> `MemorySnapshot` also has canonical `to_dict()`/`from_dict()` round-trip serialization at
+> schema `0.1.0` (SLICE-03). `BaselineForecast` carries its own schema, deterministic run ID,
+> explicit `baseline`/`denominator` labels, and full engine/model/parameter/snapshot provenance
+> (SLICE-04). The remaining capabilities (`compare_scenarios`,
+> `find_minimum_workload`, `optimize_new_card_allocation`, `rolling_replan`) are not
+> implemented. Field names in code are additive-safe versions of this proposal; JSON Schema
+> files do not exist yet.
+>
 > **Verified against both siblings on 2026-11-22 (SLICE-00).** The DTOs map to the current
 > schema with four corrections: (1) `deck_id`/`tags` come from the `browser_cards` projection,
 > not `cards`; (2) fuzz is a boolean (`presets.enable_fuzzing`), not a policy enum; (3) user
@@ -57,6 +68,10 @@
 
 ### Planned action is advisory
 A day plan cannot know its exact future successes/failures. It contains **intended actions and contingent/fallback policies**, not a guarantee that every listed card will be reached. On an unexpected failed card, relearning consumes space; lower-priority planned cards may be deferred. Expose this clearly.
+
+A daily plan may list the same card more than once when a simulated learning or relearning
+episode requires a follow-up attempt; actions within a day are ordered chronologically and
+each listed attempt consumes one unit of the budget.
 
 ## Validations and typed errors
 - `InvalidScenario`: exam in past relative to start; conflicting date restrictions; negative/NaN capacity; empty allowed calendar when target positive; bad timezone.

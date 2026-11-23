@@ -28,7 +28,14 @@ same engine interface repeatedly.
 
 ## Status and authority
 
-- **Documentation phase; no implementation, tests, package, or CI exists.**
+- **SLICE-01–05 are complete (2026-11-22):** `fsrs-exam-optimizer` 0.1.0 exists with neutral
+  DTOs, ports, typed errors, the `fsrs_core` adapter, the ADR-0026 no-review evaluator, a
+  deterministic greedy baseline with episode-aware attempt budgets, hardened
+  state/calendar/config parity, a canonical snapshot JSON round-trip, a read-only SQLite path
+  proving zero writes, and a labeled baseline with full provenance. **325 tests pass** (unit 74,
+  contract 22, parity 222, architecture 3, integration 4); ruff and mypy are clean. There is
+  **no CI** and no Monte Carlo engine yet. See
+  [`docs/tasks/slices/`](docs/tasks/slices/README.md).
 - **SLICE-00 interface verification is complete and re-verified (SLICE-00R, 2026-11-22)** at
   the commits above, including `fsrs-full` 0.4.0. See
   [`docs/tasks/slices/2026-11-22-SLICE-00-verification.md`](docs/tasks/slices/2026-11-22-SLICE-00-verification.md)
@@ -67,10 +74,10 @@ Full text, rationale, and links: [`docs/architecture/00_INVARIANTS.md`](docs/arc
 
 ## Public capabilities
 
-`optimize_schedule`, `compare_scenarios`, `find_minimum_workload`,
-`optimize_new_card_allocation`, `rolling_replan` — design-level names, versioned contracts.
-A new-card request without a pool or first-learning model returns
-`unsupported`/`insufficient_data`, never fabricated gains.
+`optimize_schedule` and `no_extra_reviews` are implemented for SLICE-01 (greedy engine only).
+`compare_scenarios`, `find_minimum_workload`, `optimize_new_card_allocation`, and
+`rolling_replan` remain design-level versioned contracts. A new-card request without a pool or
+first-learning model returns `unsupported`/`insufficient_data`, never fabricated gains.
 **Detail:** [`docs/architecture/02_CONTRACTS.md`](docs/architecture/02_CONTRACTS.md).
 
 ## Benchmark
@@ -104,8 +111,17 @@ lowest-RSD, greedy gain/attempt, and Monte Carlo search.
 
 ## Commands
 
-No implementation or CI exists. Planned gates and their exact future commands are maintained
-in [`docs/testing.md`](docs/testing.md). Do not invent or report commands as passing.
+The package exists; there is no CI. Run the local gate from this directory:
+
+```powershell
+uv sync
+uv run ruff check .
+uv run mypy src
+uv run pytest tests/unit tests/contract tests/parity tests/architecture tests/integration
+```
+
+`tests/property` and `tests/statistical` do not exist yet. Report commands exactly as run;
+do not claim unexecuted or future commands as passing.
 
 ## Workflow
 

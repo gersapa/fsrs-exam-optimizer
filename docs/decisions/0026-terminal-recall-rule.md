@@ -1,12 +1,12 @@
 ---
 title: "ADR-0026 — Terminal recall for NEW, LEARNING, and REVIEW states"
-status: "Proposed"
+status: "Accepted"
 date: "2026-11-22"
 ---
 
 # ADR-0026 — Terminal recall for NEW, LEARNING, and REVIEW states
 
-- **Status:** Proposed (needed by SLICE-01)
+- **Status:** Accepted (owner approval, 2026-11-22; needed by SLICE-01)
 - **Date:** 2026-11-22
 
 ## Context

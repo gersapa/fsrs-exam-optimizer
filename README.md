@@ -1,6 +1,11 @@
 # FSRS Exam Optimization Library
 
-**Status:** Specification and design package (22 November 2026). **No optimizer implementation is included.**
+**Status:** SLICE-01–05 implementation (22 November 2026), version `0.1.0`. The read-only
+vertical slice exists: neutral contracts with a canonical snapshot JSON round-trip, the
+`fsrs-core` adapter with hardened parity, a zero-write read-only integration path, the
+no-extra-review evaluator with a labeled, provenance-bearing baseline result, and a
+deterministic greedy baseline whose attempt budgets include simulated learning/relearning
+follow-ups. Monte Carlo search and orchestration are not implemented yet.
 
 A standalone planning library that uses existing FSRS-6 memory state and review observations to recommend reviews under exam-preparation constraints. It supports one replaceable scheduling-engine contract and several user-facing questions: maximum expected exam recall, minimum worthwhile workload, scenario comparison, new-card allocation, and rolling replanning.
 
@@ -25,6 +30,9 @@ Both siblings are read-only. The library never writes to their data or reimpleme
 
 ```text
 CLAUDE.md                    agent operating contract
+pyproject.toml, uv.lock      package manifest and locked environment
+src/fsrs_exam_optimizer/     contracts, ports, domain, adapters, evaluation, optimizers
+tests/                       unit, contract, parity, architecture
 docs/SDLC-GOVERNANCE.md      process authority
 docs/PROJECT-INITIALIZATION-REPORT.md  dated baseline audit
 docs/product/                product brief and requirements
@@ -34,6 +42,18 @@ docs/tasks/                  roadmap, ownership, handoff, slice records
 docs/contracts/              contract assets and illustrative payloads
 docs/reference/              historical audit and process playbook
 ```
+
+## Quick start
+
+```powershell
+uv sync
+uv run ruff check .
+uv run mypy src
+uv run pytest tests/unit tests/contract tests/parity tests/architecture tests/integration
+```
+
+Python 3.11 is pinned in `.python-version`; `fsrs-full` is resolved from the local sibling
+checkout (`../Kuremo/fsrs-full`, `>=0.4.0,<0.5`).
 
 ## Example
 
