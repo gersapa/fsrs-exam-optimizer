@@ -78,6 +78,10 @@ a valid result.
 - Target dataset: 25k eligible cards, 10 allowed days, 500 attempts/day, varied preset and learning states.
 - Benchmark separate costs: extraction, model inference, candidate scoring, trajectory simulation, policy search, terminal aggregation and serialization.
 - Evaluate 100/1k/10k trajectories or realistic compute budgets, with actual timing and memory use; set performance SLOs only after measurements.
+- **Measured 2026-11-23 (Python allocation only, `tracemalloc`):** Gate-1 greedy 25k peak
+  113.4 MiB; GATE-1B four-policy 25k one-rollout memory proxy 55.6 MiB. Native Rust memory is
+  outside `tracemalloc`'s view, so these are floors, not total process memory. GATE-1B timing
+  remains environment-sensitive: the staggered case hit its 600 s guard at 741.4 s under load.
 - Test cancellation/checkpointing at app worker layer, stale fingerprint detection and safe result discard.
 - Large snapshots extracted by chunks; no DB access per simulated review; OS/CPU resource usage bounded.
 

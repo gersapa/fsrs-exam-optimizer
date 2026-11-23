@@ -7,7 +7,7 @@ date: "2026-11-22"
 
 # Slice roadmap
 
-**Baseline:** repository after SLICE-12B (2026-11-23).
+**Baseline:** repository after GATE-1B-MEMORY (2026-11-23).
 `fsrs_cards` is pinned at `37ba588`; the current checkout is `7ac9307` (exam_revision retired,
 advisory optimizer integration committed) with one untracked workspace file. APP-PIN-01B
 re-verified the adapter and advisory plan flow, but a pin correction still requires owner
@@ -21,10 +21,11 @@ live/plan-aware queue mode. The detailed plan is
 [`four-policy-implementation-plan.md`](four-policy-implementation-plan.md).
 Real calibration (SLICE-07B) remains blocked on reset-safe history.
 **Active workstreams:** ADR decisions (owner review, one at a time).
-**Last evidence:** SLICE-12B
-([`slices/2026-11-23-SLICE-12B-ledger-schema.md`](slices/2026-11-23-SLICE-12B-ledger-schema.md)):
-the persisted `ProgressLedger` now has a JSON Schema and a validated example, completing the
-six core payload schemas. 521 non-performance tests pass. The app-side F-01 fix remains open.
+**Last evidence:** GATE-1B-MEMORY
+([`slices/2026-11-23-GATE-1B-memory.md`](slices/2026-11-23-GATE-1B-memory.md)):
+the four-policy GATE-1B workload measured 55.6 MiB peak Python allocation in a one-rollout
+proxy; 521 non-performance tests pass, and the memory test passed in isolation. The staggered
+timing guard remains environment-sensitive.
 
 ## Milestones
 
@@ -79,6 +80,7 @@ six core payload schemas. 521 non-performance tests pass. The app-side F-01 fix 
 | SLICE-12A | Add the `BaselineForecast` schema and example; complete the public result schemas | NFR-MAINT-001, 02_CONTRACTS | **Complete (2026-11-23)** |
 | SLICE-13 | Canonical observation ordering and reset-episode segmentation (F-10 guardrail) | F-10, ADR-0003, REQ-BEH-001 | **Complete (2026-11-23)**; the app-side F-01 fix remains open |
 | SLICE-12B | Add the `ProgressLedger` schema and example; cover the persisted orchestration contract | NFR-MAINT-001, ADR-0030 | **Complete (2026-11-23)** |
+| GATE-1B-MEMORY | Measure the GATE-1B four-policy Python memory envelope | ADR-0018, NFR-PERF-001 | **Complete (2026-11-23)**; 55.6 MiB one-rollout proxy |
 | SIBLING-FUZZ-REQUEST | Request a seedable fuzz draw from `fsrs-full` to unblock the ADR-0012 sensitivity preview | ADR-0012 | **Proposed (2026-11-23); awaiting sibling owner** |
 
 ## Transition
@@ -166,7 +168,8 @@ uv run pytest tests/performance -m slow
 uv run pytest tests/performance/test_four_policy_benchmark.py -m gate1b
 ```
 
-Per-slice gate: 521 passed. Performance: 6. GATE-1B: 1 passed, 1 failed on the staggered
-case's 600 s wall-clock guard (741.4 s) with policy numbers identical to the recorded run;
-the legacy case passed in 219.1 s. Historical GATE-1B timing remains 391.7 s primary / 207.6 s
-legacy. Records of completed slices are appended to [`slices/`](slices/README.md).
+Per-slice gate: 521 passed. Performance: 6 slow. GATE-1B: the one-rollout memory test passed
+(55.6 MiB); in the last full re-run the legacy case passed and the staggered case failed its
+600 s wall-clock guard at 741.4 s with identical policy numbers. Historical GATE-1B timing
+remains 391.7 s primary / 207.6 s legacy. Records of completed slices are appended to
+[`slices/`](slices/README.md).

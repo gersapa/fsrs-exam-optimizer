@@ -154,6 +154,7 @@ entry point.
 | [tasks/slices/2026-11-23-SLICE-12A-baseline-schema.md](tasks/slices/2026-11-23-SLICE-12A-baseline-schema.md) | BaselineForecast schema and example |
 | [tasks/slices/2026-11-23-SLICE-13-f10-observations.md](tasks/slices/2026-11-23-SLICE-13-f10-observations.md) | F-10 observation ordering and reset episodes |
 | [tasks/slices/2026-11-23-SLICE-12B-ledger-schema.md](tasks/slices/2026-11-23-SLICE-12B-ledger-schema.md) | ProgressLedger schema and example |
+| [tasks/slices/2026-11-23-GATE-1B-memory.md](tasks/slices/2026-11-23-GATE-1B-memory.md) | GATE-1B four-policy memory measurement |
 
 ## Contracts
 
