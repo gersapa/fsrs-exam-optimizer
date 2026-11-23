@@ -77,6 +77,7 @@ are active; all four contract examples were regenerated from current code and va
 | ADR-0018-IMPLEMENTATION | Work-unit budget plus optional app-configured time guard, with partial-result labels | ADR-0018, REQ-REP-001 | **Complete (2026-11-23)** |
 | EVIDENCE-01 | Close F-11 (dual retrievability parity) and measure the Gate-1 25k Python memory envelope | ADR-0003, NFR-PERF-001 | **Complete (2026-11-23)** |
 | SLICE-12 | JSON Schema assets for the four core v1 DTOs; regenerate and validate the contract examples | NFR-MAINT-001, 02_CONTRACTS | **Complete (2026-11-23)**; `BaselineForecast` schema is a future increment |
+| SIBLING-FUZZ-REQUEST | Request a seedable fuzz draw from `fsrs-full` to unblock the ADR-0012 sensitivity preview | ADR-0012 | **Proposed (2026-11-23); awaiting sibling owner** |
 
 ## Transition
 
@@ -147,7 +148,10 @@ ADR-0016 (no new cards), ADR-0017 (equal weights; explicit weights future), ADR-
 fallback; per-user fitting deferred), ADR-0020 (staged validation evidence), and ADR-0022
 (disclosed study-day exam-time resolution). Deferred follow-ups are tracked as future slices,
 not open decisions. None blocks POLICY-01..04 or the read-only adapter; live SLICE-11 remains
-app-owned and gated on the re-pin, F-01, and an app workstream.
+app-owned and gated on the re-pin, F-01, and an app workstream. The ADR-0012 fuzz sensitivity
+preview is blocked on a small sibling change documented in
+[`fsrs-full-fuzz-draw-request.md`](fsrs-full-fuzz-draw-request.md): `fsrs-full` already supports
+an injected draw natively but does not expose it through the public Python engine.
 
 ## Verification baseline
 
