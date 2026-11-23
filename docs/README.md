@@ -169,6 +169,7 @@ entry point.
 | [tasks/slices/2026-11-23-SLICE-17-packaging.md](tasks/slices/2026-11-23-SLICE-17-packaging.md) | Release packaging and metadata |
 | [tasks/slices/2026-11-23-GATE-1B-release-run.md](tasks/slices/2026-11-23-GATE-1B-release-run.md) | Clean GATE-1B timing and five-rollout memory |
 | [tasks/slices/2026-11-23-SLICE-18-budget-properties.md](tasks/slices/2026-11-23-SLICE-18-budget-properties.md) | Budget property invariants |
+| [tasks/slices/2026-11-23-DOC-TRUTH-PASS-02.md](tasks/slices/2026-11-23-DOC-TRUTH-PASS-02.md) | Current-state documentation reconciliation |
 | [tasks/slices/2026-11-23-APP-PIN-01C-pin-correction.md](tasks/slices/2026-11-23-APP-PIN-01C-pin-correction.md) | App pin corrected to `146c671` |
 | [tasks/slices/2026-11-23-APP-PIN-01D-f01-pin-correction.md](tasks/slices/2026-11-23-APP-PIN-01D-f01-pin-correction.md) | App pin corrected to `c3781ed`; F-01 resolved |
 

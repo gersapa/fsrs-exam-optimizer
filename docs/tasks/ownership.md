@@ -23,9 +23,7 @@ One workstream works one bounded slice. Overlapping owned write paths are invali
 
 ## Active workstreams
 
-| Workstream | Slice | Owned paths | Shared files needed | Integrator | Scoped verification |
-|---|---|---|---|---|---|
-| ADR decisions and objective weighting | ADR-DECISIONS-01 | `docs/decisions/`, `docs/tasks/slices/`, `src/fsrs_exam_optimizer/optimizers/greedy.py`, `src/fsrs_exam_optimizer/policies/greedy_gain.py`, `src/fsrs_exam_optimizer/policies/regular_fsrs.py`, `src/fsrs_exam_optimizer/simulation/events.py`, `tests/unit/` | `CLAUDE.md`, `docs/README.md`, `docs/decisions/README.md`, `docs/tasks/slice-roadmap.md`, `docs/testing.md`, `docs/SDLC-GOVERNANCE.md`, `docs/tasks/transition-plan.md`, `docs/architecture/02_CONTRACTS.md`, `src/fsrs_exam_optimizer/api.py` | Owner (user) | `uv run pytest tests/unit tests/contract tests/parity tests/integration tests/property tests/statistical -q` |
+**None.** ADR-DECISIONS-01 through -04 are complete; no optimizer workstream is active.
 
 ## Integrator-owned paths (shared)
 
