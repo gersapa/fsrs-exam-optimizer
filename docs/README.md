@@ -122,6 +122,7 @@ entry point.
 | [tasks/slices/2026-11-22-POLICY-04-full-optimized.md](tasks/slices/2026-11-22-POLICY-04-full-optimized.md) | POLICY-04 Policy D and comparison evidence |
 | [tasks/slices/2026-11-23-GATE-1B-four-policy-benchmark.md](tasks/slices/2026-11-23-GATE-1B-four-policy-benchmark.md) | GATE-1B four-policy benchmark evidence |
 | [tasks/slices/2026-11-23-SLICE-08-monte-carlo.md](tasks/slices/2026-11-23-SLICE-08-monte-carlo.md) | SLICE-08 Monte Carlo Policy D evidence |
+| [tasks/slices/2026-11-23-SLICE-07A-synthetic-calibration.md](tasks/slices/2026-11-23-SLICE-07A-synthetic-calibration.md) | SLICE-07A synthetic calibration evidence |
 
 ## Contracts
 

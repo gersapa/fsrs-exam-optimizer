@@ -1,0 +1,201 @@
+"""Behavior-model contracts: observations and calibration reports.
+
+These DTOs carry no application ORM types. The calibration label is declared by
+the caller; the fitter refuses real-history fits until SLICE-07B gates them.
+"""
+
+from __future__ import annotations
+
+import math
+from collections.abc import Mapping
+from dataclasses import dataclass
+from datetime import date, datetime
+from enum import StrEnum
+from types import MappingProxyType
+from typing import Literal
+
+from ..contracts.errors import InvalidScenario
+from ..contracts.models import CardState, Rating
+
+CALIBRATION_SCHEMA_VERSION = "0.1.0"
+
+
+class CalibrationLabel(StrEnum):
+    SYNTHETIC = "synthetic_calibration"
+    PERSONALIZED = "personalized_calibration"
+    FALLBACK = "fallback"
+
+
+@dataclass(frozen=True, slots=True)
+class ReviewObservation:
+    """One historical review used for model fitting or calibration."""
+
+    card_id: str
+    review_time: datetime
+    study_day: date
+    rating: Rating
+    state_before: CardState
+    state_after: CardState
+    step_before: int | None = None
+    step_after: int | None = None
+    stability_before: float | None = None
+    stability_after: float | None = None
+    difficulty_before: float | None = None
+    difficulty_after: float | None = None
+    elapsed_study_days: int = 0
+    elapsed_engine_days: int = 0
+    scheduled_interval_days: int | None = None
+    scheduled_interval_seconds: int | None = None
+    duration_ms: int | None = None
+    preset_version: int | None = None
+    parameters_hash: str | None = None
+    effective_desired_retention: float | None = None
+    timezone: str | None = None
+    day_start_hour: int | None = None
+    source_kind: str | None = None
+
+    def __post_init__(self) -> None:
+        if not self.card_id.strip():
+            raise InvalidScenario("card_id must not be empty")
+        if self.review_time.tzinfo is None or self.review_time.utcoffset() is None:
+            raise InvalidScenario("review_time must be timezone-aware")
+        if self.elapsed_study_days < 0 or self.elapsed_engine_days < 0:
+            raise InvalidScenario("elapsed days must be non-negative")
+        for name in (
+            "scheduled_interval_days",
+            "scheduled_interval_seconds",
+            "duration_ms",
+            "preset_version",
+        ):
+            value = getattr(self, name)
+            if value is not None and value < 0:
+                raise InvalidScenario(f"{name} must be non-negative")
+        if self.effective_desired_retention is not None and not (
+            0 < self.effective_desired_retention < 1
+        ):
+            raise InvalidScenario("effective_desired_retention must be between 0 and 1")
+        if self.day_start_hour is not None and not 0 <= self.day_start_hour <= 23:
+            raise InvalidScenario("day_start_hour must be between 0 and 23")
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "card_id": self.card_id,
+            "review_time": self.review_time.isoformat(),
+            "study_day": self.study_day.isoformat(),
+            "rating": self.rating.name,
+            "state_before": self.state_before.name,
+            "state_after": self.state_after.name,
+            "step_before": self.step_before,
+            "step_after": self.step_after,
+            "stability_before": self.stability_before,
+            "stability_after": self.stability_after,
+            "difficulty_before": self.difficulty_before,
+            "difficulty_after": self.difficulty_after,
+            "elapsed_study_days": self.elapsed_study_days,
+            "elapsed_engine_days": self.elapsed_engine_days,
+            "scheduled_interval_days": self.scheduled_interval_days,
+            "scheduled_interval_seconds": self.scheduled_interval_seconds,
+            "duration_ms": self.duration_ms,
+            "preset_version": self.preset_version,
+            "parameters_hash": self.parameters_hash,
+            "effective_desired_retention": self.effective_desired_retention,
+            "timezone": self.timezone,
+            "day_start_hour": self.day_start_hour,
+            "source_kind": self.source_kind,
+        }
+
+
+@dataclass(frozen=True, slots=True)
+class CalibrationBin:
+    """One reliability bin for the binary Again probability."""
+
+    index: int
+    lower: float
+    upper: float
+    count: int
+    mean_predicted: float
+    observed_frequency: float
+
+    def __post_init__(self) -> None:
+        if self.index < 0 or not 0 <= self.lower <= self.upper <= 1:
+            raise InvalidScenario("invalid calibration bin bounds")
+        if self.count < 0:
+            raise InvalidScenario("calibration bin count must be non-negative")
+        if not 0 <= self.mean_predicted <= 1 or not 0 <= self.observed_frequency <= 1:
+            raise InvalidScenario("calibration frequencies must be between 0 and 1")
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "index": self.index,
+            "lower": self.lower,
+            "upper": self.upper,
+            "count": self.count,
+            "mean_predicted": self.mean_predicted,
+            "observed_frequency": self.observed_frequency,
+        }
+
+
+@dataclass(frozen=True, slots=True)
+class CalibrationReport:
+    """Held-out calibration metrics for a fitted grade model."""
+
+    label: CalibrationLabel
+    source: Literal["synthetic", "real"]
+    personalized: bool
+    model_id: str
+    model_version: str
+    artifact_hash: str
+    train_count: int
+    validation_count: int
+    test_count: int
+    validation_log_loss: float
+    validation_brier: float
+    test_log_loss: float
+    test_brier: float
+    bins: tuple[CalibrationBin, ...]
+    coverage_by_state: Mapping[str, int]
+    warnings: tuple[str, ...] = ()
+    schema_version: str = CALIBRATION_SCHEMA_VERSION
+
+    def __post_init__(self) -> None:
+        if min(self.train_count, self.validation_count, self.test_count) < 0:
+            raise InvalidScenario("split counts must be non-negative")
+        for name in ("validation_log_loss", "validation_brier", "test_log_loss", "test_brier"):
+            value = float(getattr(self, name))
+            if not math.isfinite(value):
+                raise InvalidScenario(f"{name} must be finite")
+        object.__setattr__(self, "bins", tuple(self.bins))
+        object.__setattr__(
+            self, "coverage_by_state", MappingProxyType(dict(self.coverage_by_state))
+        )
+        object.__setattr__(self, "warnings", tuple(self.warnings))
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "schema_version": self.schema_version,
+            "label": self.label.value,
+            "source": self.source,
+            "personalized": self.personalized,
+            "model_id": self.model_id,
+            "model_version": self.model_version,
+            "artifact_hash": self.artifact_hash,
+            "train_count": self.train_count,
+            "validation_count": self.validation_count,
+            "test_count": self.test_count,
+            "validation_log_loss": self.validation_log_loss,
+            "validation_brier": self.validation_brier,
+            "test_log_loss": self.test_log_loss,
+            "test_brier": self.test_brier,
+            "bins": [item.to_dict() for item in self.bins],
+            "coverage_by_state": dict(sorted(self.coverage_by_state.items())),
+            "warnings": list(self.warnings),
+        }
+
+
+__all__ = [
+    "CALIBRATION_SCHEMA_VERSION",
+    "CalibrationBin",
+    "CalibrationLabel",
+    "CalibrationReport",
+    "ReviewObservation",
+]

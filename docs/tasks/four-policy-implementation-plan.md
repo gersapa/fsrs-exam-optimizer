@@ -13,24 +13,22 @@ date: "2026-11-22"
 working components. It is the execution detail behind
 [`slice-roadmap.md`](slice-roadmap.md) and [`transition-plan.md`](transition-plan.md).
 
-**Status.** Specifications and docs are reconciled; POLICY-01..04, GATE-1B, and SLICE-08 are
-complete. Real calibration (SLICE-07B) and orchestration remain.
+**Status.** Specifications and docs are reconciled; POLICY-01..04, GATE-1B, SLICE-08, and
+SLICE-07A are complete. Real calibration (07B) and orchestration remain.
 
 ## 1. Verified current state
 
 | Implemented | Specified, missing |
 |---|---|
-| Neutral DTOs/errors, snapshot JSON round-trip | Calibration pipeline (SLICE-07A/07B) |
+| Neutral DTOs/errors, snapshot JSON round-trip | Real calibration (SLICE-07B, blocked) |
 | `optimize_schedule` (greedy and Monte Carlo), `no_extra_reviews` | JSON Schemas |
 | FSRS adapter with parity; fuzz forced off | — |
 | Policy A evaluator (`no_extra_reviews`) | — |
 | Event simulator, policy/grade ports, fallback grade model | — |
-| POLICY-01 IDs, aliases, comparison DTOs, five deltas, `compare_policies` | — |
-| POLICY-02 `REGULAR_FSRS`, policy view/index, multi-rollout aggregation | — |
-| POLICY-03 `FSRS_PLUS_OPTIMIZED`, online gain shortlist, no displacement | — |
-| POLICY-04 `FULLY_OPTIMIZED`, default four-policy comparison, statistical layer | — |
+| POLICY-01..04 and five-delta comparison | — |
 | GATE-1B paired four-policy 25k benchmark evidence | — |
-| SLICE-08 bounded Monte Carlo Policy D with separated search/evaluation seeds | — |
+| SLICE-08 bounded Monte Carlo Policy D | — |
+| SLICE-07A synthetic calibration pipeline and artifact | — |
 
 **Verified drift (2026-11-22):**
 
@@ -189,15 +187,13 @@ D 22,328.85; primary `E_D−E_B` +391.83 [383.66, 400.01], 251.7 s. The legacy a
 one rollout is structural only. Limitations: synthetic data, uncalibrated grade model, greedy
 Policy D, five-rollout pilot compute budget, no memory measurement.
 
-### SLICE-07A — Synthetic calibration pipeline validation (parallel after POLICY-01)
+### SLICE-07A — Synthetic calibration pipeline validation (COMPLETE)
 
-- **Objective:** Build the calibration pipeline without pretending to fit the user: observations,
-  chronological splits, Brier/log-loss/reliability/coverage, artifacts, fitted `GradeModel`.
-- **Files:** `contracts/models.py` (`ReviewObservation`, `CalibrationReport`), new `behavior/`,
-  fitted-model factory in `adapters/grade_model.py`, unit/statistical tests.
-- **Acceptance:** recovers known synthetic probabilities within tolerance; labels
-  `synthetic_calibration`/`not_personalized`; injectable into comparisons without API change.
-- **Gate:** real fit (SLICE-07B) only after F-01 and a populated read-only DB; ADR-0019/0020.
+Implemented 2026-11-23; evidence in
+[`slices/2026-11-23-SLICE-07A-synthetic-calibration.md`](slices/2026-11-23-SLICE-07A-synthetic-calibration.md).
+It adds `ReviewObservation`, chronological splits, a smoothed state/step grade fit, held-out
+log-loss/Brier/reliability metrics, artifact round-trip, and explicit synthetic-only labelling.
+`source="real"` is refused until SLICE-07B.
 
 ### SLICE-08 — Monte Carlo policy search for `FULLY_OPTIMIZED` (COMPLETE)
 
@@ -288,8 +284,8 @@ SLICE-07A may run after POLICY-01; SLICE-07B waits for F-01 and data.
 
 ## 7. Immediate next actions
 
-1. Start SLICE-07A: synthetic calibration pipeline validation, explicitly labelled
-   `synthetic_calibration` / `not_personalized`.
+1. Start SLICE-09: policy-aware scenarios, workload frontier, and allocation; make the
+   primary comparison `E_D − E_B` with named denominators.
 2. Run APP-PIN-01 in parallel before any app adapter work.
 3. Keep D1-B (fuller app fidelity) and D3-B (keyed CRN) deferred as documented; revisit only on
    the triggers in §2.1.

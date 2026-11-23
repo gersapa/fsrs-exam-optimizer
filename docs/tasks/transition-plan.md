@@ -81,9 +81,10 @@ Execution detail: [`four-policy-implementation-plan.md`](four-policy-implementat
 | POLICY-04 | `FULLY_OPTIMIZED` greedy adapter + end-to-end `compare_policies` | All four same snapshot; five deltas |
 | GATE-1B | 25k/10-day four-policy benchmark, paired seeds, uncertainty | Capacity allowed/used reported; D may lose |
 
-**Status 2026-11-23:** POLICY-01..04, GATE-1B, and SLICE-08 complete; all four policies and five
-comparisons are implemented. Policy D is a bounded Monte Carlo search; GATE-1B primary
-`E_D−E_B` +391.83 [383.66, 400.01]. Real calibration and orchestration remain.
+**Status 2026-11-23:** POLICY-01..04, GATE-1B, SLICE-08, and SLICE-07A complete. All four
+policies and five comparisons are implemented; Policy D is bounded Monte Carlo; the
+calibration pipeline is validated on synthetic data only. GATE-1B primary `E_D−E_B` +391.83
+[383.66, 400.01]. Orchestration and real calibration remain.
 
 Commands (once the package exists):
 

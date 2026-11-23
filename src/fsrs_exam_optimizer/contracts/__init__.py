@@ -1,5 +1,12 @@
 """Public contracts: neutral DTOs and typed errors."""
 
+from .behavior import (
+    CALIBRATION_SCHEMA_VERSION,
+    CalibrationBin,
+    CalibrationLabel,
+    CalibrationReport,
+    ReviewObservation,
+)
 from .errors import (
     ExamOptimizerError,
     InfeasibleTarget,
@@ -50,10 +57,14 @@ from .policy_ids import normalize_policies, normalize_policy_id
 
 __all__ = [
     "ALL_POLICIES",
+    "CALIBRATION_SCHEMA_VERSION",
     "COMPARISON_NAMES",
     "POLICY_SCHEMA_VERSION",
     "SCHEMA_VERSION",
     "BaselineForecast",
+    "CalibrationBin",
+    "CalibrationLabel",
+    "CalibrationReport",
     "CardMemoryState",
     "CardState",
     "ComparisonName",
@@ -82,6 +93,7 @@ __all__ = [
     "PresetConfig",
     "Rating",
     "Replanning",
+    "ReviewObservation",
     "ScheduleResult",
     "ScheduleStatus",
     "Scope",
