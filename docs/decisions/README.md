@@ -27,7 +27,7 @@ only as provenance.
 | ID | Decision | Status |
 |---|---|---|
 | [ADR-0011](0011-baseline-definitions.md) | Baseline definitions | Superseded by ADR-0029 |
-| [ADR-0012](0012-scheduling-fuzz.md) | Scheduling fuzz | Open |
+| [ADR-0012](0012-scheduling-fuzz.md) | Scheduling fuzz | Open — options proposal added 2026-11-23; deterministic-off remains the default |
 | [ADR-0013](0013-live-submission-mode.md) | Real submission mode and budget authority | Open — options proposal added 2026-11-23; decision required |
 | [ADR-0014](0014-replan-cadence.md) | Replan cadence | Open — options proposal added 2026-11-23; decision required |
 | [ADR-0015](0015-time-budget-admission.md) | Time-budget admission | Open — options proposal added 2026-11-23; decision required |
