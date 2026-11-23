@@ -1,0 +1,321 @@
+"""Pure event simulator: sampled grades over the authoritative memory model.
+
+The simulator owns no storage and mutates only cloned DTO state. It drives one
+policy forward through allowed study days, executes sampled ratings, carries
+learning/relearning obligations (deferring them across blackouts or exhausted
+caps), and reports terminal recall plus realized attempt usage.
+"""
+
+from __future__ import annotations
+
+import heapq
+import json
+import random
+from collections.abc import Mapping
+from dataclasses import dataclass
+from datetime import date, datetime
+from hashlib import sha256
+
+from ..contracts.errors import InvalidScenario, UnsupportedCapability
+from ..contracts.models import (
+    CardMemoryState,
+    CardState,
+    ExamScenario,
+    MemorySnapshot,
+    Rating,
+    ScheduleStatus,
+    SimulationResult,
+)
+from ..domain import (
+    card_after,
+    card_weight,
+    daily_cap,
+    effective_study_days,
+    eligible_cards,
+    terminal_recall,
+)
+from ..ports.calendar import CalendarPort
+from ..ports.grades import GradeModel
+from ..ports.memory import MemoryModel
+from ..ports.policy import Policy, PolicyContext
+from ..version import __version__
+
+ENGINE_ID = "event_simulator_v1"
+RATING_ORDER = (Rating.AGAIN, Rating.HARD, Rating.GOOD, Rating.EASY)
+
+
+def _sample(probabilities: Mapping[Rating, float], rng: random.Random) -> Rating:
+    try:
+        values = [float(probabilities[rating]) for rating in RATING_ORDER]
+    except KeyError as exc:
+        raise InvalidScenario("grade model omitted a rating probability") from exc
+    if any(value < 0 for value in values):
+        raise InvalidScenario("grade model returned a negative probability")
+    total = sum(values)
+    if total <= 0.0:
+        raise InvalidScenario("grade model returned zero total probability")
+    cutoff = rng.random() * total
+    cumulative = 0.0
+    for rating, value in zip(RATING_ORDER, values, strict=True):
+        cumulative += value
+        if cutoff < cumulative:
+            return rating
+    return RATING_ORDER[-1]
+
+
+def _require_supported(scenario: ExamScenario) -> None:
+    if scenario.new_card_policy.mode != "none":
+        raise UnsupportedCapability(
+            "the simulator does not implement new-card introduction; no candidate "
+            "pool or first-learning model is available"
+        )
+    if scenario.daily_time_cap_seconds is not None or scenario.total_time_cap_seconds is not None:
+        raise UnsupportedCapability(
+            "time caps require a review-duration model; the simulator does not "
+            "implement one"
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class _Obligation:
+    due: datetime
+    card_id: str
+
+    def __lt__(self, other: _Obligation) -> bool:  # heap tie-break without UUIDs
+        return (self.due, self.card_id) < (other.due, other.card_id)
+
+
+class EventSimulator:
+    """One-policy, one-path stochastic simulation."""
+
+    engine_id = ENGINE_ID
+    engine_version = __version__
+
+    def __init__(
+        self,
+        memory_model: MemoryModel,
+        grade_model: GradeModel,
+        calendar: CalendarPort,
+    ) -> None:
+        self._memory = memory_model
+        self._grades = grade_model
+        self._calendar = calendar
+
+    def simulate(
+        self,
+        snapshot: MemorySnapshot,
+        scenario: ExamScenario,
+        policy: Policy,
+        *,
+        seed: int,
+    ) -> SimulationResult:
+        _require_supported(scenario)
+        days = effective_study_days(scenario, self._calendar)
+        cards = eligible_cards(snapshot, scenario)
+        presets = snapshot.presets
+        states: dict[str, CardMemoryState] = {card.card_id: card for card in cards}
+        previous: dict[str, Rating] = {}
+        grade_counts: dict[str, int] = {rating.name: 0 for rating in RATING_ORDER}
+        attempts_by_day: dict[date, int] = {}
+        obligations: list[_Obligation] = []
+        rng = random.Random(seed)
+        total_remaining = scenario.total_attempt_cap
+
+        def has_capacity(remaining_today: int | None) -> bool:
+            if total_remaining is not None and total_remaining <= 0:
+                return False
+            return remaining_today is None or remaining_today > 0
+
+        for day in days:
+            day_start = self._calendar.day_start(day)
+            if day_start < scenario.plan_start_at:
+                day_start = scenario.plan_start_at
+            remaining_today = daily_cap(scenario, day)
+            used_today = 0
+
+            def attempt(card_id: str, at: datetime) -> None:
+                nonlocal used_today, total_remaining, remaining_today
+                card = states[card_id]
+                preset = presets[card.preset_id]
+                probabilities = self._grades.probabilities(
+                    card,
+                    at,
+                    preset,
+                    self._memory,
+                    previous.get(card_id),
+                )
+                rating = _sample(probabilities, rng)
+                transition = self._memory.review(card, rating, at, preset)
+                states[card_id] = card_after(card, at, transition)
+                previous[card_id] = rating
+                grade_counts[rating.name] += 1
+                used_today += 1
+                if remaining_today is not None:
+                    remaining_today -= 1
+                if total_remaining is not None:
+                    total_remaining -= 1
+                if transition.state_after in (CardState.LEARNING, CardState.RELEARNING):
+                    if transition.due_at < scenario.exam_at:
+                        heapq.heappush(
+                            obligations,
+                            _Obligation(due=transition.due_at, card_id=card_id),
+                        )
+
+            # 1. Overdue learning/relearning obligations, submitted at day start.
+            while has_capacity(remaining_today) and obligations:
+                obligation = obligations[0]
+                if obligation.due > day_start:
+                    break
+                heapq.heappop(obligations)
+                if obligation.due >= scenario.exam_at:
+                    continue
+                attempt(obligation.card_id, day_start)
+
+            # 2. Policy-selected extra reviews, all at the day-start instant.
+            refused: set[str] = set()
+            while has_capacity(remaining_today):
+                pending = {obligation.card_id for obligation in obligations}
+                candidates = tuple(
+                    sorted(
+                        card_id
+                        for card_id, card in states.items()
+                        if card.state is not CardState.NEW
+                        and card_id not in refused
+                        and card_id not in pending
+                        and (
+                            card.last_review_at is None
+                            or day_start > card.last_review_at
+                        )
+                    )
+                )
+                if not candidates:
+                    break
+                context = PolicyContext(
+                    now=day_start,
+                    study_day=day,
+                    eligible_card_ids=candidates,
+                    remaining_today=remaining_today,
+                    remaining_total=total_remaining,
+                )
+                chosen = policy.choose(context)
+                if chosen is None:
+                    break
+                if chosen not in states:
+                    raise InvalidScenario(f"policy selected unknown card {chosen!r}")
+                if chosen not in candidates:
+                    if chosen in refused:
+                        break
+                    refused.add(chosen)
+                    continue
+                attempt(chosen, day_start)
+
+            # 3. Obligations that fall later on this same study day.
+            while has_capacity(remaining_today) and obligations:
+                obligation = obligations[0]
+                due_day = self._calendar.study_day(obligation.due)
+                if due_day > day:
+                    break
+                heapq.heappop(obligations)
+                at = obligation.due if due_day == day else day_start
+                if at >= scenario.exam_at:
+                    continue
+                attempt(obligation.card_id, at)
+
+            if used_today:
+                attempts_by_day[day] = used_today
+            if total_remaining is not None and total_remaining <= 0:
+                break
+
+        per_card: dict[str, float] = {}
+        weighted = 0.0
+        unweighted = 0.0
+        unlearned = 0
+        incomplete = 0
+        for card in cards:
+            final = states[card.card_id]
+            preset = presets[card.preset_id]
+            value = terminal_recall(final, scenario.exam_at, preset, self._memory)
+            per_card[card.card_id] = value
+            unweighted += value
+            weighted += value * card_weight(card, scenario)
+            if final.state is CardState.NEW:
+                unlearned += 1
+            elif final.state in (CardState.LEARNING, CardState.RELEARNING):
+                incomplete += 1
+        eligible = len(cards)
+
+        warnings = [
+            "uncalibrated_grade_model: probabilities come from the generic fsrs "
+            "6.6.2 simulation profile, not from this user's history (SLICE-07).",
+            "single_path: one sampled outcome path; this is not an expected value "
+            "or a confidence interval.",
+            "new_cards: NEW cards are never introduced and contribute 0.0.",
+        ]
+        if incomplete:
+            warnings.append(
+                f"incomplete_learning: {incomplete} card(s) remain in "
+                "LEARNING/RELEARNING at the exam."
+            )
+        if not days:
+            warnings.append("no_allowed_study_days: no usable study day before the exam.")
+
+        snapshot_fingerprint = snapshot.fingerprint()
+        run_id = _run_id(
+            snapshot_fingerprint=snapshot_fingerprint,
+            scenario=scenario,
+            seed=seed,
+            grade_model=self._grades,
+            memory_version=self._memory.engine_version,
+            policy_id=policy.policy_id,
+        )
+        return SimulationResult(
+            run_id=run_id,
+            scenario_id=scenario.scenario_id,
+            snapshot_fingerprint=snapshot_fingerprint,
+            seed=seed,
+            status=ScheduleStatus.FEASIBLE,
+            engine_id=self.engine_id,
+            engine_version=self.engine_version,
+            memory_model_id=self._memory.engine_id,
+            memory_model_version=self._memory.engine_version,
+            grade_model_id=self._grades.model_id,
+            grade_model_version=self._grades.model_version,
+            policy_id=policy.policy_id,
+            weighted_recall=weighted,
+            unweighted_recall=unweighted,
+            mean_terminal_recall=(unweighted / eligible if eligible else 0.0),
+            eligible_cards=eligible,
+            unlearned_cards=unlearned,
+            incomplete_learning_cards=incomplete,
+            total_attempts=sum(attempts_by_day.values()),
+            attempts_by_day=attempts_by_day,
+            grade_counts=grade_counts,
+            per_card_recall=per_card,
+            warnings=tuple(warnings),
+        )
+
+
+def _run_id(
+    *,
+    snapshot_fingerprint: str,
+    scenario: ExamScenario,
+    seed: int,
+    grade_model: GradeModel,
+    memory_version: str,
+    policy_id: str,
+) -> str:
+    payload = json.dumps(
+        {
+            "snapshot": snapshot_fingerprint,
+            "scenario": scenario.to_dict(),
+            "seed": seed,
+            "engine": [ENGINE_ID, __version__],
+            "memory": ["fsrs_core", memory_version],
+            "grade_model": [grade_model.model_id, grade_model.model_version],
+            "policy": policy_id,
+        },
+        sort_keys=True,
+        separators=(",", ":"),
+        ensure_ascii=False,
+    )
+    return "sim-" + sha256(payload.encode("utf-8")).hexdigest()[:16]

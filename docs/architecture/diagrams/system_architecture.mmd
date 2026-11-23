@@ -12,13 +12,17 @@ flowchart LR
     EXT[Snapshot validation and feature extraction]
     GM[Conditional grade model]
     CM[Review time / relearning models]
-    ORCH[Schedule • compare • inverse-workload • new-card • replan]
+    ORCH[Schedule • compare-policies • scenarios • inverse-workload • new-card • replan]
+    POL[Four policies — NO_REVIEWS • REGULAR_FSRS • FSRS_PLUS_OPTIMIZED • FULLY_OPTIMIZED]
+    NOR[NO_REVIEWS deterministic evaluator]
     PORT{{ScheduleOptimizer interface}}
-    MC[Monte Carlo rolling-horizon optimizer]
-    GR[Greedy marginal-gain baseline]
-    FUT[Future DP/search/RL]
-    OUT[Daily plans • forecasts • frontiers • uncertainty]
-    API --> CNT --> EXT --> ORCH --> PORT
+    MC[Monte Carlo rolling-horizon optimizer — Policy D]
+    GR[Greedy gain/attempt engine — Policy D prototype]
+    FUT[Future DP/search/RL — Policy D]
+    OUT[Policy results • daily plans • forecasts • frontiers • uncertainty]
+    API --> CNT --> EXT --> ORCH --> POL
+    POL --> NOR
+    POL --> PORT
     EXT --> GM --> MC
     EXT --> CM --> MC
     PORT --> MC

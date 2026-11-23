@@ -251,8 +251,8 @@ This map was derived from the checked-out repositories on 2026-11-22:
   across review, RSD, simulation, and planning-adjacent modules.
 - `fsrs-full@70d897e` (0.4.0): Python package `fsrs_core`, native module
   `fsrs_core._native`, runtime dependency `tzdata`.
-- This repository has no package manifest yet; the dependency policy above is the target for
-  SLICE-01.
+- This repository has `pyproject.toml` (SLICE-01) declaring `fsrs-full>=0.4.0,<0.5`; the
+  dependency policy above is enforced by that manifest and the import-boundary tests.
 
 No manifests in either sibling reference `fsrs-exam-optimizer` yet; the app-side dependency is
 planned, not present.

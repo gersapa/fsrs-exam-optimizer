@@ -12,9 +12,11 @@ decisions. Objective: maximize the **expected number of eligible cards recalled 
 instant** under real limits on days, attempts, and time. It also supports inverse workload,
 scenario comparison, optional new-card allocation, and rolling replanning.
 
-The first engine is a **Monte Carlo rolling-horizon policy optimizer**: Monte Carlo estimates
-uncertain outcomes; a separate policy search chooses actions. Higher-level services call the
-same engine interface repeatedly.
+Evaluation is a **four-policy comparison** (ADR-0029, FE DE ERRATAS 001): `NO_REVIEWS`,
+`REGULAR_FSRS`, `FSRS_PLUS_OPTIMIZED`, and `FULLY_OPTIMIZED`. The primary decision metric is
+**`Δ_optimizer = E_D − E_B`**, the incremental value of replacing ordinary FSRS selection, not
+the value of studying instead of doing nothing. The first optimizer engine remains a **Monte
+Carlo rolling-horizon policy optimizer**; it supplies Policy D.
 **Detail:** [`docs/product/PROJECT_BRIEF.md`](docs/product/PROJECT_BRIEF.md).
 
 ## Integration targets (fixed)
@@ -28,13 +30,16 @@ same engine interface repeatedly.
 
 ## Status and authority
 
-- **SLICE-01–05 are complete (2026-11-22):** `fsrs-exam-optimizer` 0.1.0 exists with neutral
-  DTOs, ports, typed errors, the `fsrs_core` adapter, the ADR-0026 no-review evaluator, a
-  deterministic greedy baseline with episode-aware attempt budgets, hardened
-  state/calendar/config parity, a canonical snapshot JSON round-trip, a read-only SQLite path
-  proving zero writes, and a labeled baseline with full provenance. **325 tests pass** (unit 74,
-  contract 22, parity 222, architecture 3, integration 4); ruff and mypy are clean. There is
-  **no CI** and no Monte Carlo engine yet. See
+- **SLICE-01–06 and Gate 1 are complete (2026-11-22):** `fsrs-exam-optimizer` 0.1.0 exists
+  with neutral DTOs, ports, typed errors, the `fsrs_core` adapter, the ADR-0026 no-review
+  evaluator, a deterministic greedy Policy-D prototype with episode-aware attempt budgets,
+  hardened parity, canonical snapshot JSON, a zero-write SQLite path, a provenance-bearing
+  `NO_REVIEWS` result, and a policy-driven stochastic event simulator with a generic fallback
+  grade model.
+  **342 per-slice/property tests plus 2 benchmark tests pass** (unit 90, contract 22, parity
+  222, architecture 3, integration 4, property 1, performance 2); ruff and mypy are clean.
+  There is **no CI** and no Monte Carlo search yet. **FE DE ERRATAS 001 (ADR-0029) is accepted
+  and documented; the four-policy framework is specified but not yet implemented.** See
   [`docs/tasks/slices/`](docs/tasks/slices/README.md).
 - **SLICE-00 interface verification is complete and re-verified (SLICE-00R, 2026-11-22)** at
   the commits above, including `fsrs-full` 0.4.0. See
@@ -60,7 +65,9 @@ Full text, rationale, and links: [`docs/architecture/00_INVARIANTS.md`](docs/arc
 3. Read-only simulation; only actual user reviews are persisted.
 4. Hard budgets count every attempted submission, including learning/relearning.
 5. Calendar, blackouts, DST, and the exam instant are explicit and enforced.
-6. Objective `E[Σ wᵢ·Rᵢ(T)]`; baselines are named, never conflated.
+6. Objective `E[Σ wᵢ·Rᵢ(T)]`; compare the four named policies — `NO_REVIEWS`,
+   `REGULAR_FSRS`, `FSRS_PLUS_OPTIMIZED`, `FULLY_OPTIMIZED` — under equal conditions; primary
+   `E_D − E_B`; never conflate no-review with regular FSRS.
 7. Future grades are uncertain modeled probabilities, not truth.
 8. Count downstream learning/relearning consequences across full rollouts.
 9. The application presents one active real card; the optimizer changes nothing until a
@@ -75,6 +82,7 @@ Full text, rationale, and links: [`docs/architecture/00_INVARIANTS.md`](docs/arc
 ## Public capabilities
 
 `optimize_schedule` and `no_extra_reviews` are implemented for SLICE-01 (greedy engine only).
+`compare_policies` is the required four-policy evaluation facade (ADR-0029; not implemented).
 `compare_scenarios`, `find_minimum_workload`, `optimize_new_card_allocation`, and
 `rolling_replan` remain design-level versioned contracts. A new-card request without a pool or
 first-learning model returns `unsupported`/`insufficient_data`, never fabricated gains.
@@ -83,9 +91,14 @@ first-learning model returns `unsupported`/`insufficient_data`, never fabricated
 ## Benchmark
 
 25k cards, explicit exam instant 12 days out, 10 study days with the final two blacked out,
-500 actual attempts/day, no new cards, equal weights. Compare no-extra-review, due policy,
-lowest-RSD, greedy gain/attempt, and Monte Carlo search.
-**Detail:** [`docs/architecture/07_SCENARIOS_AND_EXAMPLES.md`](docs/architecture/07_SCENARIOS_AND_EXAMPLES.md).
+500 actual attempts/day, no new cards, equal weights, one shared grade model. Compare
+`NO_REVIEWS`, `REGULAR_FSRS`, `FSRS_PLUS_OPTIMIZED`, `FULLY_OPTIMIZED`, plus lowest-RSD and
+greedy heuristics where useful. Report all five differences; primary `E_D − E_B`.
+**Status 2026-11-22:** Gate 1 passed only for `NO_REVIEWS` vs the greedy Policy-D prototype.
+That is insufficient under ADR-0029; `GATE-1B` (four policies, paired seeds) is required before
+any cross-policy claim.
+**Detail:** [`docs/architecture/07_SCENARIOS_AND_EXAMPLES.md`](docs/architecture/07_SCENARIOS_AND_EXAMPLES.md),
+[`docs/decisions/0029-four-policy-evaluation.md`](docs/decisions/0029-four-policy-evaluation.md).
 
 ## Where to look
 
@@ -117,7 +130,8 @@ The package exists; there is no CI. Run the local gate from this directory:
 uv sync
 uv run ruff check .
 uv run mypy src
-uv run pytest tests/unit tests/contract tests/parity tests/architecture tests/integration
+uv run pytest tests/unit tests/contract tests/parity tests/architecture tests/integration tests/property
+uv run pytest tests/performance -m slow
 ```
 
 `tests/property` and `tests/statistical` do not exist yet. Report commands exactly as run;

@@ -36,6 +36,7 @@ from ..contracts.models import (
     Transition,
 )
 from ..domain import (
+    card_after,
     card_weight,
     daily_cap,
     effective_study_days,
@@ -75,13 +76,11 @@ _ADVISORY_WARNING = (
 class _Attempt:
     at: datetime
     study_day: date
-    transition: Transition
 
 
 @dataclass(frozen=True, slots=True)
 class _Episode:
     attempts: tuple[_Attempt, ...]
-    final_card: CardMemoryState
     final_recall: float
     gain: float
 
@@ -124,24 +123,7 @@ def _card_after(
     at: datetime,
     transition: Transition,
 ) -> CardMemoryState:
-    """The card state immediately after one simulated ``Good`` rating."""
-    return CardMemoryState(
-        card_id=card.card_id,
-        preset_id=card.preset_id,
-        state=transition.state_after,
-        created_at=card.created_at,
-        deck_id=card.deck_id,
-        tags=card.tags,
-        step=transition.step_after,
-        stability=transition.stability_after,
-        difficulty=transition.difficulty_after,
-        due_at=transition.due_at,
-        last_review_at=at,
-        reps=card.reps + 1,
-        lapses=card.lapses,
-        retention_override=card.retention_override,
-        weight=card.weight,
-    )
+    return card_after(card, at, transition)
 
 
 def _episode(
@@ -177,7 +159,7 @@ def _episode(
         if current.last_review_at is not None and at <= current.last_review_at:
             break
         transition = memory_model.review(current, Rating.GOOD, at, preset)
-        attempts.append(_Attempt(at=at, study_day=day, transition=transition))
+        attempts.append(_Attempt(at=at, study_day=day))
         current = _card_after(current, at, transition)
         if transition.state_after is CardState.REVIEW:
             break
@@ -191,7 +173,6 @@ def _episode(
     final_recall = terminal_recall(current, scenario.exam_at, preset, memory_model)
     return _Episode(
         attempts=tuple(attempts),
-        final_card=current,
         final_recall=final_recall,
         gain=0.0,
     )
@@ -200,7 +181,6 @@ def _episode(
 def _with_gain(episode: _Episode, base_recall: float) -> _Episode:
     return _Episode(
         attempts=episode.attempts,
-        final_card=episode.final_card,
         final_recall=episode.final_recall,
         gain=episode.final_recall - base_recall,
     )

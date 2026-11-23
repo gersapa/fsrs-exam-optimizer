@@ -7,18 +7,18 @@ date: "2026-11-22"
 
 # Slice roadmap
 
-**Baseline:** repository after SLICE-03. `fsrs_cards` @ `37ba588`;
-`fsrs-full` @ `70d897e` (0.4.0), both `master`. See
+**Baseline:** repository after SLICE-06 plus the FE DE ERRATAS 001 documentation amendment.
+`fsrs_cards` @ `37ba588`; `fsrs-full` @ `70d897e` (0.4.0), both `master`. See
 [`../PROJECT-INITIALIZATION-REPORT.md`](../PROJECT-INITIALIZATION-REPORT.md).
 
-**Current milestone:** M2 complete — Gate 1's offline 25k/10-day benchmark is the next unit.
+**Current milestone:** M2b — four-policy framework (POLICY-01..04) next; the stochastic
+simulator is complete. SLICE-07 calibration remains blocked on reset-safe history.
 **Active workstreams:** none.
-**Last evidence:** SLICE-05 greedy budget accounting
-([`slices/2026-11-22-SLICE-05-budget-accounting.md`](slices/2026-11-22-SLICE-05-budget-accounting.md)):
-325 tests pass (unit 74, contract 22, parity 222, architecture 3, integration 4); deterministic
-Good-path learning/relearning follow-ups now consume daily and total budgets, and candidates
-rank by gain per attempt. Earlier: SLICE-04, SLICE-03, SLICE-02, SLICE-01, transition Gate 0,
-SLICE-00, and SLICE-00R.
+**Last evidence:** FE DE ERRATAS 001 documentation amendment
+([`slices/2026-11-22-FE-001-four-policy-amendment.md`](slices/2026-11-22-FE-001-four-policy-amendment.md)):
+ADR-0029 accepted; all four policy definitions, five comparisons, and primary `E_D − E_B`
+reconciled across docs. Previous: SLICE-06 — 344 tests pass in total (unit 90, contract 22,
+parity 222, architecture 3, integration 4, property 1, performance 2).
 
 ## Milestones
 
@@ -27,8 +27,9 @@ SLICE-00, and SLICE-00R.
 | M0 — Verify | Confirm sibling interfaces, DTO mapping, semantics, and data coverage | Phase 0 verification matrix approved |
 | M1 — Foundations | Package skeleton, contracts, FSRS adapter, no-write proof | G0/G1 gates |
 | M2 — Baseline | No-review evaluator and greedy scheduler | G2 partial |
+| M2b — Policy framework | `NO_REVIEWS`, `REGULAR_FSRS`, `FSRS_PLUS_OPTIMIZED`, `FULLY_OPTIMIZED`, all five comparisons | GATE-1B; G3 partial |
 | M3 — Stochastic | Behavior model and event simulator | G2 |
-| M4 — Optimization | Monte Carlo engine and policy comparison | G3 |
+| M4 — Optimization | Monte Carlo engine and four-policy comparison | G3 |
 | M5 — Orchestration | Scenarios, frontier, allocation, rolling replan | G4 |
 | M6 — Integration | Optional live adapter in `fsrs_cards` | G5 |
 | M7 — Validation | Prospective evidence | ADR-0020 satisfied |
@@ -43,10 +44,15 @@ SLICE-00, and SLICE-00R.
 | SLICE-03 | Snapshot contract round-trip and the no-write integration test (adapter-level import path) | REQ-SIM-001, NFR-DATA-001 | **Complete** |
 | SLICE-04 | Baseline result with full provenance and the ADR-0026 terminal rule across all states | REQ-OBJ-001, ADR-0011/0026 | **Complete** |
 | SLICE-05 | Greedy budget accounting including simulated learning/relearning attempts | REQ-BUD-001, ADR-0006/0009 | **Complete** |
-| SLICE-06 | Stochastic event simulator with invariant/property tests | REQ-SIM-001, REQ-CAL-001 | Planned |
-| SLICE-07 | Grade/relearning behavior model with calibration report | REQ-BEH-001, ADR-0019 | Planned |
-| SLICE-08 | Monte Carlo policy search and paired policy comparison | ADR-0002, ADR-0009, ADR-0018 | Planned |
-| SLICE-09 | Orchestration: scenarios, frontier, new-card allocation | REQ-API-002..004 | Planned |
+| SLICE-06 | Stochastic event simulator with invariant/property tests | REQ-SIM-001, REQ-CAL-001 | **Complete** |
+| POLICY-01 | Policy identifiers, `PolicyComparison` DTOs, five comparison calculations, legacy aliases, `compare_policies` facade shell | ADR-0029, REQ-API-006/OBJ-001 | **Next** |
+| POLICY-02 | `REGULAR_FSRS` due/backlog selection adapter verified against the app; global caps; learning/relearning; deviation report | ADR-0029, REQ-POL-002 | Planned |
+| POLICY-03 | `FSRS_PLUS_OPTIMIZED` composition: mandatory regular reviews first, residual-capacity extras; separate reserve variant | ADR-0029, REQ-POL-003 | Planned |
+| POLICY-04 | `FULLY_OPTIMIZED` policy adapter over the greedy engine; `compare_policies` end-to-end; edge-case tests | ADR-0029, REQ-POL-004 | Planned |
+| GATE-1B | Four-policy 25k/10-day benchmark with paired seeds, uncertainty, capacity allowed/used | ADR-0029, 08_VALIDATION §7 | Planned |
+| SLICE-07 | Grade/relearning behavior model with calibration report | REQ-BEH-001, ADR-0019 | **Blocked — needs reset-safe history or an explicit synthetic-calibration decision** |
+| SLICE-08 | Monte Carlo policy search for `FULLY_OPTIMIZED`; paired four-policy comparison | ADR-0002, ADR-0018, ADR-0029 | Planned |
+| SLICE-09 | Orchestration: scenarios, frontier, allocation, all per policy | REQ-API-002..004, ADR-0029 | Planned |
 | SLICE-10 | Rolling replanning with progress ledger | REQ-API-005, ADR-0008 | Planned |
 | SLICE-11 | Optional application adapter and live-mode ADR | ADR-0013 | Future |
 
@@ -54,24 +60,28 @@ SLICE-00, and SLICE-00R.
 
 The app-side migration from `exam_revision` is sequenced in
 [`transition-plan.md`](transition-plan.md): library offline → read-only adapter → shadow →
-advisory preview → live cutover → cleanup. Phase 0 / Gate 0 passed 2026-11-22; Phase 1 is
-underway with SLICE-01 complete. F-01 must be fixed before real-history fitting; F-02 is
+advisory preview → live cutover → cleanup. Phase 0 and the original Gate 1 passed; under
+ADR-0029 the old Gate 1 (A vs greedy D) is insufficient, and GATE-1B is required before any
+cross-policy claim. Phase 2 (the app read-only adapter) may start in parallel with POLICY-01;
+it does not change review behavior. F-01 must be fixed before real-history fitting; F-02 is
 removed at live cutover.
 
 ## Handoff order
 
 1. SLICE-00 — **complete**; verification only, no production code.
 2. Transition Phase 0 / Gate 0 — **complete**; decisions and prerequisites recorded.
-3. SLICE-01 — **complete**; package, contracts, FSRS adapter, baseline, greedy, 92 tests.
-4. SLICE-02 — **complete**; calendar/DST, adversarial transitions, config parity, 286 tests.
-5. SLICE-03 — **complete**; snapshot JSON round-trip and zero-write read-only integration.
-6. SLICE-04 — **complete**; labeled, provenance-bearing baseline and ADR-0026 across states.
-7. SLICE-05 — **complete**; episode-aware learning/relearning attempt budgets.
-8. Gate 1 — run the offline 25k/10-day benchmark and record provenance/no-write evidence.
+3. SLICE-01–06 — **complete**; foundations, parity, snapshot/no-write, baseline, budgets,
+   stochastic simulator.
+4. FE DE ERRATAS 001 / ADR-0029 — **documented**; four-policy specification and plan updated.
+5. POLICY-01 — policy identifiers, comparison DTOs, five deltas, aliases, facade shell.
+6. POLICY-02 — `REGULAR_FSRS` selection adapter with verified or documented rules.
+7. POLICY-03 — `FSRS_PLUS_OPTIMIZED` residual-capacity composition.
+8. POLICY-04 — `FULLY_OPTIMIZED` greedy adapter and end-to-end comparison.
+9. GATE-1B — four-policy benchmark; then SLICE-08 Monte Carlo and SLICE-07 when history allows.
 
-Do not implement Monte Carlo before the contract and parity slices pass. Gate 1 additionally
-requires SLICE-01–05 and the offline 25k/10-day benchmark. F-01 (reset/sequence) and F-02
-(`exam_revision` import) must be resolved before any live integration.
+Do not implement Monte Carlo before the contract and parity slices pass. Do not claim a
+policy advantage until GATE-1B produces all four results under paired conditions. F-01
+(reset/sequence) and F-02 (`exam_revision` import) must be resolved before any live integration.
 
 ## Deferred prerequisites (decision 2026-11-22)
 
@@ -90,9 +100,10 @@ already reset-safe if the adapter follows the guardrail above.
 
 ## Open decisions blocking scope
 
-ADR-0011 (baseline), ADR-0012 (fuzz), ADR-0015 (time admission), ADR-0016 (new cards),
-ADR-0018 (compute budget), ADR-0019 (model pooling), ADR-0022 (exam time resolution). None
-blocks SLICE-01–05.
+ADR-0011 is superseded by ADR-0029. ADR-0012 (fuzz), ADR-0015 (time admission), ADR-0016 (new
+cards), ADR-0018 (compute budget), ADR-0019 (model pooling), and ADR-0022 (exam time
+resolution) remain open. None blocks POLICY-01..04; ADR-0015 and ADR-0016 block time-cap and
+new-card policy variants respectively.
 
 ## Verification baseline
 
@@ -100,9 +111,11 @@ blocks SLICE-01–05.
 uv sync
 uv run ruff check .
 uv run mypy src
-uv run pytest tests/unit tests/contract tests/parity tests/architecture tests/integration
+uv run pytest tests/unit tests/contract tests/parity tests/architecture tests/integration tests/property
+uv run pytest tests/performance -m slow
 ```
 
-SLICE-01 result: 92 passed. SLICE-02: 286. SLICE-03: 304. SLICE-04: 319. SLICE-05: 325.
-Statistical, property, and performance layers do not exist yet. Records of completed slices are
-appended to [`slices/`](slices/README.md).
+Per-slice gate: 342 passed. Release gate adds the 2 performance tests (344 total). The original
+Gate 1 benchmark (A vs greedy D) took 18.4 s on 25k cards; GATE-1B (four policies) is pending.
+The statistical layer does not exist yet. Records of completed slices are appended to
+[`slices/`](slices/README.md).

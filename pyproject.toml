@@ -15,6 +15,7 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+    "hypothesis>=6",
     "mypy>=1.11",
     "pytest>=8",
     "ruff>=0.6",
@@ -44,3 +45,6 @@ packages = ["fsrs_exam_optimizer"]
 testpaths = ["tests"]
 addopts = "-q"
 pythonpath = ["src", "."]
+markers = [
+    "slow: long-running offline benchmark (Gate 1 and release gates)",
+]

@@ -3,8 +3,10 @@
 from .calendar import daily_cap, effective_study_days, review_instant
 from .objective import card_weight, terminal_recall
 from .scope import eligible_cards
+from .state import card_after
 
 __all__ = [
+    "card_after",
     "card_weight",
     "daily_cap",
     "effective_study_days",

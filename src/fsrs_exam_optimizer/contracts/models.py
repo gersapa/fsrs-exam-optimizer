@@ -870,6 +870,79 @@ class ScheduleResult:
 
 
 @dataclass(frozen=True, slots=True)
+class SimulationResult:
+    """One stochastic simulation of a policy, with realized attempt usage."""
+
+    run_id: str
+    scenario_id: str
+    snapshot_fingerprint: str
+    seed: int
+    status: ScheduleStatus
+    engine_id: str
+    engine_version: str
+    memory_model_id: str
+    memory_model_version: str
+    grade_model_id: str
+    grade_model_version: str
+    policy_id: str
+    weighted_recall: float
+    unweighted_recall: float
+    mean_terminal_recall: float
+    eligible_cards: int
+    unlearned_cards: int
+    incomplete_learning_cards: int
+    total_attempts: int
+    attempts_by_day: Mapping[date, int]
+    grade_counts: Mapping[str, int]
+    per_card_recall: Mapping[str, float]
+    warnings: tuple[str, ...]
+    schema_version: str = SCHEMA_VERSION
+
+    def __post_init__(self) -> None:
+        object.__setattr__(
+            self, "attempts_by_day", MappingProxyType(dict(self.attempts_by_day))
+        )
+        object.__setattr__(
+            self, "grade_counts", MappingProxyType(dict(self.grade_counts))
+        )
+        object.__setattr__(
+            self, "per_card_recall", MappingProxyType(dict(self.per_card_recall))
+        )
+        object.__setattr__(self, "warnings", tuple(self.warnings))
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "schema_version": self.schema_version,
+            "run_id": self.run_id,
+            "scenario_id": self.scenario_id,
+            "snapshot_fingerprint": self.snapshot_fingerprint,
+            "seed": self.seed,
+            "status": self.status.value,
+            "engine_id": self.engine_id,
+            "engine_version": self.engine_version,
+            "memory_model_id": self.memory_model_id,
+            "memory_model_version": self.memory_model_version,
+            "grade_model_id": self.grade_model_id,
+            "grade_model_version": self.grade_model_version,
+            "policy_id": self.policy_id,
+            "weighted_recall": self.weighted_recall,
+            "unweighted_recall": self.unweighted_recall,
+            "mean_terminal_recall": self.mean_terminal_recall,
+            "eligible_cards": self.eligible_cards,
+            "unlearned_cards": self.unlearned_cards,
+            "incomplete_learning_cards": self.incomplete_learning_cards,
+            "total_attempts": self.total_attempts,
+            "attempts_by_day": {
+                day.isoformat(): count
+                for day, count in sorted(self.attempts_by_day.items())
+            },
+            "grade_counts": dict(sorted(self.grade_counts.items())),
+            "per_card_recall": dict(sorted(self.per_card_recall.items())),
+            "warnings": list(self.warnings),
+        }
+
+
+@dataclass(frozen=True, slots=True)
 class BaselineForecast:
     """No-extra-review projection with full provenance.
 

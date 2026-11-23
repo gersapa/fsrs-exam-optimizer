@@ -11,9 +11,25 @@ All numbers in this file are **scenario inputs or illustrative output shapes**, 
 - 500 **actual rating submissions** per allowed day, including learning and relearning. Total nominal capacity = 5,000 submissions.
 - If adding `daily_time_cap=5h`, both constraints apply; 500 attempts are not presumed to take five hours.
 - Objective: maximize `E[number of existing eligible cards recalled at exam]`; equal weight per card.
-- Baseline 1: no extra reviews. Benchmark policies include normal due-order and lowest exam-date RSD.
+- Policies: `NO_REVIEWS`, `REGULAR_FSRS`, `FSRS_PLUS_OPTIMIZED`, `FULLY_OPTIMIZED`, all from the same snapshot and scenario; primary `E_D − E_B` (ADR-0029).
 
-**Correct output:** a prioritized per-day **provisional** schedule, fallback candidates, predicted daily attempt distribution, expected terminal recalled cards, baseline count, delta, and uncertainties. Future failed reviews can consume more attempts and thus change future cards selected. Replan on actual outcomes.
+**Correct output:** a prioritized per-day **provisional** schedule for B, C, and D; fallback candidates; predicted daily attempt distribution; expected terminal recalled cards per policy; all five comparisons; uncertainty; capacity allowed versus used. Future failed reviews can consume more attempts and thus change future cards selected. Replan on actual outcomes.
+
+### Illustrative four-policy output (not empirical)
+
+The numbers below come from the FE DE ERRATAS 001 illustration. They are **not** benchmark
+expectations, acceptance thresholds, or a claim that D wins.
+
+| Policy | Illustrative expected recall |
+|---|---:|
+| A — `NO_REVIEWS` | 17,000 |
+| B — `REGULAR_FSRS` | 18,200 |
+| C — `FSRS_PLUS_OPTIMIZED` | 18,350 |
+| D — `FULLY_OPTIMIZED` | 18,700 |
+
+With those fictitious values: regular benefit `E_B−E_A=+1,200`; supplementation
+`E_C−E_B=+150`; primary optimizer benefit `E_D−E_B=+500`; total `E_D−E_A=+1,700`; replacing
+rather than supplementing `E_D−E_C=+350`. Negative values are reported the same way.
 
 ## S02: only 5 hours daily
 - Replace/augment attempt budget with `daily_time_cap_seconds=18000`.
@@ -22,20 +38,24 @@ All numbers in this file are **scenario inputs or illustrative output shapes**, 
 
 ## S03: smallest useful workload
 - Study dates as S01; candidate caps from 0 to 500 attempts/day in increments (e.g., 50) then local refinement.
-- User defines “noticeable” as an absolute expected improvement (e.g., +250 cards) or incremental efficiency (e.g., at least 25 extra expected recalled cards per 100 additional attempts); these are **illustrative configurable thresholds**.
-- Compare best-found policies at each budget with held-out simulations; show frontier and uncertainty.
-- Return smallest evaluated workload meeting the threshold. If no option meets it, report unattainable under declared bounds.
+- User defines “noticeable” as an absolute expected improvement — over `REGULAR_FSRS` by default
+  (`E_D − E_B`), or over `NO_REVIEWS` if explicitly named — or incremental efficiency (e.g., at
+  least 25 extra expected recalled cards per 100 additional attempts). These are **illustrative
+  configurable thresholds**.
+- Compare policies at each budget with held-out simulations; show frontier and uncertainty.
+- Return smallest evaluated workload meeting the threshold per policy. If no option meets it, report unattainable under declared bounds.
 
 ## S04: compare 300 vs 500 attempts/day
 - Hold card snapshot, exam, days, behavior model, objective and search/evaluation settings fixed; vary only cap.
-- Compute paired model-based difference in expected final recall and incremental expected gain per extra attempt.
+- Compute paired model-based differences for `REGULAR_FSRS` and `FULLY_OPTIMIZED`, and their
+  gap, plus incremental expected gain per extra attempt. Report capacity used as well as allowed.
 - Do not announce equality without a test against the user's chosen materiality tolerance and model uncertainty.
 
 ## S05: should I continue learning new cards?
 - Supply `new_card_pool` of candidate IDs/items and their first-learning behavior/cost assumptions.
 - Test policy `none`, `up_to_20/day`, `up_to_50/day`, or optimizer-controlled allocation; numbers are examples.
 - Include initial exposure time, all first-learning attempts and future repeats against the same caps as existing cards.
-- If the eligible set for exam recall is extended with new cards, report baseline and denominators consistently: **existing-only result** and **existing + introduced-new result** separately. Otherwise apparent gain can be an artifact of enlarging the denominator.
+- If the eligible set for exam recall is extended with new cards, report the comparison denominator consistently for every policy: **existing-only result** and **existing + introduced-new result** separately. Otherwise apparent gain can be an artifact of enlarging the denominator.
 
 ## S06: study availability changes after three days
 - Day 1–3 actual reviews occurred and are in authoritative logs; 2 additional days are newly blacked out.
@@ -50,7 +70,7 @@ All numbers in this file are **scenario inputs or illustrative output shapes**, 
 
 ## S08: all review slots already committed / no available days
 - Available attempts are zero or the day set is empty.
-- The library returns the no-extra-review forecast and empty plan when objective is forward evaluation; for positive inverse targets returns infeasible/unsupported details (no attempts possible).
+- The library returns the `NO_REVIEWS` projection and empty plan when objective is forward evaluation; for positive inverse targets returns infeasible/unsupported details (no attempts possible).
 - Avoid crashing, assigning out-of-calendar reviews or manufacturing a plan.
 
 ## User-controlled variables and effect
@@ -64,8 +84,14 @@ All numbers in this file are **scenario inputs or illustrative output shapes**, 
 | Scope/importance | Decks, tags, card IDs, optional weights | Eligible set and objective units |
 | Desired target | Count/percent/minimum gain | Inverse workload search and feasibility |
 | Replanning | Static/daily/after review | Plan volatility and responsiveness |
-| Alternative baselines | No-extra, standard policy, supplied | Interpretation of delta |
+| Alternative policies | `NO_REVIEWS`, `REGULAR_FSRS`, `FSRS_PLUS_OPTIMIZED`, `FULLY_OPTIMIZED` | Which comparison and which delta are reported |
 | Solver fidelity | Seed, simulations, runtime budget | Precision, speed and convergence |
 
 ## Output interpretation example
-If a fictitious run reported 18,000 expected recalled without additional reviews and 18,700 with the optimized schedule, report `+700 expected cards` and `+3.89% relative to baseline` (700/18,000), with separate predictive and estimation intervals. Do **not** report these as observed facts or necessarily guarantee the entire 25k collection will be recalled. Always state baseline type and whether new-card pool was included.
+A fictitious comparison reports A=18,000, B=18,200, C=18,350, D=18,700 expected recalled
+cards. Report `Δ_optimizer = +500 over REGULAR_FSRS` (500/18,200 = +2.75%, denominator named),
+plus `+200` regular benefit over no reviews, `+150` supplementation, `+700` total optimization
+over no reviews, and `+350` replacing rather than supplementing. Include separate predictive
+and estimation intervals. Do **not** report these as observed facts or guarantee the entire
+25k collection will be recalled. Always state the policy set and whether a new-card pool was
+included.

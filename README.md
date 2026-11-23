@@ -1,13 +1,17 @@
 # FSRS Exam Optimization Library
 
-**Status:** SLICE-01–05 implementation (22 November 2026), version `0.1.0`. The read-only
-vertical slice exists: neutral contracts with a canonical snapshot JSON round-trip, the
-`fsrs-core` adapter with hardened parity, a zero-write read-only integration path, the
-no-extra-review evaluator with a labeled, provenance-bearing baseline result, and a
-deterministic greedy baseline whose attempt budgets include simulated learning/relearning
-follow-ups. Monte Carlo search and orchestration are not implemented yet.
+**Status:** SLICE-01–06 complete; Gate 1 passed for the old two-baseline comparison. **FE DE
+ERRATAS 001 / ADR-0029 is accepted:** the required framework is a four-policy comparison
+(`NO_REVIEWS`, `REGULAR_FSRS`, `FSRS_PLUS_OPTIMIZED`, `FULLY_OPTIMIZED`) with primary metric
+`Δ_optimizer = E_D − E_B`. That framework is documented and planned but **not yet implemented**;
+a four-policy benchmark (`GATE-1B`) is pending.
 
-A standalone planning library that uses existing FSRS-6 memory state and review observations to recommend reviews under exam-preparation constraints. It supports one replaceable scheduling-engine contract and several user-facing questions: maximum expected exam recall, minimum worthwhile workload, scenario comparison, new-card allocation, and rolling replanning.
+The existing read-only slice contains neutral contracts with canonical snapshot JSON, the
+`fsrs-core` adapter with hardened parity, a zero-write integration path, the no-review
+evaluator, a deterministic greedy Policy-D prototype with episode-aware budgets, and a
+policy-driven stochastic event simulator with a generic fallback grade model.
+
+A standalone planning library that uses existing FSRS-6 memory state and review observations to recommend reviews under exam-preparation constraints. It compares four review policies under identical conditions — `NO_REVIEWS`, `REGULAR_FSRS`, `FSRS_PLUS_OPTIMIZED`, and `FULLY_OPTIMIZED` — and supports maximum expected exam recall, minimum worthwhile workload, scenario comparison, new-card allocation, and rolling replanning. The primary decision metric is the incremental recall from replacing ordinary FSRS selection (`E_D − E_B`), not the benefit of studying versus doing nothing.
 
 ## Integration targets
 
@@ -49,7 +53,8 @@ docs/reference/              historical audit and process playbook
 uv sync
 uv run ruff check .
 uv run mypy src
-uv run pytest tests/unit tests/contract tests/parity tests/architecture tests/integration
+uv run pytest tests/unit tests/contract tests/parity tests/architecture tests/integration tests/property
+uv run pytest tests/performance -m slow
 ```
 
 Python 3.11 is pinned in `.python-version`; `fsrs-full` is resolved from the local sibling

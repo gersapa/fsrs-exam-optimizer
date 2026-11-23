@@ -13,7 +13,7 @@
   "scope": {"include_decks": [], "include_tags": [], "exclude_suspended": true, "exclude_buried": true, "card_count_hint": 25000},
   "new_card_policy": {"mode": "none", "maximum_per_day": 0},
   "objective": {"type": "maximize_expected_recall", "default_card_weight": 1.0},
-  "baseline": "no_extra_reviews",
+  "policies": ["NO_REVIEWS", "REGULAR_FSRS", "FSRS_PLUS_OPTIMIZED", "FULLY_OPTIMIZED"],
   "replanning": {"mode": "rolling", "trigger": "after_actual_review"},
   "optimizer": {"engine_id": "monte_carlo_v1", "seed": 20261122, "search_rollouts": 250, "evaluation_rollouts": 1000}
 }

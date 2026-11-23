@@ -12,6 +12,7 @@ contract description is [`../architecture/02_CONTRACTS.md`](../architecture/02_C
 | Asset | Purpose | Status |
 |---|---|---|
 | [`examples/snapshot.json`](examples/snapshot.json) | Synthetic `MemorySnapshot` payload | Parsed and round-trip-tested; fingerprint pinned |
+| [`examples/policy_comparison.json`](examples/policy_comparison.json) | Illustrative `PolicyComparison` shape | Draft; intentionally null-valued, no run occurred |
 | [`examples/scenario.json`](examples/scenario.json) | Illustrative `ExamScenario` payload | Draft, not validated against a schema |
 | [`examples/result.json`](examples/result.json) | Illustrative `ScheduleResult` payload | Draft; intentionally incomplete (no run occurred) |
 | `schemas/` | JSON Schema files for v1 DTOs | **Not created**; requires implementation |
@@ -25,6 +26,8 @@ documentation gap.
 ## Rules
 
 - Examples are illustrative, never empirical forecasts and never real user data.
+- Policy names and comparison values follow ADR-0029; `policy_comparison.json` shows the
+  required four-policy shape and the five comparisons, with the primary `optimized_vs_regular`.
 - When a schema is frozen, add the JSON Schema here and a contract test that validates every
   example.
 - Additive changes are minor versions; changed attempt/objective semantics are major.

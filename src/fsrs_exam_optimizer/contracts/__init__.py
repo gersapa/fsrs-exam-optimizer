@@ -29,6 +29,7 @@ from .models import (
     ScheduleResult,
     ScheduleStatus,
     Scope,
+    SimulationResult,
     Transition,
 )
 
@@ -57,6 +58,7 @@ __all__ = [
     "ScheduleResult",
     "ScheduleStatus",
     "Scope",
+    "SimulationResult",
     "StaleSnapshot",
     "Transition",
     "UnsupportedCapability",

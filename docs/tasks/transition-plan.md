@@ -10,7 +10,8 @@ date: "2026-11-22"
 This plan assumes the verified state of 2026-11-22:
 
 - `fsrs_cards@37ba588`, `fsrs-full@70d897e` (0.4.0).
-- The optimizer library has no implementation yet; SLICE-01 is ready for approval.
+- The optimizer library implements SLICE-01–06 (package, contracts, adapter, A evaluator,
+  greedy D prototype, simulator); the four-policy framework is specified and next.
 - The app's `modules/planning` still imports `exam_revision`.
 - F-01 (reset/sequence) is open and blocks real-history fitting and live mode.
 - The application database is 0 bytes, so real-data validation is not yet possible.
@@ -18,6 +19,14 @@ This plan assumes the verified state of 2026-11-22:
 The rule for the whole transition: **the library becomes usable standalone before the app
 depends on it; the app gains a read-only adapter before any behavior changes; the user sees a
 shadow plan before an advisory plan; advisory before live.**
+
+## Amendment — FE DE ERRATAS 001 (ADR-0029)
+
+The comparison framework is now four policies: `NO_REVIEWS`, `REGULAR_FSRS`,
+`FSRS_PLUS_OPTIMIZED`, `FULLY_OPTIMIZED`. The primary metric is `E_D − E_B`. The original
+Gate 1 (A vs greedy D) remains valid for what it tested but is **insufficient** for policy
+claims; `GATE-1B` is added. The library workstream inserts POLICY-01..04 before Monte Carlo
+comparison. No application behavior changes.
 
 ## Phase 0 — Decisions and prerequisites
 
@@ -52,15 +61,23 @@ No app changes. Work from synthetic fixtures and the `fsrs-full` parity corpus.
 **Gate 1:** the 25k/10-day benchmark runs offline; results carry engine version, seed,
 parameter hash, and snapshot fingerprint; no writes.
 
-**Status 2026-11-22: SLICE-01–05 complete; Gate 1 open.** Package, contracts, FSRS adapter,
-no-review evaluator, greedy baseline, hardened parity, a canonical snapshot/zero-write path, a
-provenance-bearing labeled baseline, and episode-aware attempt budgets exist with 325 passing
-tests. Gate 1 now needs only the offline 25k/10-day benchmark. Evidence:
-[`slices/2026-11-22-SLICE-01-readonly-vertical-slice.md`](slices/2026-11-22-SLICE-01-readonly-vertical-slice.md),
-[`slices/2026-11-22-SLICE-02-parity-hardening.md`](slices/2026-11-22-SLICE-02-parity-hardening.md),
-[`slices/2026-11-22-SLICE-03-snapshot-contract.md`](slices/2026-11-22-SLICE-03-snapshot-contract.md),
-[`slices/2026-11-22-SLICE-04-baseline-result.md`](slices/2026-11-22-SLICE-04-baseline-result.md),
-[`slices/2026-11-22-SLICE-05-budget-accounting.md`](slices/2026-11-22-SLICE-05-budget-accounting.md).
+**Status 2026-11-22: SLICE-01–06 complete; Gate 1 passed for A vs greedy D; GATE-1B open.**
+Package, contracts, FSRS adapter, no-review evaluator, greedy Policy-D prototype, hardened
+parity, a canonical snapshot/zero-write path, a provenance-bearing baseline, episode-aware
+budgets, and a policy-driven stochastic simulator exist with 344 passing tests. Under ADR-0029
+the four-policy framework and GATE-1B are required before any cross-policy claim. Phase 2 (the
+app read-only adapter) may start in parallel with POLICY-01. SLICE-07 calibration waits for
+reset-safe history. Evidence: [`slices/`](slices/README.md).
+
+## Phase 1b — Four-policy framework (ADR-0029)
+
+| Slice | Deliverable | Gate |
+|---|---|---|
+| POLICY-01 | Policy IDs, `PolicyComparison`, five deltas, aliases, facade shell | Contract tests; no policy claims |
+| POLICY-02 | `REGULAR_FSRS` due/backlog adapter with global caps; rules verified or deviations documented | B feasible and reproducible |
+| POLICY-03 | `FSRS_PLUS_OPTIMIZED` residual-capacity composition | Mandatory B reviews never displaced |
+| POLICY-04 | `FULLY_OPTIMIZED` greedy adapter + end-to-end `compare_policies` | All four same snapshot; five deltas |
+| GATE-1B | 25k/10-day four-policy benchmark, paired seeds, uncertainty | Capacity allowed/used reported; D may lose |
 
 Commands (once the package exists):
 
@@ -161,13 +178,16 @@ library's contracts. Use the ownership register.
 
 1. ~~Approve SLICE-01 and accept ADRs 0024, 0025, 0026, 0028.~~ Done at Gate 0 (2026-11-22);
    ADR-0021 accepted with the package identity.
-2. Create the library `pyproject.toml` with `fsrs-full>=0.4.0,<0.5`.
-3. Implement DTOs, ports, and the FSRS adapter; run parity against 0.4.0.
-4. Implement the no-review evaluator and greedy baseline.
-5. In parallel, add the app adapter behind a flag; do not change the review path.
-6. Fix or characterize F-01 before any real-history behavior fit.
-7. Build a synthetic 25k snapshot fixture shared by both repositories.
-8. Start shadow mode only after Gates 1 and 2 pass.
+2. ~~Create the library package, DTOs, ports, FSRS adapter, no-review evaluator, greedy
+   baseline, simulator.~~ Done through SLICE-06.
+3. Accept FE DE ERRATAS 001 / ADR-0029 and reconcile docs/plan (this amendment).
+4. Implement POLICY-01..04: policy IDs, comparison DTOs and deltas, `REGULAR_FSRS`,
+   `FSRS_PLUS_OPTIMIZED`, `FULLY_OPTIMIZED` greedy adapter, `compare_policies`.
+5. Run GATE-1B four-policy benchmark; no cross-policy claim before it.
+6. In parallel, add the app adapter behind a flag; do not change the review path.
+7. Fix or characterize F-01 before any real-history behavior fit.
+8. Build a synthetic 25k snapshot fixture shared by both repositories.
+9. Start shadow mode only after Gate 2 and GATE-1B pass.
 
 ## What not to do
 
@@ -177,3 +197,8 @@ library's contracts. Use the ownership register.
 - Do not train behavior models on the empty or reset-affected history.
 - Do not let the optimizer import app modules, SQLAlchemy, or `exam_revision`.
 - Do not claim recall gains from simulation alone.
+- Do not conflate `NO_REVIEWS` with `REGULAR_FSRS`, or report `E_D − E_A` as the optimizer's
+  incremental value; the primary metric is `E_D − E_B`.
+- Do not let `FSRS_PLUS_OPTIMIZED` displace mandatory regular reviews in its default form.
+- Do not label a due-order heuristic as an exact `REGULAR_FSRS` reproduction without verifying
+  its selection rules against the application.

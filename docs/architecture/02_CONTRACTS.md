@@ -2,16 +2,21 @@
 
 > Contract examples are **design proposals**, not implemented classes. An engineer should reconcile the exact types and the app's existing FSRS conventions before freezing API v1.
 >
-> **SLICE-01 status (2026-11-22):** `MemorySnapshot`, `CardMemoryState`, `PresetConfig`,
+> **Implementation status (SLICE-01–06, 2026-11-22):** `MemorySnapshot`, `CardMemoryState`, `PresetConfig`,
 > `ExamScenario`, `ScheduleResult`, `BaselineForecast`, the typed errors, and
 > `optimize_schedule`/`no_extra_reviews` are implemented in `src/fsrs_exam_optimizer/contracts/`.
 > `MemorySnapshot` also has canonical `to_dict()`/`from_dict()` round-trip serialization at
 > schema `0.1.0` (SLICE-03). `BaselineForecast` carries its own schema, deterministic run ID,
 > explicit `baseline`/`denominator` labels, and full engine/model/parameter/snapshot provenance
-> (SLICE-04). The remaining capabilities (`compare_scenarios`,
+> (SLICE-04). `SimulationResult` and the `GradeModel`/`Policy` ports are implemented for
+> single-path simulation (SLICE-06). **ADR-0029 / FE DE ERRATAS 001** mandates the four-policy
+> comparison and `compare_policies`; the policy DTOs below are specified but not implemented.
+> The remaining capabilities (`compare_scenarios`,
 > `find_minimum_workload`, `optimize_new_card_allocation`, `rolling_replan`) are not
 > implemented. Field names in code are additive-safe versions of this proposal; JSON Schema
-> files do not exist yet.
+> files do not exist yet. Current code still exposes the legacy `baseline` field and
+> `no_extra_reviews` only; the canonical `policies` field, `PolicyComparison`, and canonical
+> policy IDs are specified for POLICY-01.
 >
 > **Verified against both siblings on 2026-11-22 (SLICE-00).** The DTOs map to the current
 > schema with four corrections: (1) `deck_id`/`tags` come from the `browser_cards` projection,
@@ -41,6 +46,14 @@
 ### `ReviewObservation` (for model training only)
 `card_id`, chronological `review_time`, `study_day`, `rating`, `state_before`, `step_before`, `state_after`, `step_after`, `stability_before/after`, `difficulty_before/after`, `elapsed_study_days`, `elapsed_engine_days`, `scheduled_interval_days/seconds`, optional `duration_ms`, `preset_version`, `parameters_hash`, `effective_desired_retention`, timezone/day-start metadata, optional source/session context. Model training must tolerate partial/old records. `source_kind` is available only when the log is linked to a `review_session_items` row; stream reviews have none, so treat it as unknown rather than imputing it.
 
+### Policy identifiers
+
+`PolicyId` is a closed enum: `NO_REVIEWS`, `REGULAR_FSRS`, `FSRS_PLUS_OPTIMIZED`,
+`FULLY_OPTIMIZED`. Meanings are fixed by ADR-0029. `NO_EXTRA_REVIEWS` is a legacy alias of
+`NO_REVIEWS`; `CONTINUE_STANDARD_POLICY` is the legacy label for `REGULAR_FSRS`. Aliases are
+accepted at input boundaries and normalised before evaluation; they are never emitted as the
+canonical name.
+
 ### `ExamScenario`
 - `scenario_id`, `exam_at` (timezone-aware instant), `plan_start_at`, `time_zone`, `day_start_hour`.
 - `allowed_study_dates` or bounded rule plus explicit `blackout_dates`; canonicalize to a single exact allowed set; no implicit reviews on excluded days.
@@ -48,7 +61,9 @@
 - `scope`: included/excluded decks/tags/card IDs, eligible states, suspended/buried behavior.
 - `new_card_policy`: `{mode: none|capped|optimizer_decides, maximum_per_day, candidate_pool_ref}`.
 - `objective`: `maximize_expected_recall` initially; `minimize_workload_for_target` handled by orchestrator; optional weights and risk tolerance.
-- `baseline`: explicit `no_extra_reviews` or `continue_standard_policy` or `supplied_reference_policy`.
+- `policies`: canonical ordered list for comparison, default all four. Legacy `baseline`
+  (`no_extra_reviews`/`continue_standard_policy`/`supplied_reference_policy`) is accepted as a
+  compatibility alias for a single-policy request.
 - `replanning`: `{mode: static|rolling, trigger: review|day|manual, replan_budget}`.
 - `solver_options` via engine-specific namespace; `seed`, simulation count, compute budget and optional deadline.
 
@@ -62,7 +77,7 @@
 - `schema_version`, `run_id`, `scenario_id`, `snapshot_fingerprint`, `engine_id`, `engine_version`, `memory_model_id/version`, `behavior_model_id`, seed, solver/simulation settings, timestamps.
 - `status`: `feasible|infeasible|partial|unsupported|stale|insufficient_data` and structured reasons/warnings.
 - `daily_plan: [DailyPlan]`, ordered by local allowed study date. Each `DailyPlan` has `study_date`, ordered `PlannedAction` card IDs, `action_type` (review/new), `priority`, suggested window (optional), `expected_attempts`, `predicted_attempt_quantiles`, `expected_seconds`, `remaining_budget`, and alternatives/fallback queue.
-- `predictions`: no-extra-review baseline, optional standard-schedule baseline, optimized expected recalled cards at exam, `delta_expected_cards` (absolute and percent), mean per-card RSD, predictive distribution and epistemic sensitivity separately, `cards_not_selected`, daily expected marginal gain, expected recall by selected deck/tag if requested.
+- `predictions`: policy results and the five comparisons below, mean per-card RSD, predictive distribution and epistemic sensitivity separately, `cards_not_selected`, daily expected marginal gain, expected recall by selected deck/tag if requested. Legacy single-baseline fields may remain as additively labelled aliases.
 - `quality`: simulation count, standard error of mean paired improvement, evaluation confidence intervals, held-out calibration warnings, percentage of history out-of-distribution, runtime and termination reason.
 - `diagnostics`: optional engine-specific scores, marginal-gain ranks, rejected candidates, policy comparisons. No sensitive card text.
 
@@ -72,6 +87,32 @@ A day plan cannot know its exact future successes/failures. It contains **intend
 A daily plan may list the same card more than once when a simulated learning or relearning
 episode requires a follow-up attempt; actions within a day are ordered chronologically and
 each listed attempt consumes one unit of the budget.
+
+## Policy comparison result (ADR-0029)
+
+`compare_policies` returns `PolicyComparison`:
+
+- `schema_version`, `run_id`, `scenario_id`, `snapshot_fingerprint`, shared-conditions
+  fingerprint, seed policy (search seed and evaluation seed separately), timestamps.
+- `policy_results`: one `PolicyResult` per requested `PolicyId`, in canonical order.
+- `comparisons`: `regular_vs_none`, `supplemental_vs_regular`, `optimized_vs_regular`
+  (primary), `optimized_vs_none`, `optimized_vs_supplemental`.
+
+Each `PolicyResult` contains:
+
+- `policy`, `status`, `warnings`;
+- `expected_exam_recall` (weighted and unweighted), with uncertainty (`mc_standard_error`,
+  confidence interval, sample count) for stochastic policies;
+- `attempts_used` and `attempts_allowed`; `time_used` and `time_allowed` when a time model
+  exists; actual workload is never assumed to equal capacity;
+- optional `daily_schedule` / plan for B, C, and D;
+- provenance: engine/model/grade-model ids and versions, seed(s), parameter hashes.
+
+Each comparison contains the signed difference, its denominator for any relative form, and
+uncertainty for paired evaluations. `NO_REVIEWS` is deterministic and has no Monte Carlo error.
+All policies share the same snapshot, presets, eligible set, exam instant, calendar, caps,
+grade model, and terminal-recall rule; paired/common random numbers are used where events
+align. A negative difference is a valid result.
 
 ## Validations and typed errors
 - `InvalidScenario`: exam in past relative to start; conflicting date restrictions; negative/NaN capacity; empty allowed calendar when target positive; bad timezone.
@@ -92,6 +133,7 @@ each listed attempt consumes one unit of the budget.
 ## API facade (illustrative)
 ```python
 optimize_schedule(snapshot, scenario, *, optimizer='monte_carlo', options=None) -> ScheduleResult
+compare_policies(snapshot, scenario, policies=ALL_FOUR, *, options=None) -> PolicyComparison
 compare_scenarios(snapshot, scenarios, *, optimizer='monte_carlo', options=None) -> ScenarioComparison
 find_minimum_workload(snapshot, target, workload_bounds, *, optimizer='monte_carlo', options=None) -> WorkloadFrontier
 optimize_new_card_allocation(snapshot, candidate_pool, scenario, *, optimizer='monte_carlo', options=None) -> AllocationResult
@@ -102,6 +144,9 @@ rolling_replan(snapshot, scenario, progress, *, optimizer='monte_carlo', options
 - JSON-schema and protocol tests for v1; adapters tested against app exports.
 - The `ScheduleOptimizer` interface cannot expose app database paths, card object ORM types, or HTTP request details.
 - Additive output extensions only in minor versions; changed objective/attempt semantics is a breaking major version.
+- Policy identifiers and their semantics are contract, not implementation detail. New policy
+  names require an ADR; aliases must not change meaning. `E_D − E_B` remains the primary
+  comparison.
 - Explicit result status instead of silently empty plans.
 
 See [`../contracts/examples/scenario.json`](../contracts/examples/scenario.json) and [`../contracts/examples/result.json`](../contracts/examples/result.json) for illustrative payloads, and [`../contracts/README.md`](../contracts/README.md) for contract-asset rules.

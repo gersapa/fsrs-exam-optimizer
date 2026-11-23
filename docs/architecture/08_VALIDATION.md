@@ -6,6 +6,8 @@
 - Validate valid/invalid `ExamScenario`, timezone, exam instant, blackout dates, per-day caps, negative/NaN values, enum and objective compatibility.
 - Validate snapshot: unique cards, linked presets, 21 finite weights within actual engine bounds, correct NEW null-state semantics, no bogus timestamps, preserved cards after serialization.
 - Verify generated plan's card IDs are in allowed scope and eligible; no suspended/deleted items by default.
+- Verify all four policy identifiers exist, normalize their legacy aliases, and share one
+  `PolicyComparison` contract; the primary comparison is `E_D − E_B`.
 - Verify both `GreedyOptimizer` and `MonteCarloOptimizer` conform to the same interface and result schema (even when one reports unsupported features).
 
 ### 2. FSRS parity and same-day semantics
@@ -20,10 +22,15 @@
 - If a time cap is set, no completed attempt makes the realized consumption breach it under the documented admission rule.
 - Remaining caps never negative; no double-checked real log IDs; no impossible time travel.
 - Real memory snapshots and review logs unchanged after optimization.
-- An empty cap yields empty plan and correct no-extra-review forecast.
+- An empty cap yields empty plan and the correct `NO_REVIEWS` projection.
 - A forced Again chain uses repeated resources; forced successes graduate according to current preset steps.
 - New-card introduction consumes its own first-learning costs and cannot happen when `new_card_policy=none`.
 - An interrupted/blackout learning step carries to next allowed date or remains unfinished at exam.
+- Every policy starts from the same immutable snapshot; `NO_REVIEWS` performs no attempts;
+  `FSRS_PLUS_OPTIMIZED` never displaces a mandatory `REGULAR_FSRS` review in its default form;
+  `FULLY_OPTIMIZED` can ignore due priority.
+- Policy comparisons compute all five differences correctly, including negative values, and
+  report capacity allowed versus used.
 
 ### 4. Reproducibility
 - Same frozen snapshot, params, behavior model, engine, seed and options produces equivalent action/ranking and summary stats.
@@ -50,9 +57,22 @@ Construct tiny cases for independent checks:
 - Sensitive to historical manual parameter edits, resets, imported/retracted logs.
 
 ### 7. Policy comparisons
-Policies: `NO_EXTRA_REVIEWS`, app due-order (when comparable), lowest-RSD first, greedy expected `ΔR`, greedy `ΔR/E[cost]`, Monte Carlo optimized, and optional fixed plan. Use identical snapshots, constraints, behavior models and held-out evaluation draws, with properly paired differences where possible.
+Policies: `NO_REVIEWS`, `REGULAR_FSRS`, `FSRS_PLUS_OPTIMIZED`, `FULLY_OPTIMIZED`; lowest-RSD
+and greedy heuristics are additional diagnostics. Use identical snapshots, constraints,
+behavior models and held-out evaluation draws, with properly paired differences where possible.
+The primary result is `E_D − E_B`.
 
-Report: mean expected recalled cards; delta versus each named baseline; Monte Carlo standard error / CI; realized attempts/time distributions; completed/new/relearning attempts by day; coverage; solver runtime/memory; model risk warnings. A non-significant difference or worse MC outcome is a valid result.
+Required edge cases: no card due under regular FSRS but optimization still has value; regular
+FSRS consumes the whole daily capacity (no supplementation); relearning displaces other cards;
+fully optimized uses fewer than the maximum attempts; no study days; two policies tie; fully
+optimized underperforms regular FSRS; fallback model is explicitly labelled; learning cards
+without an ordinary RSD estimate are handled. Never assert that Monte Carlo must outperform the
+simpler policies.
+
+Report: policy recalls; all five differences with denominators; Monte Carlo standard error /
+CI; realized attempts/time distributions; completed/new/relearning attempts by day; coverage;
+solver runtime/memory; model risk warnings. A non-significant difference or worse MC outcome is
+a valid result.
 
 ### 8. Performance and concurrency
 - Target dataset: 25k eligible cards, 10 allowed days, 500 attempts/day, varied preset and learning states.
@@ -78,7 +98,7 @@ Counterfactual reviews are not in historical logs. Simulation gains are model-de
 | G0 Data | Real profile read-only coverage report and snapshot contract validated |
 | G1 FSRS | Pure transition/retrievability parity, no writes, exact calendar tests |
 | G2 Simulator | All hard caps and learning/relearning transitions pass forced-path tests |
-| G3 Policies | Greedy + MC share contract and compare with held-out trajectories |
+| G3 Policies | Four policies share one contract; A is deterministic; B, C, and D are compared with paired held-out trajectories; primary `E_D − E_B`; replacements of the D engine do not change the comparison API |
 | G4 Orchestrators | Scenario frontier and inverse search results are consistent/feasible; new-card errors graceful |
 | G5 Integration | Real reviews stay authoritative; stale plans are detected; normal modes unchanged |
 

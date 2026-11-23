@@ -1,12 +1,14 @@
 ---
 title: "ADR-0011 — Baseline definitions"
-status: "Proposed"
+status: "Superseded by ADR-0029"
 date: "2026-11-22"
 ---
 
 # ADR-0011 — Baseline definitions
 
-- **Status:** Proposed
+- **Status:** Superseded by [ADR-0029](0029-four-policy-evaluation.md) (2026-11-22). The
+  historical text below is retained; the canonical framework is four policies with primary
+  `E_D − E_B`.
 - **Date:** 2026-11-22
 
 ## Context

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from datetime import UTC, date, datetime, timedelta
 
 from fsrs_core.kernel.defaults import DEFAULT_FSRS6_PARAMETERS
@@ -12,7 +13,9 @@ from fsrs_exam_optimizer import (
     ExamScenario,
     MemorySnapshot,
     PresetConfig,
+    Rating,
 )
+from fsrs_exam_optimizer.ports import MemoryModel, PolicyContext
 
 SUBJECT_ID = "11111111-1111-4111-8111-111111111111"
 PRESET_ID = "22222222-2222-4222-8222-222222222222"
@@ -130,3 +133,53 @@ def make_scenario(**overrides: object) -> ExamScenario:
     }
     values.update(overrides)
     return ExamScenario(**values)  # type: ignore[arg-type]
+
+
+class FixedGradeModel:
+    """Test grade model that always returns one rating with probability 1."""
+
+    model_id = "fixed"
+    model_version = "1"
+
+    def __init__(self, rating: Rating) -> None:
+        self._rating = rating
+
+    def probabilities(
+        self,
+        card: CardMemoryState,
+        at: datetime,
+        preset: PresetConfig,
+        memory_model: MemoryModel,
+        previous_rating: Rating | None = None,
+    ) -> Mapping[Rating, float]:
+        return {rating: (1.0 if rating is self._rating else 0.0) for rating in Rating}
+
+
+class SequencePolicy:
+    """Choose the next card from a fixed order; one selection per card."""
+
+    policy_id = "sequence"
+
+    def __init__(self, card_ids: list[str]) -> None:
+        self._queue = list(card_ids)
+
+    def choose(self, context: PolicyContext) -> str | None:
+        while self._queue:
+            card_id = self._queue.pop(0)
+            if card_id in context.eligible_card_ids:
+                return card_id
+        return None
+
+
+class OneShotPolicy:
+    """Return one card id exactly once, then stop."""
+
+    policy_id = "one-shot"
+
+    def __init__(self, card_id: str) -> None:
+        self._card_id: str | None = card_id
+
+    def choose(self, context: PolicyContext) -> str | None:
+        card_id = self._card_id
+        self._card_id = None
+        return card_id
