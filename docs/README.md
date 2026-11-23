@@ -97,6 +97,7 @@ entry point.
 | [decisions/0031-sibling-pins-0-4-1.md](decisions/0031-sibling-pins-0-4-1.md) | Sibling pin updated to `fsrs-full` 0.4.1 |
 | [decisions/0032-app-pin-146c671.md](decisions/0032-app-pin-146c671.md) | App pin corrected to `fsrs_cards` `146c671` |
 | [decisions/0033-app-pin-c3781ed.md](decisions/0033-app-pin-c3781ed.md) | App pin corrected to `fsrs_cards` `c3781ed` (F-01) |
+| [decisions/0034-app-time-cap-boundary.md](decisions/0034-app-time-cap-boundary.md) | App planner hides review-time caps in v0 |
 | [decisions/_source-12_ADRS_AND_OPEN_DECISIONS.md](decisions/_source-12_ADRS_AND_OPEN_DECISIONS.md) | Provenance copy of the original ADR table (delete after acceptance) |
 
 ## Tasks
@@ -170,6 +171,7 @@ entry point.
 | [tasks/slices/2026-11-23-GATE-1B-release-run.md](tasks/slices/2026-11-23-GATE-1B-release-run.md) | Clean GATE-1B timing and five-rollout memory |
 | [tasks/slices/2026-11-23-SLICE-18-budget-properties.md](tasks/slices/2026-11-23-SLICE-18-budget-properties.md) | Budget property invariants |
 | [tasks/slices/2026-11-23-DOC-TRUTH-PASS-02.md](tasks/slices/2026-11-23-DOC-TRUTH-PASS-02.md) | Current-state documentation reconciliation |
+| [tasks/slices/2026-11-23-ADR-0034-time-cap-boundary.md](tasks/slices/2026-11-23-ADR-0034-time-cap-boundary.md) | App time-cap boundary decision |
 | [tasks/slices/2026-11-23-APP-PIN-01C-pin-correction.md](tasks/slices/2026-11-23-APP-PIN-01C-pin-correction.md) | App pin corrected to `146c671` |
 | [tasks/slices/2026-11-23-APP-PIN-01D-f01-pin-correction.md](tasks/slices/2026-11-23-APP-PIN-01D-f01-pin-correction.md) | App pin corrected to `c3781ed`; F-01 resolved |
 
