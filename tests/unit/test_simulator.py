@@ -55,6 +55,27 @@ def test_no_policy_matches_the_no_extra_review_baseline() -> None:
     assert result.unweighted_recall == pytest.approx(baseline.unweighted_recall)
 
 
+def test_zero_weight_cards_are_never_reviewed() -> None:
+    zero_id = "00000009-0000-4000-8000-000000000009"
+    snapshot = make_snapshot(
+        (
+            make_review_card(SUBJECT_ID),
+            make_review_card(zero_id, weight=0.0),
+        )
+    )
+    result = _simulator().simulate(
+        snapshot,
+        make_scenario(),
+        SequencePolicy([zero_id, SUBJECT_ID]),
+        seed=3,
+    )
+    reviewed = [
+        card_id for card_ids in result.actions_by_day.values() for card_id in card_ids
+    ]
+    assert zero_id not in reviewed
+    assert SUBJECT_ID in reviewed
+
+
 def test_always_good_completes_a_learning_episode() -> None:
     card = make_learning_card(SUBJECT_ID)  # step 0 of two learning steps
     preset = make_preset()

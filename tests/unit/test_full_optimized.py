@@ -73,6 +73,25 @@ def test_full_optimized_ignores_due_priority() -> None:
     assert policy.choose(context) == extra.card_id
 
 
+def test_full_optimized_skips_zero_weight_cards() -> None:
+    zero = make_review_card(
+        "00000000-0000-4000-8000-000000000004",
+        stability=1.0,
+        last_review_at=PLAN_START - timedelta(days=60),
+        due_at=PLAN_START - timedelta(days=1),
+        weight=0.0,
+    )
+    positive = make_review_card(
+        "00000000-0000-4000-8000-000000000005",
+        stability=10.0,
+        due_at=PLAN_START + timedelta(days=5),
+    )
+    snapshot = make_snapshot((zero, positive))
+    policy = FullOptimizedPolicy(snapshot, make_scenario(), MODEL)
+    context = _context((_candidate(zero),), (_candidate(zero), _candidate(positive)))
+    assert policy.choose(context) == positive.card_id
+
+
 def test_full_optimized_stops_without_positive_gain() -> None:
     card = make_review_card(
         "00000000-0000-4000-8000-000000000003",

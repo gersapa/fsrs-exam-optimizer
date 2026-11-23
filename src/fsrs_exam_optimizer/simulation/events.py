@@ -115,6 +115,14 @@ class EventSimulator:
         cards = eligible_cards(snapshot, scenario)
         presets = snapshot.presets
         states: dict[str, CardMemoryState] = {card.card_id: card for card in cards}
+        # Zero weight means outside the objective even if the card is selectable:
+        # no policy may spend an attempt on such a card (02_CONTRACTS §Temporal).
+        objective_ids = {
+            card.card_id
+            for card in cards
+            if card_weight(card, scenario) > 0.0
+        }
+        out_of_objective = len(cards) - len(objective_ids)
         index = CandidateIndex(states, self._calendar)
         previous: dict[str, Rating] = {}
         grade_counts: dict[str, int] = {rating.name: 0 for rating in RATING_ORDER}
@@ -165,7 +173,7 @@ class EventSimulator:
                 if total_remaining is not None:
                     total_remaining -= 1
                 if transition.state_after in (CardState.LEARNING, CardState.RELEARNING):
-                    if transition.due_at < scenario.exam_at:
+                    if card_id in objective_ids and transition.due_at < scenario.exam_at:
                         heapq.heappush(
                             obligations,
                             _Obligation(due=transition.due_at, card_id=card_id),
@@ -184,7 +192,7 @@ class EventSimulator:
             # 2. Policy-selected extra reviews, all at the day-start instant.
             refused: set[str] = set()
             while has_capacity(remaining_today):
-                available = index.available
+                available = index.available & objective_ids
                 if not available:
                     break
                 context = PolicyContext(
@@ -253,6 +261,11 @@ class EventSimulator:
             warnings.append(
                 f"incomplete_learning: {incomplete} card(s) remain in "
                 "LEARNING/RELEARNING at the exam."
+            )
+        if out_of_objective:
+            warnings.append(
+                f"out_of_objective: {out_of_objective} card(s) have zero objective "
+                "weight and are never reviewed."
             )
         if not days:
             warnings.append("no_allowed_study_days: no usable study day before the exam.")

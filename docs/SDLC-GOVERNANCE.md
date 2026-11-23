@@ -324,10 +324,10 @@ Review cadence: evidence per slice, an audit per milestone, and periodic depende
 |---|---|
 | A — Audit | **Complete (documentation baseline).** `docs/PROJECT-INITIALIZATION-REPORT.md` records the 2026-11-22 state. |
 | B — Structure | **Complete.** This document, the document index, ADR register, roadmap, and ownership register define the process. |
-| C — Specify | **In progress.** Contracts v0 are implemented for A and the simulator; `PolicyComparison` and `compare_policies` (ADR-0029) are specified; open ADRs remain. |
-| D — Plan | **Seeded.** SLICE-00 and Gates 0/1 are complete; POLICY-01..04 and GATE-1B are planned. |
-| E — Validate | **Phase 0 verified and re-verified.** Sibling interfaces and DTO mapping confirmed 2026-11-22, including `fsrs-full` 0.4.0. SLICE-01–06 pass; there is no CI. |
-| F — Execute | **Active.** Foundations, parity, snapshot/no-write, baseline, budgets, simulator complete; four-policy framework (ADR-0029) is next. Do not claim policy superiority before GATE-1B. |
+| C — Specify | **In progress.** Contracts v0 are implemented for the FSRS adapter, simulator, all four policies, orchestration, and rolling replanning; open ADRs remain decision material. |
+| D — Plan | **Seeded.** SLICE-00 through SLICE-10D, POLICY-01..04, and GATE-1B are complete; the remaining plan is ADR resolution, optional capability slices, and SLICE-11. |
+| E — Validate | **Phase 0 verified and re-verified.** Sibling interfaces and DTO mapping confirmed 2026-11-22, including `fsrs-full` 0.4.0. SLICE-01–10D pass locally; there is no CI. |
+| F — Execute | **Active.** Foundations, parity, snapshot/no-write, baseline, budgets, simulator, policies, orchestration, and rolling replanning are complete. Next: owner decisions on the open ADRs, then any accepted capability slice. Do not claim policy superiority beyond GATE-1B. |
 
 ## Appendix A — Verification commands
 
