@@ -7,12 +7,15 @@ date: "2026-11-22"
 
 # Transition plan — from `exam_revision` to `fsrs-exam-optimizer`
 
-This plan assumes the verified state of 2026-11-22:
+This plan assumes the verified state of 2026-11-23:
 
-- `fsrs_cards@37ba588`, `fsrs-full@70d897e` (0.4.0).
-- The optimizer library implements SLICE-01–06 (package, contracts, adapter, A evaluator,
-  greedy D prototype, simulator); the four-policy framework is specified and next.
-- The app's `modules/planning` still imports `exam_revision`.
+- `fsrs_cards@37ba588` is still the owner pin; the current checkout is `2e86b2c`, with
+  `exam_revision` and `modules/planning` retired (APP-PIN-01 re-verified). `fsrs-full@70d897e`
+  (0.4.0).
+- The optimizer library implements SLICE-01–10: package, contracts, adapter, all four policies,
+  bounded Monte Carlo, orchestration, and rolling replanning.
+- The app tree has uncommitted read-only adapter and plan-store work (ADR 0174); it is not part
+  of the pin and has not been run or verified by this repository.
 - F-01 (reset/sequence) is open and blocks real-history fitting and live mode.
 - The application database is 0 bytes, so real-data validation is not yet possible.
 
@@ -99,7 +102,12 @@ uv run pytest tests/parity -q
 
 ## Phase 2 — App read-only adapter (feature-flagged)
 
-This can start once the public DTOs are frozen by SLICE-01, in parallel with SLICE-02–05.
+**Status 2026-11-23:** an uncommitted app-side adapter exists under
+`infrastructure/exam_optimizer/` with ADR 0174 and synthetic Gate 2 tests. It is app work in a
+dirty tree; the library repository has not run it or changed its pin. A clean app commit and
+owner-approved pin are still required.
+
+This can start once the public DTOs are frozen by SLICE-01.
 
 1. Add the optimizer as an editable dependency in `apps/api/pyproject.toml`:
    `fsrs-exam-optimizer = { path = "../../../fsrs-exam-optimizer", editable = true }`.
@@ -117,7 +125,9 @@ snapshot and a result; the app's test suite passes unchanged; zero writes.
 
 ## Phase 3 — Shadow mode
 
-Run the optimizer beside `exam_revision`, with no user-visible change.
+Run the optimizer beside ordinary scheduling, with no user-visible change. The old
+`exam_revision` planner is already retired, so shadow results are compared against the app's
+normal FSRS due order and the disabled Exam mode.
 
 - A feature flag, default off.
 - On demand, build a snapshot and compute a plan in an app-managed job.
