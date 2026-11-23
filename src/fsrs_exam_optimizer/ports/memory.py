@@ -6,9 +6,10 @@ An implementation wraps ``fsrs_core``; the core never reimplements FSRS maths
 
 from __future__ import annotations
 
+import inspect
 from collections.abc import Mapping
 from datetime import datetime
-from typing import NamedTuple, Protocol
+from typing import NamedTuple, Protocol, runtime_checkable
 
 from ..contracts.models import CardMemoryState, PresetConfig, Rating, Transition
 
@@ -69,3 +70,40 @@ class MemoryModel(Protocol):
         configuration invariants fail, so planning never proceeds on a silently
         invalid preset.
         """
+
+
+@runtime_checkable
+class FuzzCapableMemoryModel(Protocol):
+    """A memory model that accepts a seeded interval-fuzz draw.
+
+    The preview path uses this optional capability; the primary comparison
+    never calls it. ``fsrs-full`` 0.4.1+ implements it.
+    """
+
+    engine_id: str
+    engine_version: str
+
+    def review(
+        self,
+        card: CardMemoryState,
+        rating: Rating,
+        at: datetime,
+        preset: PresetConfig,
+        *,
+        fuzz_draw: float | None = None,
+    ) -> Transition:
+        """Apply one rating, using ``fuzz_draw`` when fuzzing is enabled."""
+
+
+def supports_fuzz_draw(model: object) -> bool:
+    """Whether ``model.review`` accepts the keyword-only ``fuzz_draw``."""
+    review = getattr(model, "review", None)
+    if review is None:
+        return False
+    try:
+        return "fuzz_draw" in inspect.signature(review).parameters
+    except (TypeError, ValueError):
+        return False
+
+
+__all__ = ["Elapsed", "FuzzCapableMemoryModel", "MemoryModel", "supports_fuzz_draw"]

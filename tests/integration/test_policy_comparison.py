@@ -13,6 +13,7 @@ from fsrs_exam_optimizer import (
     ScheduleStatus,
     UnsupportedCapability,
     compare_policies,
+    compare_policies_fuzz_preview,
 )
 from fsrs_exam_optimizer.adapters.fsrs import FsrsMemoryModel
 from tests.support import (
@@ -108,6 +109,43 @@ def test_deadline_marks_policy_results_partial(
             continue
         assert result.status is ScheduleStatus.PARTIAL
         assert result.work_units_used == 0
+
+
+def test_fuzz_preview_is_labeled_reproducible_and_separate(
+    memory_model: FsrsMemoryModel,
+) -> None:
+    options = PolicyComparisonOptions(evaluation_rollouts=2, search_rollouts=1)
+    first = compare_policies_fuzz_preview(
+        _snapshot(),
+        make_scenario(),
+        fuzz_seed=7,
+        options=options,
+        memory_model=memory_model,
+    )
+    second = compare_policies_fuzz_preview(
+        _snapshot(),
+        make_scenario(),
+        fuzz_seed=7,
+        options=options,
+        memory_model=memory_model,
+    )
+    assert first.fuzz_preview is True
+    assert first.fuzz_seed == 7
+    assert first.run_id == second.run_id
+    assert first.to_dict() == second.to_dict()
+    assert any(
+        "fuzz_sensitivity_preview" in warning for warning in first.warnings
+    )
+
+    primary = compare_policies(
+        _snapshot(), make_scenario(), options=options, memory_model=memory_model
+    )
+    assert primary.fuzz_preview is False
+    assert primary.fuzz_seed is None
+    assert primary.run_id != first.run_id
+    assert not any(
+        "fuzz_sensitivity_preview" in warning for warning in primary.warnings
+    )
 
 
 def test_compare_no_reviews_and_regular_fsrs(

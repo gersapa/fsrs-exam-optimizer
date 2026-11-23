@@ -1,4 +1,4 @@
-"""Parity with the authoritative ``fsrs_core`` 0.4.0 engine."""
+"""Parity with the authoritative ``fsrs_core`` 0.4.1 engine."""
 
 from __future__ import annotations
 
@@ -153,7 +153,7 @@ def test_rsd_primitive_matches_the_engine() -> None:
 
 
 def test_dual_retrievability_paths_agree_across_a_grid() -> None:
-    """F-11: 0.4.0 caches ``factor`` in ``retrievability`` and recomputes it in
+    """F-11: 0.4.x caches ``factor`` in ``retrievability`` and recomputes it in
     ``retrievability_at``; both paths must agree and match the adapter."""
     preset = make_preset()
     config = _config(preset)
@@ -231,6 +231,45 @@ def test_simulated_transitions_never_fuzz() -> None:
         fuzzing=False,
     )
     assert first.due_at == direct.due_raw
+
+
+def test_seeded_fuzz_draw_matches_the_engine() -> None:
+    preset = make_preset(enable_fuzzing=True)
+    card = make_review_card(
+        SUBJECT_ID,
+        stability=50.0,
+        last_review_at=AT - timedelta(days=10),
+        due_at=AT,
+    )
+    fsrs_card = _fsrs_card(card)
+    study_days, engine_days = elapsed_days(fsrs_card, AT, CALENDAR)
+    direct = ENGINE.review(
+        fsrs_card,
+        FsrsRating.GOOD,
+        AT,
+        study_days,
+        engine_days,
+        _config(preset),
+        fuzzing=True,
+        fuzz_draw=0.25,
+    )
+    first = _adapter().review(card, Rating.GOOD, AT, preset, fuzz_draw=0.25)
+    second = _adapter().review(card, Rating.GOOD, AT, preset, fuzz_draw=0.25)
+    assert first == second
+    assert first.due_at == direct.due_raw
+    assert first.interval_days == direct.interval_days
+
+    plain = _adapter().review(card, Rating.GOOD, AT, preset)
+    direct_plain = ENGINE.review(
+        fsrs_card,
+        FsrsRating.GOOD,
+        AT,
+        study_days,
+        engine_days,
+        _config(preset),
+        fuzzing=False,
+    )
+    assert plain.due_at == direct_plain.due_raw
 
 
 def test_neutral_dto_accepts_engine_valid_states() -> None:

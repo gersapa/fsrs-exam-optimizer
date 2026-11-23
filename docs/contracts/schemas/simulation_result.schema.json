@@ -33,7 +33,9 @@
     "warnings",
     "termination_reason",
     "truncated",
-    "work_units_used"
+    "work_units_used",
+    "fuzz_preview",
+    "fuzz_seed"
   ],
   "properties": {
     "schema_version": { "const": "0.1.0" },
@@ -89,6 +91,8 @@
       "enum": ["completed", "work_unit_budget", "deadline"]
     },
     "truncated": { "type": "boolean" },
-    "work_units_used": { "type": "integer", "minimum": 0 }
+    "work_units_used": { "type": "integer", "minimum": 0 },
+    "fuzz_preview": { "type": "boolean" },
+    "fuzz_seed": { "type": ["integer", "null"], "minimum": 0 }
   }
 }

@@ -335,6 +335,8 @@ class PolicyComparison:
     evaluation_rollouts: int
     search_rollouts: int
     pairing: PairingMethod
+    fuzz_preview: bool = False
+    fuzz_seed: int | None = None
     warnings: tuple[str, ...] = ()
     primary_comparison: ComparisonName = "optimized_vs_regular"
     schema_version: str = POLICY_SCHEMA_VERSION
@@ -353,6 +355,12 @@ class PolicyComparison:
         if self.primary_comparison != "optimized_vs_regular":
             raise InvalidScenario(
                 "the primary comparison is fixed as optimized_vs_regular"
+            )
+        if self.fuzz_seed is not None and self.fuzz_seed < 0:
+            raise InvalidScenario("fuzz_seed must be non-negative")
+        if self.fuzz_preview != (self.fuzz_seed is not None):
+            raise InvalidScenario(
+                "fuzz_preview and fuzz_seed must be supplied together"
             )
 
     @property
@@ -385,6 +393,8 @@ class PolicyComparison:
             "evaluation_rollouts": self.evaluation_rollouts,
             "search_rollouts": self.search_rollouts,
             "pairing": self.pairing,
+            "fuzz_preview": self.fuzz_preview,
+            "fuzz_seed": self.fuzz_seed,
             "warnings": list(self.warnings),
         }
 

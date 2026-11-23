@@ -82,6 +82,7 @@ Slice NN — <name>
 | [2026-11-23-SLICE-12D-observation-simulation-schemas.md](2026-11-23-SLICE-12D-observation-simulation-schemas.md) | Complete — all twelve JSON-emitting DTOs covered |
 | [2026-11-23-SLICE-13A-reset-exclusion.md](2026-11-23-SLICE-13A-reset-exclusion.md) | Complete — calibration excludes post-reset history by default |
 | [2026-11-23-SLICE-13B-observation-properties.md](2026-11-23-SLICE-13B-observation-properties.md) | Complete — property tests for canonical ordering and episodes |
+| [2026-11-23-SLICE-14-fuzz-preview.md](2026-11-23-SLICE-14-fuzz-preview.md) | Complete — seedable fuzz sensitivity preview against fsrs-full 0.4.1 |
 | [2026-11-23-APP-PIN-01-reverification.md](2026-11-23-APP-PIN-01-reverification.md) | Complete — app re-verified at `2e86b2c`; re-pin pending owner approval |
 | [2026-11-23-APP-PIN-01A-adapter-reverification.md](2026-11-23-APP-PIN-01A-adapter-reverification.md) | Complete — adapter committed at `b877a99`, Gate 2 tests pass; re-pin pending |
 | [2026-11-23-APP-PIN-01B-advisory-reverification.md](2026-11-23-APP-PIN-01B-advisory-reverification.md) | Complete — advisory integration at `7ac9307`; targeted tests pass; re-pin pending |

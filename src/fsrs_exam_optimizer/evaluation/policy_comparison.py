@@ -114,8 +114,14 @@ def default_evaluators(
     memory_model: MemoryModel,
     calendar: CalendarPort,
     grade_model: GradeModel,
+    *,
+    fuzz_seed: int | None = None,
 ) -> Mapping[PolicyId, PolicyEvaluator]:
-    """Registry available after POLICY-04 (all four policies)."""
+    """Registry available after POLICY-04 (all four policies).
+
+    ``fuzz_seed`` enables the seeded fuzz sensitivity path for the stochastic
+    policies; the primary comparison leaves it ``None``.
+    """
     return {
         PolicyId.NO_REVIEWS: NoReviewsEvaluator(memory_model, calendar),
         PolicyId.REGULAR_FSRS: SimulatedPolicyEvaluator(
@@ -124,6 +130,7 @@ def default_evaluators(
             calendar,
             lambda _snapshot, _scenario: RegularFsrsPolicy(),
             evaluator_id=RegularFsrsPolicy.policy_id,
+            fuzz_seed=fuzz_seed,
         ),
         PolicyId.FSRS_PLUS_OPTIMIZED: SimulatedPolicyEvaluator(
             memory_model,
@@ -133,11 +140,13 @@ def default_evaluators(
                 snapshot, scenario, memory_model
             ),
             evaluator_id=FsrsPlusOptimizedPolicy.policy_id,
+            fuzz_seed=fuzz_seed,
         ),
         PolicyId.FULLY_OPTIMIZED: MonteCarloPolicyEvaluator(
             memory_model,
             grade_model,
             calendar,
+            fuzz_seed=fuzz_seed,
         ),
     }
 
@@ -149,9 +158,19 @@ def run_comparison(
     *,
     evaluators: Mapping[PolicyId, PolicyEvaluator],
     options: PolicyComparisonOptions | None = None,
+    fuzz_preview: bool = False,
+    fuzz_seed: int | None = None,
 ) -> PolicyComparison:
-    """Evaluate the requested policies and compute the five differences."""
+    """Evaluate the requested policies and compute the five differences.
+
+    ``fuzz_preview`` marks the seeded sensitivity path; it must be paired with
+    ``fuzz_seed`` and the evaluators must have been built with the same seed.
+    """
     resolved_options = options if options is not None else PolicyComparisonOptions()
+    if fuzz_seed is not None and fuzz_seed < 0:
+        raise InvalidScenario("fuzz_seed must be non-negative")
+    if fuzz_preview != (fuzz_seed is not None):
+        raise InvalidScenario("fuzz_preview and fuzz_seed must be supplied together")
     selected = normalize_policies(policies)
     missing = [policy for policy in selected if policy not in evaluators]
     if missing:
@@ -212,14 +231,24 @@ def run_comparison(
             f"{resolved_options.deadline_seconds:g}s is shared across this "
             "comparison; a truncated result is machine-dependent."
         )
+    if fuzz_preview:
+        warnings.append(
+            "fuzz_sensitivity_preview: seeded fuzz draws perturb due dates; this is "
+            "a sensitivity check, not the primary comparison. The primary "
+            "compare_policies path remains deterministic."
+        )
 
-    shared = _shared_conditions_fingerprint(snapshot, scenario, resolved_options)
+    shared = _shared_conditions_fingerprint(
+        snapshot, scenario, resolved_options, fuzz_preview, fuzz_seed
+    )
     run_id = _run_id(
         snapshot_fingerprint=snapshot.fingerprint(),
         scenario=scenario,
         policies=selected,
         options=resolved_options,
         results=results,
+        fuzz_preview=fuzz_preview,
+        fuzz_seed=fuzz_seed,
     )
     return PolicyComparison(
         run_id=run_id,
@@ -233,6 +262,8 @@ def run_comparison(
         evaluation_rollouts=resolved_options.evaluation_rollouts,
         search_rollouts=resolved_options.search_rollouts,
         pairing=resolved_options.pairing,
+        fuzz_preview=fuzz_preview,
+        fuzz_seed=fuzz_seed,
         warnings=tuple(warnings),
     )
 
@@ -323,24 +354,30 @@ def _shared_conditions_fingerprint(
     snapshot: MemorySnapshot,
     scenario: ExamScenario,
     options: PolicyComparisonOptions,
+    fuzz_preview: bool,
+    fuzz_seed: int | None,
 ) -> str:
-    payload = json.dumps(
-        {
-            "snapshot": snapshot.fingerprint(),
-            "scenario": scenario.to_dict(),
-            "evaluation_seed": options.evaluation_seed,
-            "evaluation_rollouts": options.evaluation_rollouts,
-            "search_seed": options.search_seed,
-            "search_rollouts": options.search_rollouts,
-            "pairing": options.pairing,
-            "work_unit_budget": options.work_unit_budget,
-            "deadline_seconds": options.deadline_seconds,
-        },
+    payload: dict[str, object] = {
+        "snapshot": snapshot.fingerprint(),
+        "scenario": scenario.to_dict(),
+        "evaluation_seed": options.evaluation_seed,
+        "evaluation_rollouts": options.evaluation_rollouts,
+        "search_seed": options.search_seed,
+        "search_rollouts": options.search_rollouts,
+        "pairing": options.pairing,
+        "work_unit_budget": options.work_unit_budget,
+        "deadline_seconds": options.deadline_seconds,
+    }
+    if fuzz_preview:
+        payload["fuzz_preview"] = True
+        payload["fuzz_seed"] = fuzz_seed
+    encoded = json.dumps(
+        payload,
         sort_keys=True,
         separators=(",", ":"),
         ensure_ascii=False,
     )
-    return sha256(payload.encode("utf-8")).hexdigest()
+    return sha256(encoded.encode("utf-8")).hexdigest()
 
 
 def _run_id(
@@ -350,27 +387,33 @@ def _run_id(
     policies: tuple[PolicyId, ...],
     options: PolicyComparisonOptions,
     results: tuple[PolicyResult, ...],
+    fuzz_preview: bool,
+    fuzz_seed: int | None,
 ) -> str:
     provenance = results[0].provenance if results else None
-    payload = json.dumps(
-        {
-            "kind": "policy_comparison",
-            "engine": [__version__, "policy_comparison_v1"],
-            "snapshot": snapshot_fingerprint,
-            "scenario": scenario.to_dict(),
-            "policies": [policy.value for policy in policies],
-            "options": options.to_dict(),
-            "memory": (
-                [provenance.memory_model_id, provenance.memory_model_version]
-                if provenance is not None
-                else None
-            ),
-        },
+    payload: dict[str, object] = {
+        "kind": "policy_comparison",
+        "engine": [__version__, "policy_comparison_v1"],
+        "snapshot": snapshot_fingerprint,
+        "scenario": scenario.to_dict(),
+        "policies": [policy.value for policy in policies],
+        "options": options.to_dict(),
+        "memory": (
+            [provenance.memory_model_id, provenance.memory_model_version]
+            if provenance is not None
+            else None
+        ),
+    }
+    if fuzz_preview:
+        payload["fuzz_preview"] = True
+        payload["fuzz_seed"] = fuzz_seed
+    encoded = json.dumps(
+        payload,
         sort_keys=True,
         separators=(",", ":"),
         ensure_ascii=False,
     )
-    return "cmp-" + sha256(payload.encode("utf-8")).hexdigest()[:16]
+    return "cmp-" + sha256(encoded.encode("utf-8")).hexdigest()[:16]
 
 
 __all__ = [

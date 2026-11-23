@@ -30,6 +30,7 @@ from fsrs_exam_optimizer import (
     WorkloadTarget,
     calibrate_grade_model,
     compare_policies,
+    compare_policies_fuzz_preview,
     compare_scenarios,
     find_minimum_workload,
     no_extra_reviews,
@@ -59,6 +60,7 @@ EXAMPLE_SCHEMAS = (
     ("result.json", "schedule_result.schema.json"),
     ("baseline_forecast.json", "baseline_forecast.schema.json"),
     ("policy_comparison.json", "policy_comparison.schema.json"),
+    ("policy_comparison_fuzz_preview.json", "policy_comparison.schema.json"),
     ("progress_ledger.json", "progress_ledger.schema.json"),
     ("scenario_comparison.json", "scenario_comparison.schema.json"),
     ("workload_frontier.json", "workload_frontier.schema.json"),
@@ -131,6 +133,14 @@ def test_generated_payloads_validate_against_their_schemas() -> None:
         options=PolicyComparisonOptions(evaluation_rollouts=2, search_rollouts=1),
     )
     _validate("policy_comparison.schema.json", comparison.to_dict())
+
+    preview = compare_policies_fuzz_preview(
+        snapshot,
+        scenario,
+        fuzz_seed=7,
+        options=PolicyComparisonOptions(evaluation_rollouts=2, search_rollouts=1),
+    )
+    _validate("policy_comparison.schema.json", preview.to_dict())
 
     ledger = ProgressLedger(
         current_snapshot_fingerprint=snapshot.fingerprint(),

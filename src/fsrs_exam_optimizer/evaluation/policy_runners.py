@@ -45,12 +45,14 @@ class SimulatedPolicyEvaluator:
         policy_factory: Callable[[MemorySnapshot, ExamScenario], Policy],
         *,
         evaluator_id: str,
+        fuzz_seed: int | None = None,
     ) -> None:
         self._memory = memory_model
         self._grades = grade_model
         self._calendar = calendar
         self._factory = policy_factory
         self._evaluator_id = evaluator_id
+        self._fuzz_seed = fuzz_seed
 
     def evaluate(
         self,
@@ -82,6 +84,11 @@ class SimulatedPolicyEvaluator:
                     seed=options.evaluation_seed + rollout,
                     work_unit_budget=options.work_unit_budget,
                     deadline_at=deadline_at,
+                    fuzz_seed=(
+                        self._fuzz_seed + rollout
+                        if self._fuzz_seed is not None
+                        else None
+                    ),
                 )
             )
 
@@ -121,6 +128,11 @@ class SimulatedPolicyEvaluator:
                 "deadline_seconds: wall-clock guard of "
                 f"{options.deadline_seconds:g}s; a deadline-truncated result is "
                 "machine-dependent and not reproducible across machines."
+            )
+        if self._fuzz_seed is not None:
+            warnings.append(
+                "fuzz_sensitivity_preview: seeded fuzz draws perturb due dates; "
+                "this is not the primary comparison."
             )
         if truncated:
             warnings.append(

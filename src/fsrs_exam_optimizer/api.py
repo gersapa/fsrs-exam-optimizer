@@ -156,6 +156,48 @@ def compare_policies(
     )
 
 
+def compare_policies_fuzz_preview(
+    snapshot: MemorySnapshot,
+    scenario: ExamScenario,
+    policies: Sequence[str | PolicyId] = ALL_POLICIES,
+    *,
+    fuzz_seed: int = 0,
+    options: PolicyComparisonOptions | None = None,
+    memory_model: MemoryModel | None = None,
+    calendar: CalendarPort | None = None,
+    grade_model: GradeModel | None = None,
+) -> PolicyComparison:
+    """Run the labeled fuzz sensitivity preview, never the primary comparison.
+
+    Every simulated attempt draws a seedable fuzz value, so the preview is
+    reproducible for the same ``fuzz_seed`` and inputs. The primary
+    :func:`compare_policies` path remains unfuzzed. Requires a memory model that
+    accepts ``fuzz_draw`` (``fsrs-full`` 0.4.1+); otherwise it fails with
+    :class:`UnsupportedCapability`.
+    """
+    if fuzz_seed < 0:
+        raise InvalidScenario("fuzz_seed must be non-negative")
+    resolved_memory, resolved_calendar = _resolve_ports(
+        snapshot, scenario, memory_model, calendar
+    )
+    resolved_grade = grade_model if grade_model is not None else ProfileGradeModel()
+    evaluators = default_evaluators(
+        resolved_memory,
+        resolved_calendar,
+        resolved_grade,
+        fuzz_seed=fuzz_seed,
+    )
+    return run_comparison(
+        snapshot,
+        scenario,
+        tuple(policies),
+        evaluators=evaluators,
+        options=options,
+        fuzz_preview=True,
+        fuzz_seed=fuzz_seed,
+    )
+
+
 def rolling_replan(
     snapshot: MemorySnapshot,
     scenario: ExamScenario,

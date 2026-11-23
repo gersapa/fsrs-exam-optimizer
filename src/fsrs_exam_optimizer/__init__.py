@@ -8,6 +8,7 @@ objective, and policy search; it never imports the application, an ORM, or
 
 from .api import (
     compare_policies,
+    compare_policies_fuzz_preview,
     compare_scenarios,
     find_minimum_workload,
     no_extra_reviews,
@@ -145,6 +146,7 @@ __all__ = [
     "calibrate_grade_model",
     "canonical_observation_key",
     "compare_policies",
+    "compare_policies_fuzz_preview",
     "compare_scenarios",
     "find_minimum_workload",
     "fit_grade_model",

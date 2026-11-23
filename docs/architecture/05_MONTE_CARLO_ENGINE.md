@@ -122,7 +122,14 @@ reproducible across machines. The deterministic greedy engine reports that a sto
 budget does not apply. Defaults remain `None`, preserving earlier behavior.
 
 ## Fuzz, max interval, due handling
-The audit reports real submissions may fuzz scheduled intervals, while preview/planner often disable fuzz. Decide deterministically (`fuzz=off` for comparison) versus stochastic schedule perturbation (`fuzz=on` in environment) by ADR, and document parity. Reuse actual due-policy normalization, max intervals and 0-day elapsed handling.
+The primary comparison path keeps `fuzz=off`: simulated due dates are deterministic and
+comparable across policies (ADR-0012). A separate, explicitly labeled
+`compare_policies_fuzz_preview` path samples one seedable `fuzz_draw` per simulated attempt
+from an independent RNG, perturbs due dates only, and is reproducible for the same
+`fuzz_seed`. It requires `fsrs-full` 0.4.1+ (the engine accepts the injected draw) and fails
+with `UnsupportedCapability` otherwise. A preview result carries `fuzz_preview=true`,
+`fuzz_seed`, and a warning; it is never the primary result. Reuse actual due-policy
+normalization, max intervals and 0-day elapsed handling.
 
 ## Optimizer acceptance invariants
 For *every* rollout: no persistent writes, monotonic simulation time, no impossible ratings, no invalid card IDs, no review on blackouts/after exam, no attempt cap exceeded, no negative resources, no future time traveled, and each submission costs exactly one attempt. Cross-policy rankings are statistical conclusions, not deterministic claims.
