@@ -14,7 +14,7 @@ from ..contracts.behavior import (
 from ..contracts.errors import InsufficientBehaviorData
 from ..contracts.models import Rating
 from .model import FittedGradeModel, fit_grade_model
-from .observations import reset_episode_count
+from .observations import split_reset_episodes
 from .splits import ObservationSplit, chronological_split
 
 _EPSILON = 1e-12
@@ -93,12 +93,29 @@ def calibrate_grade_model(
     prior_strength: float = 5.0,
     minimum_observations: int = 50,
     bin_count: int = 10,
+    exclude_post_reset: bool = True,
 ) -> tuple[FittedGradeModel, CalibrationReport]:
     """Fit on the chronological train split and report held-out calibration.
 
     The returned label is always synthetic in SLICE-07A; the fitter refuses
     ``source="real"`` until the SLICE-07B gate.
+
+    ``exclude_post_reset`` (default) drops every observation after a detected
+    reset before splitting, enforcing F-10. Set it to ``False`` only for
+    exploratory analysis; the report still warns about the boundaries.
     """
+    episodes = split_reset_episodes(observations)
+    reset_episodes = sum(1 for episode in episodes if episode.starts_at_reset)
+    excluded = 0
+    if exclude_post_reset:
+        kept = tuple(
+            observation
+            for episode in episodes
+            if not episode.starts_at_reset
+            for observation in episode.observations
+        )
+        excluded = len(tuple(observations)) - len(kept)
+        observations = kept
     if len(observations) < minimum_observations:
         raise InsufficientBehaviorData(
             f"at least {minimum_observations} observations are required"
@@ -127,12 +144,15 @@ def calibrate_grade_model(
         "reliability_bins: bins describe the binary Again probability, not a "
         "confidence interval for the mean.",
     ]
-    reset_episodes = reset_episode_count(observations)
+    reset_episodes = sum(1 for episode in episodes if episode.starts_at_reset)
     if reset_episodes:
+        if exclude_post_reset:
+            detail = f"{excluded} observation(s) excluded from post-reset history"
+        else:
+            detail = "post-reset history was NOT excluded (exploratory mode)"
         warnings.append(
             "reset_boundaries_detected: "
-            f"{reset_episodes} post-reset episode(s) were found; real fitting must "
-            "exclude or segment post-reset history (F-01/F-10)."
+            f"{reset_episodes} post-reset episode(s); {detail} (F-01/F-10)."
         )
     report = CalibrationReport(
         label=CalibrationLabel.SYNTHETIC,
