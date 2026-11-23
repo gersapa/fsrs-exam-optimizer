@@ -84,12 +84,19 @@ from .contracts import (
     normalize_policies,
     normalize_policy_id,
 )
+from .profiles import (
+    BATCH_COMPUTE_PROFILE,
+    INTERACTIVE_COMPUTE_PROFILE,
+    ComputeProfile,
+)
 from .version import __version__
 
 __all__ = [
     "ALL_POLICIES",
+    "BATCH_COMPUTE_PROFILE",
     "CALIBRATION_SCHEMA_VERSION",
     "COMPARISON_NAMES",
+    "INTERACTIVE_COMPUTE_PROFILE",
     "ORCHESTRATION_SCHEMA_VERSION",
     "POLICY_SCHEMA_VERSION",
     "SCHEMA_VERSION",
@@ -101,6 +108,7 @@ __all__ = [
     "CardMemoryState",
     "CardState",
     "ComparisonName",
+    "ComputeProfile",
     "DailyPlan",
     "ExamOptimizerError",
     "ExamScenario",

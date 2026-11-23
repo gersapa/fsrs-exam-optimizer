@@ -199,6 +199,10 @@ draw per simulated attempt, is reproducible for the same `fuzz_seed`, and return
 remains unfuzzed. It requires an engine that accepts `fuzz_draw` (`fsrs-full` 0.4.1+) and
 otherwise fails with `UnsupportedCapability`.
 
+`BATCH_COMPUTE_PROFILE` and `INTERACTIVE_COMPUTE_PROFILE` publish starting rollout/work/deadline
+settings and build `PolicyComparisonOptions` or `OptimizerOptions`. They are starting points,
+not service-level objectives.
+
 ## Compatibility requirements
 - JSON-schema and protocol tests for v1; adapters tested against app exports.
 - The package ships `py.typed`; downstream mypy may import the public types without
