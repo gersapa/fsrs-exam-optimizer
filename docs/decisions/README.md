@@ -1,6 +1,6 @@
 # Architecture Decision Records
 
-**Status:** Active register. **Date:** 2026-11-22.
+**Status:** Active register. **Date:** 2026-11-23.
 
 Accepted decisions are historical. A correction is a new ADR, not an edit to an accepted one.
 Open decisions are proposals; coding agents must not silently treat them as approved
@@ -21,22 +21,22 @@ only as provenance.
 | [ADR-0008](0008-rolling-replanning.md) | Rolling replanning uses actual completed reviews; no retroactive changes | Accepted | Adapt to outcomes; respect immutable history |
 | [ADR-0009](0009-baseline-comparisons.md) | Compare lowest-RSD, greedy gain/cost, and standard policy | Accepted | Verify the value of MC beyond simple heuristics |
 | [ADR-0010](0010-no-migration-v0.md) | No database migration for the first offline v0 | Accepted | Existing logging is reportedly sufficient |
+| [ADR-0012](0012-scheduling-fuzz.md) | Deterministic fuzz off for comparisons; a labeled sensitivity preview is a future slice | Accepted (2026-11-23) | Reproducible, comparable policy results |
+| [ADR-0017](0017-weighted-objective.md) | Equal weights (`w = 1`) in v0; explicit auditable weights are future work | Accepted (2026-11-23) | No trusted weight source yet |
+| [ADR-0022](0022-exam-time-resolution.md) | Study-day resolution at the exam instant, disclosed in warnings | Accepted (2026-11-23) | Matches the authoritative engine; exact-time work deferred |
 
 ## Open decisions to resolve before freezing API v1
 
 | ID | Decision | Status |
 |---|---|---|
 | [ADR-0011](0011-baseline-definitions.md) | Baseline definitions | Superseded by ADR-0029 |
-| [ADR-0012](0012-scheduling-fuzz.md) | Scheduling fuzz | Open — options proposal added 2026-11-23; deterministic-off remains the default |
 | [ADR-0013](0013-live-submission-mode.md) | Real submission mode and budget authority | Open — options proposal added 2026-11-23; decision required |
 | [ADR-0014](0014-replan-cadence.md) | Replan cadence | Open — options proposal added 2026-11-23; decision required |
 | [ADR-0015](0015-time-budget-admission.md) | Time-budget admission | Open — options proposal added 2026-11-23; decision required |
 | [ADR-0016](0016-new-card-model.md) | New-card model and goal denominator | Open — options proposal added 2026-11-23; decision required |
-| [ADR-0017](0017-weighted-objective.md) | Weighted high-yield objective | Open — options proposal added 2026-11-23; decision required |
 | [ADR-0018](0018-compute-budget.md) | Compute budget and performance envelope | Open — options proposal added 2026-11-23; decision required |
 | [ADR-0019](0019-model-pooling-calibration.md) | Model pooling, calibration, and default behavior | Open — options proposal added 2026-11-23; decision required |
 | [ADR-0020](0020-validation-strategy.md) | Validation strategy | Open — options proposal added 2026-11-23; decision required |
-| [ADR-0022](0022-exam-time-resolution.md) | Time resolution at the exam instant | Open — options proposal added 2026-11-23; decision required |
 
 ## Repository-boundary decisions
 

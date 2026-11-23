@@ -76,6 +76,17 @@ def test_zero_weight_cards_are_never_reviewed() -> None:
     assert SUBJECT_ID in reviewed
 
 
+def test_simulation_discloses_fuzz_and_exam_time_conventions() -> None:
+    snapshot = make_snapshot((make_review_card(SUBJECT_ID),))
+    result = _simulator().simulate(
+        snapshot, make_scenario(), SequencePolicy([]), seed=1
+    )
+    assert any(warning.startswith("fuzz_convention") for warning in result.warnings)
+    assert any(
+        warning.startswith("exam_time_resolution") for warning in result.warnings
+    )
+
+
 def test_always_good_completes_a_learning_episode() -> None:
     card = make_learning_card(SUBJECT_ID)  # step 0 of two learning steps
     preset = make_preset()

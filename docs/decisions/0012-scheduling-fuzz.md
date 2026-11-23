@@ -1,14 +1,27 @@
 ---
 title: "ADR-0012 — Scheduling fuzz policy"
-status: "Open"
+status: "Accepted"
 date: "2026-11-22"
 ---
 
 # ADR-0012 — Scheduling fuzz policy
 
-- **Status:** Open
-- **Date:** 2026-11-22
-- **Proposal added:** 2026-11-23. This is decision material, not an accepted choice.
+- **Status:** Accepted (2026-11-23; Option 4)
+- **Proposal added:** 2026-11-23. The decision below is the owner's choice.
+
+## Decision (2026-11-23)
+
+**Option 4 — deterministic fuzz off for all comparisons, with a separate labeled sensitivity
+preview.**
+
+- All four-policy comparisons and release evidence keep using unfuzzed intervals (current
+  behavior). No comparison path samples fuzz.
+- Results disclose the convention with a `fuzz_convention` warning so the deviation from the
+  app's fuzzed due dates is visible.
+- A "what if the due dates were nudged?" sensitivity preview is approved in principle but is
+  **not implemented**. It must be a separate result path with its own seed and an explicit
+  label, never the primary comparison. It is scheduled as a future slice.
+- Fuzz must never be sampled silently in the primary comparison path.
 
 ## Context
 

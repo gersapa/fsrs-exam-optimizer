@@ -164,6 +164,20 @@ def test_higher_objective_weight_ranks_first(
     assert scheduled == [high_id]
 
 
+def test_schedule_discloses_fuzz_and_exam_time_conventions(
+    memory_model: FsrsMemoryModel,
+) -> None:
+    result = optimize_schedule(
+        make_snapshot((make_review_card(SUBJECT_ID),)),
+        make_scenario(),
+        memory_model=memory_model,
+    )
+    assert any(warning.startswith("fuzz_convention") for warning in result.warnings)
+    assert any(
+        warning.startswith("exam_time_resolution") for warning in result.warnings
+    )
+
+
 def test_learning_episode_consumes_its_follow_up_attempts(
     memory_model: FsrsMemoryModel,
 ) -> None:

@@ -1,14 +1,26 @@
 ---
 title: "ADR-0017 — Weighted high-yield objective"
-status: "Open"
+status: "Accepted"
 date: "2026-11-22"
 ---
 
 # ADR-0017 — Weighted high-yield objective
 
-- **Status:** Open
-- **Date:** 2026-11-22
-- **Proposal added:** 2026-11-23. This is decision material, not an accepted choice.
+- **Status:** Accepted (2026-11-23; Option 1)
+- **Proposal added:** 2026-11-23. The decision below is the owner's choice.
+
+## Decision (2026-11-23)
+
+**Option 1 — no weighting in v0.** Every eligible card keeps weight `1`; results are raw
+expected recalled cards and no high-yield claim is authorized.
+
+- The weighted-selection plumbing stays in place for future development: per-card
+  `CardMemoryState.weight`, the scenario default, weighted aggregation, and the enforced rule
+  that a zero-weight card never consumes an attempt.
+- Option 2 (explicit, auditable caller-supplied weights) is the future path once a trusted
+  source exists. Option 3 (performance-estimated yield) waits for reset-safe data and
+  ADR-0019/0020 evidence.
+- The application's 1–5 `card_priorities` must never be treated as objective weights.
 
 ## Context
 

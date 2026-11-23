@@ -27,6 +27,8 @@ from ..contracts.models import (
     SimulationResult,
 )
 from ..domain import (
+    EXAM_TIME_DISCLOSURE,
+    FUZZ_DISCLOSURE,
     card_after,
     card_weight,
     daily_cap,
@@ -256,6 +258,8 @@ class EventSimulator:
             "single_path: one sampled outcome path; this is not an expected value "
             "or a confidence interval.",
             "new_cards: NEW cards are never introduced and contribute 0.0.",
+            FUZZ_DISCLOSURE,
+            EXAM_TIME_DISCLOSURE,
         ]
         if incomplete:
             warnings.append(

@@ -136,6 +136,7 @@ entry point.
 | [tasks/slices/2026-11-23-ADR-0016-proposal.md](tasks/slices/2026-11-23-ADR-0016-proposal.md) | ADR-0016 new-card options proposal |
 | [tasks/slices/2026-11-23-ADR-0017-proposal.md](tasks/slices/2026-11-23-ADR-0017-proposal.md) | ADR-0017 weighted-objective options proposal |
 | [tasks/slices/2026-11-23-ADR-DECISIONS-01-truth-pass.md](tasks/slices/2026-11-23-ADR-DECISIONS-01-truth-pass.md) | ADR-DECISIONS-01 truth pass and weighted selection |
+| [tasks/slices/2026-11-23-ADR-DECISIONS-02-decisions.md](tasks/slices/2026-11-23-ADR-DECISIONS-02-decisions.md) | ADR-0012/0017/0022 decisions and modeling disclosures |
 | [tasks/slices/2026-11-23-ADR-0018-proposal.md](tasks/slices/2026-11-23-ADR-0018-proposal.md) | ADR-0018 compute-budget options proposal |
 | [tasks/slices/2026-11-23-ADR-0019-proposal.md](tasks/slices/2026-11-23-ADR-0019-proposal.md) | ADR-0019 calibration/pooling options proposal |
 | [tasks/slices/2026-11-23-ADR-0022-proposal.md](tasks/slices/2026-11-23-ADR-0022-proposal.md) | ADR-0022 exam-time resolution options proposal |

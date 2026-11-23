@@ -37,6 +37,8 @@ from ..contracts.models import (
     Transition,
 )
 from ..domain import (
+    EXAM_TIME_DISCLOSURE,
+    FUZZ_DISCLOSURE,
     card_after,
     card_weight,
     daily_cap,
@@ -355,6 +357,8 @@ class GreedyOptimizer:
             _BUDGET_WARNING,
             _NEW_CARD_WARNING,
             _ADVISORY_WARNING,
+            FUZZ_DISCLOSURE,
+            EXAM_TIME_DISCLOSURE,
         ]
         if not days:
             warnings.append(

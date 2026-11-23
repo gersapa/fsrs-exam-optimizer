@@ -102,6 +102,22 @@ def test_zero_weight_card_is_outside_the_objective(memory_model: FsrsMemoryModel
     assert forecast.unweighted_recall >= 0.0
 
 
+def test_baseline_discloses_modeling_conventions(
+    memory_model: FsrsMemoryModel,
+) -> None:
+    forecast = evaluate_no_extra_reviews(
+        make_snapshot((make_review_card(SUBJECT_ID),)),
+        make_scenario(),
+        memory_model,
+    )
+    assert any(
+        warning.startswith("fuzz_convention") for warning in forecast.warnings
+    )
+    assert any(
+        warning.startswith("exam_time_resolution") for warning in forecast.warnings
+    )
+
+
 def test_facade_returns_the_same_baseline(memory_model: FsrsMemoryModel) -> None:
     snapshot = make_snapshot((make_review_card(SUBJECT_ID),))
     scenario = make_scenario()
