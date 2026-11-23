@@ -152,6 +152,34 @@ def test_rsd_primitive_matches_the_engine() -> None:
     assert _adapter().retrievability_at(card, AT, preset) == direct
 
 
+def test_dual_retrievability_paths_agree_across_a_grid() -> None:
+    """F-11: 0.4.0 caches ``factor`` in ``retrievability`` and recomputes it in
+    ``retrievability_at``; both paths must agree and match the adapter."""
+    preset = make_preset()
+    config = _config(preset)
+    adapter = _adapter()
+    at = PLAN_START
+    for stability in (0.5, 1.0, 2.5, 10.0, 100.0, 1000.0):
+        for elapsed in (0, 1, 3, 10, 30, 365):
+            card = make_review_card(
+                SUBJECT_ID,
+                stability=stability,
+                last_review_at=at - timedelta(days=elapsed),
+                due_at=at,
+            )
+            fsrs_card = _fsrs_card(card)
+            _, engine_days = elapsed_days(fsrs_card, at, CALENDAR)
+            cached = ENGINE.retrievability(fsrs_card, at, engine_days, config)
+            recomputed = ENGINE.retrievability_at(stability, elapsed, preset.decay)
+            assert cached == pytest.approx(recomputed, abs=1e-12)
+            assert adapter.retrievability(card, at, preset) == pytest.approx(
+                recomputed, abs=1e-12
+            )
+            assert adapter.retrievability_at(card, at, preset) == pytest.approx(
+                recomputed, abs=1e-12
+            )
+
+
 def test_elapsed_rule_matches_the_engine() -> None:
     for card in _cards():
         fsrs_card = _fsrs_card(card)

@@ -9,6 +9,7 @@ it is marked ``slow`` and is part of the release gate, not the per-slice gate.
 from __future__ import annotations
 
 import time
+import tracemalloc
 from pathlib import Path
 from uuid import UUID
 
@@ -129,6 +130,27 @@ def test_25k_10day_benchmark_runs_offline_with_provenance(
 
     # The gate budget is a generous guard against pathological regressions.
     assert elapsed < 180.0
+
+
+@pytest.mark.slow
+def test_25k_benchmark_memory_envelope() -> None:
+    """Measure the Python allocation peak for the 25k workload.
+
+    ``tracemalloc`` sees Python allocations only; native Rust memory is outside
+    its view. The ceiling is a pathological-regression guard, not a promise.
+    """
+    snapshot = benchmark_snapshot()
+    scenario = benchmark_scenario()
+    tracemalloc.start()
+    try:
+        no_extra_reviews(snapshot, scenario)
+        optimize_schedule(snapshot, scenario)
+        _, peak = tracemalloc.get_traced_memory()
+    finally:
+        tracemalloc.stop()
+    peak_mib = peak / (1024 * 1024)
+    print(f"\nGate 1 25k memory: peak Python allocation {peak_mib:.1f} MiB")
+    assert peak_mib < 4096.0
 
 
 @pytest.mark.slow
