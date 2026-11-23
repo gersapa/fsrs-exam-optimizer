@@ -104,6 +104,21 @@ investigate real profile coverage first. Optional event/mode instrumentation is 
 - Both siblings are read-only. Never modify them from this repository.
 - Do not integrate against a generic or online FSRS-6.
 
+The relationship is a **diamond**, not a chain (ADR-0028):
+
+```text
+fsrs_cards ──► fsrs-exam-optimizer ──► fsrs-full (fsrs_core)
+     └──────────────────────────────────►
+```
+
+- The app imports `fsrs_core` directly for review submission, RSD, and forecasting; the
+  optimizer imports it through adapters.
+- One `fsrs-full` distribution per environment; never two versions of the native extension.
+- The optimizer declares `fsrs-full>=0.4.0,<0.5`; the app lockfile must resolve inside it.
+- The app injects its shared `RustFsrsEngine` into the optimizer; the optimizer's public API
+  exposes neutral DTOs only.
+- Full rules: [`11_DEPENDENCY_MAP.md`](11_DEPENDENCY_MAP.md).
+
 ## 3. Required public capabilities
 
 Design-level names; finalize in an ADR before coding. Contracts, baselines, provenance, and
@@ -176,6 +191,7 @@ guarantees; document commands, results, files, and gaps. When uncertain: label
 |---|---|
 | Mission, requirements, exclusions | [../product/PROJECT_BRIEF.md](../product/PROJECT_BRIEF.md) |
 | Boundaries, flows, swappability | [01_ARCHITECTURE.md](01_ARCHITECTURE.md) |
+| Dependency topology, version policy, import rules | [11_DEPENDENCY_MAP.md](11_DEPENDENCY_MAP.md) |
 | DTOs, validation, typed errors | [02_CONTRACTS.md](02_CONTRACTS.md) |
 | Source mapping, data quality | [03_DATA_MAPPING.md](03_DATA_MAPPING.md) |
 | FSRS transitions, behavior/cost models | [04_BEHAVIOR_AND_MEMORY.md](04_BEHAVIOR_AND_MEMORY.md) |

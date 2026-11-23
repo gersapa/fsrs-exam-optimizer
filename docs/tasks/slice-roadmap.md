@@ -37,7 +37,7 @@ No implementation, build, or test run exists yet.
 | Slice | Objective | Requirements / ADRs | Status |
 |---|---|---|---|
 | SLICE-00 | Read-only Phase 0 verification of `fsrs_cards` and `fsrs-full`; confirm audit paths, semantics, and drift | ADR-0023/0027, R-001 | **Complete; re-verified (SLICE-00R)** |
-| SLICE-01 | Read-only vertical slice: package skeleton, DTOs, ports, typed errors, FSRS adapter, no-review evaluator, greedy baseline | REQ-API-001, REQ-MEM-001, REQ-SIM-001, REQ-OBJ-001, ADR-0001/0003/0005/0024/0025/0026 | **Ready for owner approval** |
+| SLICE-01 | Read-only vertical slice: package skeleton (`fsrs-full>=0.4.0,<0.5`), DTOs, ports, typed errors, FSRS adapter, no-review evaluator, greedy baseline | REQ-API-001, REQ-MEM-001, REQ-SIM-001, REQ-OBJ-001, ADR-0001/0003/0005/0024/0025/0026/0028 | **Ready for owner approval** |
 | SLICE-02 | `MemoryModel` adapter over `fsrs_core` with parity tests | REQ-MEM-001, ADR-0003 | Planned |
 | SLICE-03 | Snapshot contract and no-write integration test | REQ-SIM-001, NFR-DATA-001 | Planned |
 | SLICE-04 | No-extra-review RSD evaluator and baseline result | REQ-OBJ-001, ADR-0011 | Planned |

@@ -114,15 +114,16 @@ The library has no end-user UI. Its user-facing surface is the public Python API
 
 ```text
 fsrs_cards (application: DB, review service, UI)
-        │  builds neutral DTOs + loads fsrs_core
-        ▼
-fsrs-exam-optimizer (this library)
-        │  pure ports
-        ├──► fsrs-full / fsrs_core   (authoritative FSRS-6 transitions)
-        └──► behavior + cost artifacts (fitted, versioned)
+        │
+        ├──► fsrs-exam-optimizer (this library) ──► fsrs-full / fsrs_core
+        │
+        └──► fsrs-full / fsrs_core (review submission, RSD, forecast)
 ```
 
-Dependency direction is one-way: `fsrs_cards → fsrs-exam-optimizer → fsrs_core`. The library never imports the application or an ORM.
+Dependency direction: `fsrs_cards → fsrs-exam-optimizer → fsrs_core`, and
+`fsrs_cards → fsrs_core`. This is a diamond, not a chain. One `fsrs-full` distribution per
+environment; the app and optimizer must resolve the same version. The library never imports
+the application or an ORM. Full rules: `docs/architecture/11_DEPENDENCY_MAP.md`.
 
 ### 5.2 Rules
 

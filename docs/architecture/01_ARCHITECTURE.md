@@ -5,9 +5,11 @@
 
 ```mermaid
 flowchart LR
-  U[User scenario: exam, days, caps, objective] --> A[FSRS Cards application adapter]
+  U[User scenario: exam, days, caps, objective] --> A[fsrs_cards application + adapters]
   DB[(Existing cards, logs, presets, settings)] --> A
-  A --> L[Independent Exam Optimization Library]
+  A --> L[fsrs-exam-optimizer]
+  A --> F[fsrs-full / fsrs_core]
+  L --> F
   L --> E{{ScheduleOptimizer interface}}
   E --> MC[Monte Carlo rolling-horizon engine]
   E --> H[Greedy marginal-gain baseline]
@@ -17,8 +19,11 @@ flowchart LR
   UI --> R[Real ReviewSubmissionService]
   R --> DB
   DB -->|fresh snapshot| A
-  FSRS[Authoritative FSRS-6 adapter: pure transitions, RSD] <--> L
 ```
+
+The application and the optimizer both depend on `fsrs_core`; this is a diamond, not a chain.
+The authoritative topology, version policy, and import rules are in
+[`11_DEPENDENCY_MAP.md`](11_DEPENDENCY_MAP.md) and ADR-0028.
 
 ## Dependency direction
 1. **App adapters** know FSRS Cards ORM, repositories, HTTP/UI, source names and settings. They generate neutral snapshots and translate results into app concepts.
@@ -28,6 +33,7 @@ flowchart LR
 5. **Scheduling-engine interface** receives immutable context, constraints and model ports and returns a solution. MC search, greedy heuristic, DP or learned policy can be swapped.
 6. **Orchestrator** calls the selected engine for one schedule, many scenarios, inverse workload, new-card allocation, and rolling replanning.
 7. **Main app** owns user auth, card content, DB, real review submission, plan persistence if desired, and interactive presentation of **exactly one active card**.
+8. **Engine** (`fsrs-full`) is upstream of both the app and the optimizer. The app imports it directly for review submission, RSD, and forecasting; the optimizer imports it through adapters. Neither reimplements it.
 
 ## Proposed package layout (to be created during implementation)
 ```text

@@ -13,7 +13,7 @@ Start with offline **read-only policy evaluation** over an app-provided snapshot
 - Current HTTP schema does not support arbitrary review timestamps; live submissions should use actual `now`, while offline simulation may pass time in-process.
 
 ## Integration adapters
-**App-owned outbound adapter:** SQL/domain → `MemorySnapshot` + model artifacts; reads scope, cards, logs, presets, calendar and current actual usage. No persistence in library.
+**App-owned outbound adapter:** SQL/domain → `MemorySnapshot` + model artifacts; reads scope, cards, logs, presets, calendar and current actual usage. No persistence in library. Recommended location: `fsrs_cards/apps/api/src/fsrs_cards_api/infrastructure/exam_optimizer/`. The dependency topology and version rules are in [`11_DEPENDENCY_MAP.md`](11_DEPENDENCY_MAP.md).
 
 **App-owned inbound adapter:** `ScheduleResult` → day plan visualization, optional app-owned persisted plan and progress ledger; re-check card eligibility and fingerprint immediately before offering the next action. No automatic rating submission.
 

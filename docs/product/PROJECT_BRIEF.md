@@ -41,6 +41,9 @@ and decision policy `π`:
   (0.4.0), verified 2026-11-22.
 - **Superseded:** `D:\_Projects\Kuremo\exam_revision`; this library replaces its deadline
   planning role. It is not a dependency.
+- **Topology:** `fsrs_cards` uses `fsrs-full` directly and will use this library; this library
+  also uses `fsrs-full`. That is a diamond, not a chain — see
+  [`../architecture/11_DEPENDENCY_MAP.md`](../architecture/11_DEPENDENCY_MAP.md) and ADR-0028.
 
 ## Four user workflows
 

@@ -87,6 +87,7 @@ lowest-RSD, greedy gain/attempt, and Monte Carlo search.
 | Documentation index and full read order | [`docs/README.md`](docs/README.md) |
 | Invariants, capabilities, gates, stop conditions | [`docs/architecture/00_INVARIANTS.md`](docs/architecture/00_INVARIANTS.md) |
 | Boundaries, adapters, flows | [`docs/architecture/01_ARCHITECTURE.md`](docs/architecture/01_ARCHITECTURE.md) |
+| Dependency topology and version policy | [`docs/architecture/11_DEPENDENCY_MAP.md`](docs/architecture/11_DEPENDENCY_MAP.md) |
 | DTOs, validation, typed errors | [`docs/architecture/02_CONTRACTS.md`](docs/architecture/02_CONTRACTS.md) |
 | Source mapping and data quality | [`docs/architecture/03_DATA_MAPPING.md`](docs/architecture/03_DATA_MAPPING.md) |
 | FSRS transitions, behavior, cost | [`docs/architecture/04_BEHAVIOR_AND_MEMORY.md`](docs/architecture/04_BEHAVIOR_AND_MEMORY.md) |

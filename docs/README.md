@@ -20,8 +20,9 @@ entry point.
 10. [`testing.md`](testing.md) and [`architecture/08_VALIDATION.md`](architecture/08_VALIDATION.md) — gates.
 11. [`architecture/09_INTEGRATION_AND_OPERATIONS.md`](architecture/09_INTEGRATION_AND_OPERATIONS.md) — integration.
 12. [`architecture/10_IMPLEMENTATION_PLAN.md`](architecture/10_IMPLEMENTATION_PLAN.md) — phases.
-13. [`decisions/README.md`](decisions/README.md) — decisions and open questions.
-14. [`tasks/slice-roadmap.md`](tasks/slice-roadmap.md) — current work.
+13. [`architecture/11_DEPENDENCY_MAP.md`](architecture/11_DEPENDENCY_MAP.md) — dependency topology and version policy.
+14. [`decisions/README.md`](decisions/README.md) — decisions and open questions.
+15. [`tasks/slice-roadmap.md`](tasks/slice-roadmap.md) — current work.
 
 ## Governance and baseline
 
@@ -53,6 +54,7 @@ entry point.
 | [architecture/08_VALIDATION.md](architecture/08_VALIDATION.md) | Functional, statistical, comparative, performance criteria |
 | [architecture/09_INTEGRATION_AND_OPERATIONS.md](architecture/09_INTEGRATION_AND_OPERATIONS.md) | Integration, persistence ownership, safety |
 | [architecture/10_IMPLEMENTATION_PLAN.md](architecture/10_IMPLEMENTATION_PLAN.md) | Phased deliverables and definition of done |
+| [architecture/11_DEPENDENCY_MAP.md](architecture/11_DEPENDENCY_MAP.md) | Canonical dependency topology, version policy, import rules |
 | [architecture/diagrams/system_architecture.mmd](architecture/diagrams/system_architecture.mmd) | Editable system diagram |
 | [architecture/diagrams/rolling_horizon_sequence.mmd](architecture/diagrams/rolling_horizon_sequence.mmd) | Editable replanning sequence |
 | [architecture/diagrams/inverse_workload.mmd](architecture/diagrams/inverse_workload.mmd) | Editable inverse-workload diagram |
@@ -89,6 +91,7 @@ entry point.
 | [decisions/0025-snapshot-read-model.md](decisions/0025-snapshot-read-model.md) | Snapshot extraction read model |
 | [decisions/0026-terminal-recall-rule.md](decisions/0026-terminal-recall-rule.md) | Terminal recall for NEW, LEARNING, and REVIEW states |
 | [decisions/0027-sibling-pins-0-4-0.md](decisions/0027-sibling-pins-0-4-0.md) | Sibling pins updated to `fsrs-full` 0.4.0 |
+| [decisions/0028-dependency-topology.md](decisions/0028-dependency-topology.md) | Dependency topology and the shared `fsrs-full` diamond |
 | [decisions/_source-12_ADRS_AND_OPEN_DECISIONS.md](decisions/_source-12_ADRS_AND_OPEN_DECISIONS.md) | Provenance copy of the original ADR table (delete after acceptance) |
 
 ## Tasks
