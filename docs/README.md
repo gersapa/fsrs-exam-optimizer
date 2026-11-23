@@ -138,6 +138,7 @@ entry point.
 | [tasks/slices/2026-11-23-ADR-0019-proposal.md](tasks/slices/2026-11-23-ADR-0019-proposal.md) | ADR-0019 calibration/pooling options proposal |
 | [tasks/slices/2026-11-23-ADR-0022-proposal.md](tasks/slices/2026-11-23-ADR-0022-proposal.md) | ADR-0022 exam-time resolution options proposal |
 | [tasks/slices/2026-11-23-ADR-0012-proposal.md](tasks/slices/2026-11-23-ADR-0012-proposal.md) | ADR-0012 fuzz options proposal |
+| [tasks/slices/2026-11-23-ADR-0020-proposal.md](tasks/slices/2026-11-23-ADR-0020-proposal.md) | ADR-0020 validation-strategy options proposal |
 | [tasks/slices/2026-11-23-APP-PIN-01-reverification.md](tasks/slices/2026-11-23-APP-PIN-01-reverification.md) | APP-PIN-01 application re-verification |
 | [tasks/slices/2026-11-23-APP-PIN-01A-adapter-reverification.md](tasks/slices/2026-11-23-APP-PIN-01A-adapter-reverification.md) | APP-PIN-01A committed-adapter re-verification |
 

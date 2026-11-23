@@ -65,6 +65,7 @@ Slice NN — <name>
 | [2026-11-23-ADR-0019-proposal.md](2026-11-23-ADR-0019-proposal.md) | Complete — calibration/pooling options; ADR-0019 remains open |
 | [2026-11-23-ADR-0022-proposal.md](2026-11-23-ADR-0022-proposal.md) | Complete — exam-time resolution options; ADR-0022 remains open |
 | [2026-11-23-ADR-0012-proposal.md](2026-11-23-ADR-0012-proposal.md) | Complete — fuzz options; ADR-0012 remains open |
+| [2026-11-23-ADR-0020-proposal.md](2026-11-23-ADR-0020-proposal.md) | Complete — validation-strategy options; ADR-0020 remains open |
 | [2026-11-23-APP-PIN-01-reverification.md](2026-11-23-APP-PIN-01-reverification.md) | Complete — app re-verified at `2e86b2c`; re-pin pending owner approval |
 | [2026-11-23-APP-PIN-01A-adapter-reverification.md](2026-11-23-APP-PIN-01A-adapter-reverification.md) | Complete — adapter committed at `b877a99`, Gate 2 tests pass; re-pin pending |
 
