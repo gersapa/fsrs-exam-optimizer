@@ -7,7 +7,7 @@ date: "2026-11-22"
 
 # Slice roadmap
 
-**Baseline:** repository after ADR-DECISIONS-02 (2026-11-23).
+**Baseline:** repository after ADR-DECISIONS-03 (2026-11-23).
 `fsrs_cards` is pinned at `37ba588`; the current checkout is `7ac9307` (exam_revision retired,
 advisory optimizer integration committed) with one untracked workspace file. APP-PIN-01B
 re-verified the adapter and advisory plan flow, but a pin correction still requires owner
@@ -21,10 +21,11 @@ live/plan-aware queue mode. The detailed plan is
 [`four-policy-implementation-plan.md`](four-policy-implementation-plan.md).
 Real calibration (SLICE-07B) remains blocked on reset-safe history.
 **Active workstreams:** ADR decisions (owner review, one at a time).
-**Last evidence:** ADR-DECISIONS-02
-([`slices/2026-11-23-ADR-DECISIONS-02-decisions.md`](slices/2026-11-23-ADR-DECISIONS-02-decisions.md)):
-ADR-0012, ADR-0017, and ADR-0022 are accepted; results now disclose the unfuzzed-date and
-study-day exam-time conventions. ADR-0012's fuzz sensitivity preview is a future slice.
+**Last evidence:** ADR-DECISIONS-03
+([`slices/2026-11-23-ADR-DECISIONS-03-decisions.md`](slices/2026-11-23-ADR-DECISIONS-03-decisions.md)):
+ADR-0015, ADR-0016, and ADR-0019 are accepted; time caps and new-card introduction stay typed
+unsupported, and calibration stays the labelled generic fallback. Facade-level refusal tests
+were added. ADR-0013/0014/0018/0020 remain open.
 
 ## Milestones
 
@@ -71,6 +72,7 @@ study-day exam-time conventions. ADR-0012's fuzz sensitivity preview is a future
 | SLICE-11 | Optional application adapter and live-mode ADR | ADR-0013 | Future |
 | ADR-DECISIONS-01 | Reconcile stale status lines, add the ADR-0017 proposal, and enforce weighted objective selection | ADR-0017, REQ-OBJ-001 | **Complete (2026-11-23)**; ADR decisions 0012–0022 still pending |
 | ADR-DECISIONS-02 | Record ADR-0012/0017/0022 decisions and add the implied modeling disclosures | ADR-0012/0017/0022, REQ-REP-001 | **Complete (2026-11-23)**; ADR-0013/0014/0015/0016/0018/0019/0020 remain open |
+| ADR-DECISIONS-03 | Record ADR-0015/0016/0019 decisions and cover the facade-level refusals | ADR-0015/0016/0019, REQ-BUD-001 | **Complete (2026-11-23)**; ADR-0013/0014/0018/0020 remain open |
 
 ## Transition
 
@@ -132,18 +134,18 @@ already reset-safe if the adapter follows the guardrail above.
 
 ## Open decisions blocking scope
 
-ADR-0011 is superseded by ADR-0029. ADR-0012 (fuzz), ADR-0017 (weighted objective), and
-ADR-0022 (exam time resolution) were accepted on 2026-11-23: deterministic fuzz-off with a
-future labeled sensitivity preview, equal weights (`w = 1`) with weighted support retained,
-and disclosed study-day resolution at the exam instant. ADR-0013 (live mode), ADR-0014
-(replan cadence), ADR-0015 (time admission), ADR-0016 (new cards), ADR-0018 (compute
-budget), ADR-0019 (model pooling), and ADR-0020 (validation) remain open. ADR-0013 has an
-options proposal (advisory app-owned ledger first, explicit optimizer session second) but
-blocks live integration. ADR-0014 has a hybrid-cadence proposal. ADR-0015 has a
-time-admission proposal. ADR-0016 has a new-card/denominator proposal. ADR-0018 has a
-compute-budget proposal. ADR-0019 has a calibration/pooling proposal. ADR-0020 has a
-validation-strategy proposal. None blocks POLICY-01..04 or the read-only adapter; ADR-0015
-and ADR-0016 block time-cap and new-card policy variants respectively.
+ADR-0011 is superseded by ADR-0029. Accepted on 2026-11-23: ADR-0012 (deterministic fuzz-off;
+a labeled sensitivity preview is future work), ADR-0017 (equal weights in v0; explicit
+auditable weights are future work), ADR-0022 (disclosed study-day exam-time resolution),
+ADR-0015 (time caps unsupported; time admission deferred for review), ADR-0016 (no new-card
+introduction; allocation stays typed unsupported), and ADR-0019 (generic uncalibrated
+fallback; per-user fitting deferred until reset-safe data exists). ADR-0013 (live mode),
+ADR-0014 (replan cadence), ADR-0018 (compute budget), and ADR-0020 (validation) remain open.
+ADR-0013 has an options proposal (advisory app-owned ledger first, explicit optimizer session
+second) but blocks live integration. ADR-0014 has a hybrid-cadence proposal. ADR-0018 has a
+compute-budget proposal. ADR-0020 has a validation-strategy proposal. None blocks POLICY-01..04
+or the read-only adapter; future time-cap and new-card variants would need their accepted
+follow-up decisions.
 
 ## Verification baseline
 
@@ -156,7 +158,7 @@ uv run pytest tests/performance -m slow
 uv run pytest tests/performance/test_four_policy_benchmark.py -m gate1b
 ```
 
-Per-slice gate: 490 passed. Performance: 5. GATE-1B: 1 passed, 1 failed on the staggered
+Per-slice gate: 492 passed. Performance: 5. GATE-1B: 1 passed, 1 failed on the staggered
 case's 600 s wall-clock guard (741.4 s) with policy numbers identical to the recorded run;
 the legacy case passed in 219.1 s. Historical GATE-1B timing remains 391.7 s primary / 207.6 s
 legacy. Records of completed slices are appended to [`slices/`](slices/README.md).

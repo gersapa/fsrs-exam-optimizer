@@ -1,14 +1,26 @@
 ---
 title: "ADR-0016 — New-card model and goal denominator"
-status: "Open"
+status: "Accepted"
 date: "2026-11-22"
 ---
 
 # ADR-0016 — New-card model and goal denominator
 
-- **Status:** Open
-- **Date:** 2026-11-22
-- **Proposal added:** 2026-11-23. This is decision material, not an accepted choice.
+- **Status:** Accepted (2026-11-23; Option 1)
+- **Proposal added:** 2026-11-23. The decision below is the owner's choice.
+
+## Decision (2026-11-23)
+
+**Option 1 — no new cards in v0.**
+
+- The optimizer schedules only cards that already have a memory state. NEW cards contribute
+  `0.0`, are reported separately as unlearned, and are never introduced.
+- `optimize_new_card_allocation` stays a typed `unsupported` result even when a candidate pool
+  is supplied; no fabricated gains and no denominator change.
+- Options 2 (capped introduction from an app-supplied pool with documented priors) and
+  3 (full allocation) remain future work. Option 2 would need explicit pool provenance,
+  displacement rules, and one denominator shared by all four policies; Option 3 additionally
+  needs calibrated first-learning data.
 
 ## Context
 

@@ -4,9 +4,13 @@ from __future__ import annotations
 
 from datetime import timedelta
 
+import pytest
+
 from fsrs_exam_optimizer import (
+    NewCardPolicy,
     PolicyComparisonOptions,
     PolicyId,
+    UnsupportedCapability,
     compare_policies,
 )
 from fsrs_exam_optimizer.adapters.fsrs import FsrsMemoryModel
@@ -28,6 +32,24 @@ def _snapshot():  # type: ignore[no-untyped-def]
             make_learning_card("55555555-5555-4555-8555-555555555555"),
         )
     )
+
+
+def test_compare_policies_refuses_time_caps(
+    memory_model: FsrsMemoryModel,
+) -> None:
+    scenario = make_scenario(daily_time_cap_seconds=3600)
+    with pytest.raises(UnsupportedCapability):
+        compare_policies(_snapshot(), scenario, memory_model=memory_model)
+
+
+def test_compare_policies_refuses_new_card_introduction(
+    memory_model: FsrsMemoryModel,
+) -> None:
+    scenario = make_scenario(
+        new_card_policy=NewCardPolicy(mode="capped", maximum_per_day=5)
+    )
+    with pytest.raises(UnsupportedCapability):
+        compare_policies(_snapshot(), scenario, memory_model=memory_model)
 
 
 def test_compare_no_reviews_and_regular_fsrs(
