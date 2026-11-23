@@ -80,6 +80,7 @@ Slice NN — <name>
 | [2026-11-23-GATE-1B-memory.md](2026-11-23-GATE-1B-memory.md) | Complete — GATE-1B four-policy Python memory measured (55.6 MiB proxy) |
 | [2026-11-23-SLICE-12C-orchestration-schemas.md](2026-11-23-SLICE-12C-orchestration-schemas.md) | Complete — ten public payload schemas frozen |
 | [2026-11-23-SLICE-12D-observation-simulation-schemas.md](2026-11-23-SLICE-12D-observation-simulation-schemas.md) | Complete — all twelve JSON-emitting DTOs covered |
+| [2026-11-23-SLICE-13A-reset-exclusion.md](2026-11-23-SLICE-13A-reset-exclusion.md) | Complete — calibration excludes post-reset history by default |
 | [2026-11-23-APP-PIN-01-reverification.md](2026-11-23-APP-PIN-01-reverification.md) | Complete — app re-verified at `2e86b2c`; re-pin pending owner approval |
 | [2026-11-23-APP-PIN-01A-adapter-reverification.md](2026-11-23-APP-PIN-01A-adapter-reverification.md) | Complete — adapter committed at `b877a99`, Gate 2 tests pass; re-pin pending |
 | [2026-11-23-APP-PIN-01B-advisory-reverification.md](2026-11-23-APP-PIN-01B-advisory-reverification.md) | Complete — advisory integration at `7ac9307`; targeted tests pass; re-pin pending |

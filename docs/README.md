@@ -157,6 +157,7 @@ entry point.
 | [tasks/slices/2026-11-23-GATE-1B-memory.md](tasks/slices/2026-11-23-GATE-1B-memory.md) | GATE-1B four-policy memory measurement |
 | [tasks/slices/2026-11-23-SLICE-12C-orchestration-schemas.md](tasks/slices/2026-11-23-SLICE-12C-orchestration-schemas.md) | Orchestration and calibration output schemas |
 | [tasks/slices/2026-11-23-SLICE-12D-observation-simulation-schemas.md](tasks/slices/2026-11-23-SLICE-12D-observation-simulation-schemas.md) | Observation and simulation result schemas |
+| [tasks/slices/2026-11-23-SLICE-13A-reset-exclusion.md](tasks/slices/2026-11-23-SLICE-13A-reset-exclusion.md) | Reset-episode exclusion enforced in calibration |
 
 ## Contracts
 

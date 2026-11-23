@@ -86,6 +86,36 @@ def test_calibration_warns_when_reset_boundaries_are_detected() -> None:
     assert any(
         "reset_boundaries_detected" in warning for warning in report.warnings
     )
+    assert any("excluded" in warning for warning in report.warnings)
+    assert (
+        report.train_count + report.validation_count + report.test_count == 60
+    )
+
+
+def test_calibration_can_keep_post_reset_history_explicitly() -> None:
+    base = PLAN_START - timedelta(days=100)
+
+    def row(index: int, *, sequence: int, state: CardState) -> ReviewObservation:
+        return ReviewObservation(
+            card_id="card-reset",
+            review_time=base + timedelta(minutes=index),
+            study_day=date(2026, 8, 1),
+            rating=Rating.GOOD,
+            state_before=state,
+            state_after=CardState.REVIEW,
+            sequence=sequence,
+        )
+
+    observations = tuple(
+        row(index, sequence=index, state=CardState.REVIEW) for index in range(60)
+    ) + (row(60, sequence=0, state=CardState.NEW),)
+    _, report = calibrate_grade_model(
+        observations, minimum_observations=50, exclude_post_reset=False
+    )
+    assert any("NOT excluded" in warning for warning in report.warnings)
+    assert (
+        report.train_count + report.validation_count + report.test_count == 61
+    )
 
 
 def test_chronological_split_does_not_leak_future() -> None:
