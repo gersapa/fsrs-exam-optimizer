@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fsrs-exam-optimizer/contracts/simulation_result-0.1.0.schema.json",
+  "title": "SimulationResult",
+  "description": "Canonical JSON object emitted by SimulationResult.to_dict() at schema 0.1.0. One stochastic rollout; additive fields are allowed.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "schema_version",
+    "run_id",
+    "scenario_id",
+    "snapshot_fingerprint",
+    "seed",
+    "status",
+    "engine_id",
+    "engine_version",
+    "memory_model_id",
+    "memory_model_version",
+    "grade_model_id",
+    "grade_model_version",
+    "policy_id",
+    "weighted_recall",
+    "unweighted_recall",
+    "mean_terminal_recall",
+    "eligible_cards",
+    "unlearned_cards",
+    "incomplete_learning_cards",
+    "total_attempts",
+    "attempts_by_day",
+    "grade_counts",
+    "per_card_recall",
+    "actions_by_day",
+    "warnings",
+    "termination_reason",
+    "truncated",
+    "work_units_used"
+  ],
+  "properties": {
+    "schema_version": { "const": "0.1.0" },
+    "run_id": { "type": "string", "minLength": 1 },
+    "scenario_id": { "type": "string", "minLength": 1 },
+    "snapshot_fingerprint": { "type": "string", "minLength": 1 },
+    "seed": { "type": "integer" },
+    "status": {
+      "enum": [
+        "feasible",
+        "infeasible",
+        "partial",
+        "unsupported",
+        "stale",
+        "insufficient_data"
+      ]
+    },
+    "engine_id": { "type": "string", "minLength": 1 },
+    "engine_version": { "type": "string", "minLength": 1 },
+    "memory_model_id": { "type": "string", "minLength": 1 },
+    "memory_model_version": { "type": "string", "minLength": 1 },
+    "grade_model_id": { "type": "string", "minLength": 1 },
+    "grade_model_version": { "type": "string", "minLength": 1 },
+    "policy_id": { "type": "string", "minLength": 1 },
+    "weighted_recall": { "type": "number", "minimum": 0 },
+    "unweighted_recall": { "type": "number", "minimum": 0 },
+    "mean_terminal_recall": { "type": "number", "minimum": 0 },
+    "eligible_cards": { "type": "integer", "minimum": 0 },
+    "unlearned_cards": { "type": "integer", "minimum": 0 },
+    "incomplete_learning_cards": { "type": "integer", "minimum": 0 },
+    "total_attempts": { "type": "integer", "minimum": 0 },
+    "attempts_by_day": {
+      "type": "object",
+      "additionalProperties": { "type": "integer", "minimum": 0 }
+    },
+    "grade_counts": {
+      "type": "object",
+      "additionalProperties": { "type": "integer", "minimum": 0 }
+    },
+    "per_card_recall": {
+      "type": "object",
+      "additionalProperties": { "type": "number", "minimum": 0, "maximum": 1 }
+    },
+    "actions_by_day": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": { "type": "string" }
+      }
+    },
+    "warnings": { "type": "array", "items": { "type": "string" } },
+    "termination_reason": {
+      "enum": ["completed", "work_unit_budget", "deadline"]
+    },
+    "truncated": { "type": "boolean" },
+    "work_units_used": { "type": "integer", "minimum": 0 }
+  }
+}

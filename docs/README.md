@@ -156,6 +156,7 @@ entry point.
 | [tasks/slices/2026-11-23-SLICE-12B-ledger-schema.md](tasks/slices/2026-11-23-SLICE-12B-ledger-schema.md) | ProgressLedger schema and example |
 | [tasks/slices/2026-11-23-GATE-1B-memory.md](tasks/slices/2026-11-23-GATE-1B-memory.md) | GATE-1B four-policy memory measurement |
 | [tasks/slices/2026-11-23-SLICE-12C-orchestration-schemas.md](tasks/slices/2026-11-23-SLICE-12C-orchestration-schemas.md) | Orchestration and calibration output schemas |
+| [tasks/slices/2026-11-23-SLICE-12D-observation-simulation-schemas.md](tasks/slices/2026-11-23-SLICE-12D-observation-simulation-schemas.md) | Observation and simulation result schemas |
 
 ## Contracts
 
@@ -169,6 +170,8 @@ entry point.
 | [contracts/examples/workload_frontier.json](contracts/examples/workload_frontier.json) | Generated `WorkloadFrontier` |
 | [contracts/examples/allocation_result.json](contracts/examples/allocation_result.json) | Generated typed-unsupported `AllocationResult` |
 | [contracts/examples/calibration_report.json](contracts/examples/calibration_report.json) | Generated synthetic `CalibrationReport` |
+| [contracts/examples/review_observation.json](contracts/examples/review_observation.json) | Generated `ReviewObservation` |
+| [contracts/examples/simulation_result.json](contracts/examples/simulation_result.json) | Generated `SimulationResult` |
 | [contracts/examples/policy_comparison.json](contracts/examples/policy_comparison.json) | Generated four-policy comparison |
 | [contracts/examples/scenario.json](contracts/examples/scenario.json) | Generated `ExamScenario` |
 | [contracts/examples/result.json](contracts/examples/result.json) | Generated synthetic `ScheduleResult` |
@@ -181,6 +184,8 @@ entry point.
 | [contracts/schemas/workload_frontier.schema.json](contracts/schemas/workload_frontier.schema.json) | `WorkloadFrontier` JSON Schema |
 | [contracts/schemas/allocation_result.schema.json](contracts/schemas/allocation_result.schema.json) | `AllocationResult` JSON Schema |
 | [contracts/schemas/calibration_report.schema.json](contracts/schemas/calibration_report.schema.json) | `CalibrationReport` JSON Schema |
+| [contracts/schemas/review_observation.schema.json](contracts/schemas/review_observation.schema.json) | `ReviewObservation` JSON Schema |
+| [contracts/schemas/simulation_result.schema.json](contracts/schemas/simulation_result.schema.json) | `SimulationResult` JSON Schema |
 | [contracts/schemas/policy_comparison.schema.json](contracts/schemas/policy_comparison.schema.json) | `PolicyComparison` JSON Schema |
 
 ## Reference

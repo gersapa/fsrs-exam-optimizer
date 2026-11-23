@@ -7,7 +7,7 @@ date: "2026-11-22"
 
 # Slice roadmap
 
-**Baseline:** repository after SLICE-12C (2026-11-23).
+**Baseline:** repository after SLICE-12D (2026-11-23).
 `fsrs_cards` is pinned at `37ba588`; the current checkout is `7ac9307` (exam_revision retired,
 advisory optimizer integration committed) with one untracked workspace file. APP-PIN-01B
 re-verified the adapter and advisory plan flow, but a pin correction still requires owner
@@ -21,10 +21,10 @@ live/plan-aware queue mode. The detailed plan is
 [`four-policy-implementation-plan.md`](four-policy-implementation-plan.md).
 Real calibration (SLICE-07B) remains blocked on reset-safe history.
 **Active workstreams:** ADR decisions (owner review, one at a time).
-**Last evidence:** SLICE-12C
-([`slices/2026-11-23-SLICE-12C-orchestration-schemas.md`](slices/2026-11-23-SLICE-12C-orchestration-schemas.md)):
-schemas for scenario comparison, workload frontier, allocation, and calibration report complete
-the ten public payload contracts; all examples validate. 529 non-performance tests pass.
+**Last evidence:** SLICE-12D
+([`slices/2026-11-23-SLICE-12D-observation-simulation-schemas.md`](slices/2026-11-23-SLICE-12D-observation-simulation-schemas.md)):
+schemas for `ReviewObservation` and `SimulationResult` complete the twelve JSON-emitting DTO
+contracts; all examples validate. 533 non-performance tests pass.
 
 ## Milestones
 
@@ -81,6 +81,7 @@ the ten public payload contracts; all examples validate. 529 non-performance tes
 | SLICE-12B | Add the `ProgressLedger` schema and example; cover the persisted orchestration contract | NFR-MAINT-001, ADR-0030 | **Complete (2026-11-23)** |
 | GATE-1B-MEMORY | Measure the GATE-1B four-policy Python memory envelope | ADR-0018, NFR-PERF-001 | **Complete (2026-11-23)**; 55.6 MiB one-rollout proxy |
 | SLICE-12C | Schemas for scenario comparison, workload frontier, allocation, and calibration report | NFR-MAINT-001, ADR-0029 | **Complete (2026-11-23)**; ten public payloads covered |
+| SLICE-12D | Schemas for the training observation and the one-rollout simulation result | NFR-MAINT-001, REQ-BEH-001 | **Complete (2026-11-23)**; all twelve JSON-emitting DTOs covered |
 | SIBLING-FUZZ-REQUEST | Request a seedable fuzz draw from `fsrs-full` to unblock the ADR-0012 sensitivity preview | ADR-0012 | **Proposed (2026-11-23); awaiting sibling owner** |
 
 ## Transition
@@ -168,7 +169,7 @@ uv run pytest tests/performance -m slow
 uv run pytest tests/performance/test_four_policy_benchmark.py -m gate1b
 ```
 
-Per-slice gate: 529 passed. Performance: 6 slow. GATE-1B: the one-rollout memory test passed
+Per-slice gate: 533 passed. Performance: 6 slow. GATE-1B: the one-rollout memory test passed
 (55.6 MiB); in the last full re-run the legacy case passed and the staggered case failed its
 600 s wall-clock guard at 741.4 s with identical policy numbers. Historical GATE-1B timing
 remains 391.7 s primary / 207.6 s legacy. Records of completed slices are appended to

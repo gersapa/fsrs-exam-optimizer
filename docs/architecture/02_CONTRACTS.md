@@ -15,13 +15,13 @@
 > frontier. The default `compare_policies` returns all four results and five comparisons;
 > `optimize_new_card_allocation` is typed unsupported. `POLICY_SCHEMA_VERSION` is `0.2.0`.
 > `rolling_replan` returns a policy-aware `PolicyComparison` under ADR-0030. Field names in code are additive-safe versions
-> of this proposal; JSON Schemas for the public payloads (snapshot, scenario, schedule result,
-> baseline, policy comparison, ledger, scenario comparison, workload frontier, allocation, and
-> calibration report) exist under
+> of this proposal; JSON Schemas for all twelve JSON-emitting DTOs (snapshot, scenario, schedule
+> result, baseline, policy comparison, ledger, scenario comparison, workload frontier,
+> allocation, calibration report, review observation, and simulation result) exist under
 > [`../contracts/schemas/`](../contracts/schemas/) and are
-> validated by `tests/contract/test_json_schemas.py` (SLICE-12/12A/12B/12C). Policy selection
-> remains a `compare_policies` argument; `ExamScenario` retains its legacy optional `baseline`
-> field.
+> validated by `tests/contract/test_json_schemas.py` (SLICE-12/12A/12B/12C/12D). Policy
+> selection remains a `compare_policies` argument; `ExamScenario` retains its legacy optional
+> `baseline` field.
 >
 > **Verified against both siblings on 2026-11-22 (SLICE-00).** The DTOs map to the current
 > schema with four corrections: (1) `deck_id`/`tags` come from the `browser_cards` projection,
