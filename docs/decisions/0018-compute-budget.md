@@ -1,14 +1,32 @@
 ---
 title: "ADR-0018 — Compute budget and performance envelope"
-status: "Open"
+status: "Accepted"
 date: "2026-11-22"
 ---
 
 # ADR-0018 — Compute budget and performance envelope
 
-- **Status:** Open
-- **Date:** 2026-11-22
-- **Proposal added:** 2026-11-23. This is decision material, not an accepted choice.
+- **Status:** Accepted (2026-11-23; work-unit budget + optional time guard)
+- **Proposal added:** 2026-11-23. The decision below is the owner's choice.
+
+## Decision (2026-11-23)
+
+**Deterministic work-unit budget as the primary cap, plus an optional wall-clock guard, both
+configured by the app.**
+
+- `work_unit_budget` caps simulated review attempts. The same cap applies to every rollout so
+  paired policy comparisons stay fair and reproducible; a run that hits it stops that rollout
+  early and is marked partial.
+- `deadline_seconds` is an optional wall-clock guard exposed as an app setting. It bounds the
+  evaluation by stopping further rollouts once the deadline passes. A deadline-truncated result
+  is explicitly not reproducible across machines and is labeled as such.
+- Both settings default to `None`, preserving today's behavior. They live on the optimizer and
+  policy-comparison options so the app can set them per job.
+- Results report work used and allowed, the termination reason (`completed`,
+  `work_unit_budget`, or `deadline`), whether the run was truncated, and `best_found`. A
+  truncated result is never presented as a full search or a global optimum.
+- The same budget policy applies to every stochastic policy (ADR-0029 fairness). The
+  deterministic greedy engine explains that a stochastic search budget does not apply.
 
 ## Context
 

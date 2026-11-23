@@ -1,13 +1,31 @@
 ---
 title: "ADR-0013 — Live submission mode and budget authority"
-status: "Open"
+status: "Accepted"
 date: "2026-11-22"
 ---
 
 # ADR-0013 — Live submission mode and budget authority
 
-- **Status:** Open (blocks live integration, not offline v0)
-- **Proposal added:** 2026-11-23. This is decision material, not an accepted choice.
+- **Status:** Accepted (2026-11-23; Option 1 first, Option 2 required later)
+- **Proposal added:** 2026-11-23. The decision below is the owner's choice.
+
+## Decision (2026-11-23)
+
+**Option 1 first — advisory plan with an app-owned ledger and the normal review path.**
+**Option 2 is required later, not optional.**
+
+- The first user-visible mode is advisory: the optimizer recommends the next card, the app
+  keeps the normal queue, submission path, and one-active-card rule; the app owns the
+  `ProgressLedger` and enforces the additional optimizer budget in its UI/session facade.
+- No new API route, session `source_kind`, schema migration, or review-path change for the
+  first mode. Every candidate is re-checked for eligibility and snapshot freshness before
+  display.
+- The owner requires a later direct way to run reviews through the optimizer — an explicit
+  optimizer session or an equivalent app-owned mode, eventually with authoritative
+  all-attempt budget accounting. That is Option 2 and must be designed and gated separately;
+  advisory is the first step, not the final mode.
+- The `fsrs_cards` re-pin, F-01, and an app workstream remain prerequisites for any live
+  behavior; this library stays read-only.
 
 ## Context
 

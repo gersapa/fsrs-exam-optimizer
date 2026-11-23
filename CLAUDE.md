@@ -41,8 +41,9 @@ Carlo rolling-horizon policy optimizer**; it supplies Policy D.
   pass**; the latest GATE-1B re-run passed the legacy case and failed the staggered case's
   600 s wall-clock guard (741.4 s) with identical policy numbers; ruff and mypy are clean. There
   is **no CI**, no real-data calibration, and no live app mode (the app's read-only adapter is
-  committed; SLICE-11 is not started). **ADR-0012, 0015, 0016, 0017, 0019, and 0022 are
-  accepted;** ADR-0013/0014/0018/0020 remain open. See
+  committed; SLICE-11 is not started). **All previously open ADRs are now accepted; no decision
+  remains open.** Deferred follow-ups (fuzz sensitivity preview, time admission, per-user
+  calibration, a direct optimizer session) are tracked in the roadmap. See
   [`docs/tasks/slices/`](docs/tasks/slices/README.md).
 - **SLICE-00 interface verification is complete and re-verified (SLICE-00R, 2026-11-22)** at
   the commits above, including `fsrs-full` 0.4.0. See
