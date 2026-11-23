@@ -39,6 +39,15 @@ from .models import (
     SimulationResult,
     Transition,
 )
+from .orchestration import (
+    ORCHESTRATION_SCHEMA_VERSION,
+    AllocationResult,
+    ScenarioComparison,
+    WorkloadFrontier,
+    WorkloadFrontierPoint,
+    WorkloadSearchSpace,
+    WorkloadTarget,
+)
 from .policy import (
     ALL_POLICIES,
     COMPARISON_NAMES,
@@ -59,8 +68,10 @@ __all__ = [
     "ALL_POLICIES",
     "CALIBRATION_SCHEMA_VERSION",
     "COMPARISON_NAMES",
+    "ORCHESTRATION_SCHEMA_VERSION",
     "POLICY_SCHEMA_VERSION",
     "SCHEMA_VERSION",
+    "AllocationResult",
     "BaselineForecast",
     "CalibrationBin",
     "CalibrationLabel",
@@ -94,6 +105,7 @@ __all__ = [
     "Rating",
     "Replanning",
     "ReviewObservation",
+    "ScenarioComparison",
     "ScheduleResult",
     "ScheduleStatus",
     "Scope",
@@ -101,6 +113,10 @@ __all__ = [
     "StaleSnapshot",
     "Transition",
     "UnsupportedCapability",
+    "WorkloadFrontier",
+    "WorkloadFrontierPoint",
+    "WorkloadSearchSpace",
+    "WorkloadTarget",
     "normalize_policy_id",
     "normalize_policies",
 ]

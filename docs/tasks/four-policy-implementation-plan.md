@@ -13,22 +13,24 @@ date: "2026-11-22"
 working components. It is the execution detail behind
 [`slice-roadmap.md`](slice-roadmap.md) and [`transition-plan.md`](transition-plan.md).
 
-**Status.** Specifications and docs are reconciled; POLICY-01..04, GATE-1B, SLICE-08, and
-SLICE-07A are complete. Real calibration (07B) and orchestration remain.
+**Status.** Specifications and docs are reconciled; POLICY-01..04, GATE-1B, SLICE-08,
+SLICE-07A, and SLICE-09 are complete. Rolling replanning, real calibration, and app integration
+remain.
 
 ## 1. Verified current state
 
 | Implemented | Specified, missing |
 |---|---|
-| Neutral DTOs/errors, snapshot JSON round-trip | Real calibration (SLICE-07B, blocked) |
-| `optimize_schedule` (greedy and Monte Carlo), `no_extra_reviews` | JSON Schemas |
-| FSRS adapter with parity; fuzz forced off | — |
+| Neutral DTOs/errors, snapshot JSON round-trip | Rolling replanning (SLICE-10) |
+| `optimize_schedule` (greedy and Monte Carlo), `no_extra_reviews` | Real calibration (SLICE-07B, blocked) |
+| FSRS adapter with parity; fuzz forced off | JSON Schemas |
 | Policy A evaluator (`no_extra_reviews`) | — |
 | Event simulator, policy/grade ports, fallback grade model | — |
 | POLICY-01..04 and five-delta comparison | — |
 | GATE-1B paired four-policy 25k benchmark evidence | — |
 | SLICE-08 bounded Monte Carlo Policy D | — |
 | SLICE-07A synthetic calibration pipeline and artifact | — |
+| SLICE-09 scenarios, evaluated frontier, typed allocation refusal | — |
 
 **Verified drift (2026-11-22):**
 
@@ -205,13 +207,13 @@ supports `optimizer="monte_carlo"`; `compare_policies` uses it for Policy D. GAT
 (primary 391.7 s; same measured recall at that seed). It is a finite-policy search, not a global
 optimum.
 
-### SLICE-09 / SLICE-10 — Policy-aware orchestration and rolling replanning
+### SLICE-09 — Policy-aware orchestration (COMPLETE)
 
-- **SLICE-09:** `compare_scenarios(..., policies=...)`, per-policy frontier/inverse workload with
-  `E_D − E_B` default and named denominators, new-card allocation still typed-unsupported until
-  ADR-0016 + pool/model.
-- **SLICE-10:** `rolling_replan` with `ProgressLedger`, future-only changes, idempotent log-ID
-  reconciliation, stale-plan discard, policy-aware results. Live mode still needs F-01/F-02.
+Implemented 2026-11-23; evidence in
+[`slices/2026-11-23-SLICE-09-orchestration.md`](slices/2026-11-23-SLICE-09-orchestration.md).
+It adds `compare_scenarios`, an ascending evaluated workload grid with `E_D−E_B` as the default
+target, bracket/infeasible reporting, and a typed-unsupported new-card allocation. The frontier
+is an evaluated grid, not a certified minimum. SLICE-10 rolling replanning remains.
 
 ## 4. Verification commands
 
@@ -284,8 +286,8 @@ SLICE-07A may run after POLICY-01; SLICE-07B waits for F-01 and data.
 
 ## 7. Immediate next actions
 
-1. Start SLICE-09: policy-aware scenarios, workload frontier, and allocation; make the
-   primary comparison `E_D − E_B` with named denominators.
+1. Start SLICE-10: `ProgressLedger` and `rolling_replan`, future-only changes and idempotent
+   log-ID reconciliation, policy-aware results.
 2. Run APP-PIN-01 in parallel before any app adapter work.
 3. Keep D1-B (fuller app fidelity) and D3-B (keyed CRN) deferred as documented; revisit only on
    the triggers in §2.1.

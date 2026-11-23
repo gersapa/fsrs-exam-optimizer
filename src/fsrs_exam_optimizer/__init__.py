@@ -6,14 +6,23 @@ objective, and policy search; it never imports the application, an ORM, or
 ``exam_revision``.
 """
 
-from .api import compare_policies, no_extra_reviews, optimize_schedule
+from .api import (
+    compare_policies,
+    compare_scenarios,
+    find_minimum_workload,
+    no_extra_reviews,
+    optimize_new_card_allocation,
+    optimize_schedule,
+)
 from .behavior import FittedGradeModel, calibrate_grade_model, fit_grade_model
 from .contracts import (
     ALL_POLICIES,
     CALIBRATION_SCHEMA_VERSION,
     COMPARISON_NAMES,
+    ORCHESTRATION_SCHEMA_VERSION,
     POLICY_SCHEMA_VERSION,
     SCHEMA_VERSION,
+    AllocationResult,
     BaselineForecast,
     CalibrationBin,
     CalibrationLabel,
@@ -47,6 +56,7 @@ from .contracts import (
     Rating,
     Replanning,
     ReviewObservation,
+    ScenarioComparison,
     ScheduleResult,
     ScheduleStatus,
     Scope,
@@ -54,6 +64,10 @@ from .contracts import (
     StaleSnapshot,
     Transition,
     UnsupportedCapability,
+    WorkloadFrontier,
+    WorkloadFrontierPoint,
+    WorkloadSearchSpace,
+    WorkloadTarget,
     normalize_policies,
     normalize_policy_id,
 )
@@ -63,8 +77,10 @@ __all__ = [
     "ALL_POLICIES",
     "CALIBRATION_SCHEMA_VERSION",
     "COMPARISON_NAMES",
+    "ORCHESTRATION_SCHEMA_VERSION",
     "POLICY_SCHEMA_VERSION",
     "SCHEMA_VERSION",
+    "AllocationResult",
     "BaselineForecast",
     "CalibrationBin",
     "CalibrationLabel",
@@ -99,6 +115,7 @@ __all__ = [
     "Rating",
     "Replanning",
     "ReviewObservation",
+    "ScenarioComparison",
     "ScheduleResult",
     "ScheduleStatus",
     "Scope",
@@ -106,12 +123,19 @@ __all__ = [
     "StaleSnapshot",
     "Transition",
     "UnsupportedCapability",
+    "WorkloadFrontier",
+    "WorkloadFrontierPoint",
+    "WorkloadSearchSpace",
+    "WorkloadTarget",
     "__version__",
     "calibrate_grade_model",
     "compare_policies",
+    "compare_scenarios",
+    "find_minimum_workload",
     "fit_grade_model",
     "no_extra_reviews",
     "normalize_policy_id",
     "normalize_policies",
+    "optimize_new_card_allocation",
     "optimize_schedule",
 ]

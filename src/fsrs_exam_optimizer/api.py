@@ -11,12 +11,19 @@ from collections.abc import Sequence
 
 from .adapters.fsrs import FsrsCalendar, FsrsMemoryModel
 from .adapters.grade_model import ProfileGradeModel
-from .contracts.errors import UnsupportedCapability
+from .contracts.errors import InvalidScenario, UnsupportedCapability
 from .contracts.models import (
     BaselineForecast,
     ExamScenario,
     MemorySnapshot,
     ScheduleResult,
+)
+from .contracts.orchestration import (
+    AllocationResult,
+    ScenarioComparison,
+    WorkloadFrontier,
+    WorkloadSearchSpace,
+    WorkloadTarget,
 )
 from .contracts.policy import PolicyComparison, PolicyComparisonOptions
 from .contracts.policy_ids import ALL_POLICIES, PolicyId
@@ -24,12 +31,27 @@ from .evaluation import evaluate_no_extra_reviews
 from .evaluation.policy_comparison import default_evaluators, run_comparison
 from .optimizers import GreedyOptimizer
 from .optimizers.monte_carlo import MonteCarloOptimizer
+from .orchestration import (
+    allocation_unsupported,
+    compare_scenario_set,
+)
+from .orchestration import (
+    find_minimum_workload as _find_minimum_workload,
+)
 from .ports.calendar import CalendarPort
 from .ports.grades import GradeModel
 from .ports.memory import MemoryModel
 from .ports.optimizer import OptimizationContext
 
 _SUPPORTED_OPTIMIZERS = ("greedy", "monte_carlo")
+
+
+def _orchestration_options(
+    options: PolicyComparisonOptions | None,
+) -> PolicyComparisonOptions:
+    return options if options is not None else PolicyComparisonOptions(
+        evaluation_rollouts=3, search_rollouts=1
+    )
 
 
 def _resolve_ports(
@@ -129,3 +151,73 @@ def compare_policies(
         evaluators=evaluators,
         options=options,
     )
+
+
+def compare_scenarios(
+    snapshot: MemorySnapshot,
+    scenarios: Sequence[ExamScenario],
+    *,
+    policies: Sequence[str | PolicyId] = ALL_POLICIES,
+    options: PolicyComparisonOptions | None = None,
+    memory_model: MemoryModel | None = None,
+    calendar: CalendarPort | None = None,
+    grade_model: GradeModel | None = None,
+) -> ScenarioComparison:
+    """Compare the requested policies across scenarios sharing one snapshot."""
+    if not scenarios:
+        raise InvalidScenario("at least one scenario is required")
+    resolved_memory, resolved_calendar = _resolve_ports(
+        snapshot, scenarios[0], memory_model, calendar
+    )
+    resolved_grade = grade_model if grade_model is not None else ProfileGradeModel()
+    evaluators = default_evaluators(
+        resolved_memory, resolved_calendar, resolved_grade
+    )
+    return compare_scenario_set(
+        snapshot,
+        scenarios,
+        evaluators=evaluators,
+        policies=policies,
+        options=_orchestration_options(options),
+    )
+
+
+def find_minimum_workload(
+    snapshot: MemorySnapshot,
+    scenario: ExamScenario,
+    target: WorkloadTarget,
+    search_space: WorkloadSearchSpace,
+    *,
+    options: PolicyComparisonOptions | None = None,
+    memory_model: MemoryModel | None = None,
+    calendar: CalendarPort | None = None,
+    grade_model: GradeModel | None = None,
+) -> WorkloadFrontier:
+    """Search the daily-attempt grid for the smallest evaluated feasible cap."""
+    resolved_memory, resolved_calendar = _resolve_ports(
+        snapshot, scenario, memory_model, calendar
+    )
+    resolved_grade = grade_model if grade_model is not None else ProfileGradeModel()
+    evaluators = default_evaluators(
+        resolved_memory, resolved_calendar, resolved_grade
+    )
+    return _find_minimum_workload(
+        snapshot,
+        scenario,
+        target,
+        search_space,
+        evaluators=evaluators,
+        options=_orchestration_options(options),
+        calendar=resolved_calendar,
+    )
+
+
+def optimize_new_card_allocation(
+    snapshot: MemorySnapshot,
+    scenario: ExamScenario,
+    candidate_pool: object | None = None,
+    *,
+    options: PolicyComparisonOptions | None = None,
+) -> AllocationResult:
+    """Return a typed unsupported result until a pool and learning model exist."""
+    return allocation_unsupported(candidate_pool_present=candidate_pool is not None)

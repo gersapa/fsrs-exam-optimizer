@@ -51,6 +51,7 @@ Slice NN — <name>
 | [2026-11-23-GATE-1B-four-policy-benchmark.md](2026-11-23-GATE-1B-four-policy-benchmark.md) | Passed with limitations — paired four-policy benchmark |
 | [2026-11-23-SLICE-08-monte-carlo.md](2026-11-23-SLICE-08-monte-carlo.md) | Complete — bounded Monte Carlo Policy D |
 | [2026-11-23-SLICE-07A-synthetic-calibration.md](2026-11-23-SLICE-07A-synthetic-calibration.md) | Complete — synthetic calibration pipeline validation |
+| [2026-11-23-SLICE-09-orchestration.md](2026-11-23-SLICE-09-orchestration.md) | Complete — scenario comparison, frontier, allocation refusal |
 
 Records dated before FE DE ERRATAS 001 use the legacy baseline names (`NO_EXTRA_REVIEWS`,
 `CONTINUE_STANDARD_POLICY`); they are historical evidence and are not rewritten. The canonical
