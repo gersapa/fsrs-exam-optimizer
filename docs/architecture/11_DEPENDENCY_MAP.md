@@ -249,10 +249,9 @@ This map was derived from the checked-out repositories on 2026-11-22:
 - `fsrs_cards@37ba588` (pinned): `apps/api/pyproject.toml` depends on `fsrs-full>=0.4.0` and
   `exam-revision`; `composition.py` constructs `PyFsrsEngine`; the API imports `fsrs_core`
   across review, RSD, simulation, and planning-adjacent modules. **The current checkout is
-  `b877a99`, where `exam_revision` and `modules/planning` are
-  removed and the read-only optimizer adapter is committed; APP-PIN-01A re-verified the adapter
-  on 2026-11-23, but the app tree is dirty and a re-pin requires owner approval. Do not silently
-  re-pin.**
+  `7ac9307`, where `exam_revision` and `modules/planning` are
+  removed and the advisory optimizer integration is committed; APP-PIN-01B re-verified it on
+  2026-11-23, but a re-pin requires owner approval. Do not silently re-pin.**
 - `fsrs-full@70d897e` (0.4.0): Python package `fsrs_core`, native module
   `fsrs_core._native`, runtime dependency `tzdata`.
 - This repository has `pyproject.toml` (SLICE-01) declaring `fsrs-full>=0.4.0,<0.5`; the

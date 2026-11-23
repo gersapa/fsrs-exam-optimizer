@@ -17,10 +17,10 @@ evaluation framework (`NO_REVIEWS`, `REGULAR_FSRS`, `FSRS_PLUS_OPTIMIZED`,
 the "code gaps" list is retained as the historical audit and its implementation status is
 tracked in [`../tasks/slice-roadmap.md`](../tasks/slice-roadmap.md).
 
-**Pin drift (2026-11-23):** the current `fsrs_cards` checkout is `b877a99`, not the verified
-`37ba588`. `exam_revision` and `modules/planning` are gone; the read-only optimizer adapter is
-committed and its Gate 2 tests pass. The app tree still has uncommitted rolling/planning work
-and a re-pin requires owner approval. Findings below remain historical.
+**Pin drift (2026-11-23):** the current `fsrs_cards` checkout is `7ac9307`, not the verified
+`37ba588`. `exam_revision` and `modules/planning` are gone; the advisory optimizer integration
+(adapter, plan store, manual rolling replan, staleness) is committed and targeted tests pass. A
+re-pin requires owner approval. Findings below remain historical.
 
 The audited workspace's `data/library.sqlite` remains **0 bytes**, so any statistical claims
 about actual review counts or grade distributions remain **UNVERIFIED**. `exam_revision` is

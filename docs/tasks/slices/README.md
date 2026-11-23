@@ -68,6 +68,7 @@ Slice NN — <name>
 | [2026-11-23-ADR-0020-proposal.md](2026-11-23-ADR-0020-proposal.md) | Complete — validation-strategy options; ADR-0020 remains open |
 | [2026-11-23-APP-PIN-01-reverification.md](2026-11-23-APP-PIN-01-reverification.md) | Complete — app re-verified at `2e86b2c`; re-pin pending owner approval |
 | [2026-11-23-APP-PIN-01A-adapter-reverification.md](2026-11-23-APP-PIN-01A-adapter-reverification.md) | Complete — adapter committed at `b877a99`, Gate 2 tests pass; re-pin pending |
+| [2026-11-23-APP-PIN-01B-advisory-reverification.md](2026-11-23-APP-PIN-01B-advisory-reverification.md) | Complete — advisory integration at `7ac9307`; targeted tests pass; re-pin pending |
 
 Records dated before FE DE ERRATAS 001 use the legacy baseline names (`NO_EXTRA_REVIEWS`,
 `CONTINUE_STANDARD_POLICY`); they are historical evidence and are not rewritten. The canonical

@@ -8,7 +8,7 @@ date: "2026-11-22"
 # Four-policy implementation plan
 
 **Basis.** Independent planning audit at optimizer `master` `e0518f2` (clean tree), app checkout
-`b877a99`, `fsrs-full` `70d897e` (0.4.0). This plan implements
+`7ac9307`, `fsrs-full` `70d897e` (0.4.0). This plan implements
 [ADR-0029](../decisions/0029-four-policy-evaluation.md) / FE DE ERRATAS 001 without rewriting
 working components. It is the execution detail behind
 [`slice-roadmap.md`](slice-roadmap.md) and [`transition-plan.md`](transition-plan.md).
@@ -35,10 +35,10 @@ app adapter remain.
 
 **Verified drift (2026-11-23):**
 
-- The application checkout is `b877a99`; `exam_revision` imports, dependency, and
-  `modules/planning` are gone; the read-only adapter is committed. The app tree still has
-  uncommitted rolling/planning work, so a clean commit and owner approval are required before
-  correcting the `37ba588` pin. Do **not** silently re-pin.
+- The application checkout is `7ac9307`; `exam_revision` imports, dependency, and
+  `modules/planning` are gone; the advisory adapter, plan store, manual rolling replan, and
+  staleness are committed. The pin remains `37ba588` until owner approval; do **not** silently
+  re-pin.
 - `CLAUDE.md` still says `tests/property` does not exist; it does. Only `tests/statistical` is
   missing (fixed by this plan).
 - `docs/contracts/examples/scenario.json` now carries forward-looking `policies`; the current
@@ -70,8 +70,8 @@ app adapter remain.
 - **D3 = A accepted.** Paired by rollout index with a shared evaluation seed, plus unpaired SE.
   **D3-B is documented as the probable future strengthening** (see §2.1).
 - **D7 = B/C accepted.** Keep the verified `37ba588` pin for library work; record the
-  `b877a99` drift; APP-PIN-01A re-verified the committed adapter on 2026-11-23. Any re-pin is a
-  new ADR and requires owner approval.
+  `7ac9307` drift; APP-PIN-01B re-verified the advisory integration on 2026-11-23. Any re-pin
+  is a new ADR and requires owner approval.
 - **D5 = A accepted (2026-11-22).** Separate `POLICY_SCHEMA_VERSION = "0.2.0"`; snapshot and
   schedule remain `0.1.0`. Policy selection is a `compare_policies` argument, **not** an
   `ExamScenario` field. Comparison run IDs include the ordered policy list; legacy
@@ -85,7 +85,7 @@ app adapter remain.
 | D4 | Calibration path | SLICE-07A synthetic pipeline validation; real fit gated on F-01/data | SLICE-07 |
 | D5 | Schema/selection location | **A accepted**: separate `POLICY_SCHEMA_VERSION = "0.2.0"`; snapshot stays `0.1.0`; policies are a `compare_policies` argument; comparison run ID includes the policy list | POLICY-01 |
 | D6 | Benchmark fixture | Staggered-due 25k primary, legacy all-due fixture for comparability | GATE-1B |
-| D7 | App pin | **B/C accepted**: keep `37ba588` authoritative; `b877a99` drift recorded; APP-PIN-01A re-verified the committed adapter; no silent re-pin | APP-PIN-01A / Phase 2 |
+| D7 | App pin | **B/C accepted**: keep `37ba588` authoritative; `7ac9307` drift recorded; APP-PIN-01B re-verified the advisory integration; no silent re-pin | APP-PIN-01B / Phase 2 |
 | D8 | C reserve variant | No reserve in default C; a named variant needs an ADR | POLICY-03 |
 | D9 | GATE-1B rollouts | **5-rollout pilot used** because ~55 s/rollout at 25k; final release budget remains open under ADR-0018 | GATE-1B |
 
@@ -138,8 +138,8 @@ existing run IDs. This is the recommended path.
 
 ### APP-PIN-01 — Re-verify the application pin (COMPLETE)
 
-- **Status:** re-verified 2026-11-23 at `fsrs_cards@b877a99`; evidence in
-  [`slices/2026-11-23-APP-PIN-01A-adapter-reverification.md`](slices/2026-11-23-APP-PIN-01A-adapter-reverification.md).
+- **Status:** re-verified 2026-11-23 at `fsrs_cards@7ac9307`; evidence in
+  [`slices/2026-11-23-APP-PIN-01B-advisory-reverification.md`](slices/2026-11-23-APP-PIN-01B-advisory-reverification.md).
 - **Objective:** Re-run the SLICE-00/00R style interface verification now that
   `exam_revision`/`modules/planning` are retired.
 - **Deliverables:** updated verification record; `CLAUDE.md`, `00_INVARIANTS.md`,

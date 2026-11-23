@@ -99,7 +99,7 @@ investigate real profile coverage first. Optional event/mode instrumentation is 
 
 | Repository | Path | Verified commit | Role |
 |---|---|---|---|
-| Application and data source | `D:\_Projects\fsrs_cards` | pinned `master` @ `37ba588`; current checkout `b877a99`, adapter committed and APP-PIN-01A re-verified, re-pin pending owner approval | Owns DB, review persistence, adapters, UI |
+| Application and data source | `D:\_Projects\fsrs_cards` | pinned `master` @ `37ba588`; current checkout `7ac9307`, advisory integration committed and APP-PIN-01B re-verified, re-pin pending owner approval | Owns DB, review persistence, adapters, UI |
 | FSRS-6 engine | `D:\_Projects\Kuremo\fsrs-full` | `master` @ `70d897e` (0.4.0) | Authoritative `fsrs_core` transitions |
 
 - `exam_revision` is out of scope and superseded (ADR-0023).
