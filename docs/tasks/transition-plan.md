@@ -9,15 +9,16 @@ date: "2026-11-22"
 
 This plan assumes the verified state of 2026-11-23:
 
-- `fsrs_cards@146c671` is the app pin (ADR-0032; historically `37ba588`/`7ac9307`), with
-  `exam_revision` and `modules/planning` retired and the advisory integration, advisory mode,
-  and explicit optimizer session committed (APP-PIN-01C). `fsrs-full@5e3910e` (0.4.1;
-  re-pinned 2026-11-23, ADR-0031).
+- `fsrs_cards@c3781ed` is the app pin (ADR-0033; historically `37ba588`/`7ac9307`/`146c671`),
+  with `exam_revision` and `modules/planning` retired and the advisory integration, advisory
+  mode, explicit optimizer session, and reset-safe review sequences committed (APP-PIN-01D).
+  `fsrs-full@5e3910e` (0.4.1; re-pinned 2026-11-23, ADR-0031).
 - The optimizer library implements SLICE-01–10D: package, contracts, adapter, all four policies,
   bounded Monte Carlo, orchestration, and rolling replanning.
 - The app has the read-only adapter, advisory plan store, manual rolling replan, and staleness
   committed; live/plan-aware queue mode (SLICE-11) is not started.
-- F-01 (reset/sequence) is open and blocks real-history fitting and live mode.
+- F-01 (reset/sequence) is resolved app-side at `c3781ed` (app ADR 0180); real-history fitting
+  now waits on a populated reset-safe database.
 - The application database is 0 bytes, so real-data validation is not yet possible.
 
 The rule for the whole transition: **the library becomes usable standalone before the app
@@ -40,7 +41,7 @@ comparison. No application behavior changes.
 | `fsrs-full` range | Compatibility window | `>=0.4.1,<0.5`; exact pin in release |
 | Adapter location | App module vs separate package | `fsrs_cards/apps/api/src/fsrs_cards_api/infrastructure/exam_optimizer/` |
 | Plan persistence | Reuse `revision_*` vs new tables | Reuse behind an app adapter; new schema only with an app ADR |
-| F-01 | Fix or explicitly accept | Fix sequence monotonicity before any real-history fit |
+| F-01 | **Resolved app-side** at `c3781ed` (app ADR 0180) | Keep the library's reset-episode guardrails for historical data |
 | Test data | Populated library copy | A read-only copy or synthetic fixture; never the live DB |
 
 **Gate 0:** ADRs 0024, 0025, 0026, 0028 accepted; package name chosen; F-01 owner assigned.
@@ -103,9 +104,9 @@ uv run pytest tests/parity -q
 
 ## Phase 2 — App read-only adapter (feature-flagged)
 
-**Status 2026-11-23:** the advisory integration, advisory mode, and explicit optimizer session
-are committed at `146c671` (ADR-0032); 21 targeted app tests pass. Live mode remains blocked on
-an accepted ADR-0013 and an app-side budget/session design.
+**Status 2026-11-23:** the advisory integration, advisory mode, explicit optimizer session, and
+reset-safe review sequences are committed at `c3781ed` (ADR-0033); 24 targeted app tests pass.
+Live mode remains blocked on an accepted ADR-0013 and an app-side budget/session design.
 
 This can start once the public DTOs are frozen by SLICE-01.
 
@@ -187,7 +188,7 @@ the optimizer's plans are persisted and replanned; a rollback build is available
 | Library core | 1 | `fsrs-exam-optimizer/src/`, `tests/` |
 | App adapter | 2 | `fsrs_cards/apps/api/src/fsrs_cards_api/infrastructure/exam_optimizer/` |
 | App planning migration | 3–5 | `fsrs_cards/apps/api/src/fsrs_cards_api/modules/planning/`, `infrastructure/planning/` |
-| F-01 fix | 0 | `fsrs_cards` content/review adapter + tests |
+| F-01 fix | **Complete** | `fsrs_cards@c3781ed` content/review adapter + regression tests |
 | CI/pins | 1–5 | both repositories' manifests and workflows |
 
 Do not let the library workstream edit app files, and do not let the app workstream change the
@@ -207,12 +208,13 @@ library's contracts. Use the ownership register.
 5. ~~Run GATE-1B four-policy benchmark; no cross-policy claim before it.~~ Passed with
    limitations (2026-11-23); synthetic evidence only.
 6. ~~In parallel, add the app adapter behind a flag; do not change the review path.~~ Done at
-   `146c671`; APP-PIN-01A/01B re-verified it and APP-PIN-01C corrected the pin (ADR-0032).
-7. Fix or characterize F-01 before any real-history behavior fit. **Still open.**
+   `c3781ed`; APP-PIN-01A/01B re-verified it and APP-PIN-01C/01D corrected the pin (ADR-0033).
+7. ~~Fix or characterize F-01 before any real-history behavior fit.~~ **Resolved app-side** at
+   `c3781ed` (app ADR 0180); real-history fitting now waits on a populated reset-safe database.
 8. ~~Build a synthetic 25k snapshot fixture shared by both repositories.~~ The 25k benchmark
    fixture exists in this repository; the app-side share remains app-owned.
 9. Start shadow mode only after Gate 2 and GATE-1B pass. **Ready technically** (Gate 2 is
-   satisfied in substance and the app pin is corrected under ADR-0032); requires an app
+   satisfied in substance and the app pin is corrected under ADR-0033); requires an app
    workstream and a feature flag.
 10. Resolve the open ADRs (0012–0022) one at a time. The 2026-11-23 proposals are decision
     material; ADR-0017 now has one too. No status changes without the owner's choice.

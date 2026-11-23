@@ -15,10 +15,11 @@ A standalone planning library that uses existing FSRS-6 memory state and review 
 
 ## Integration targets
 
-- **Application and data source:** `D:\_Projects\fsrs_cards` — `master` @ `146c671` (verified
-  2026-11-23, ADR-0032), with the advisory optimizer integration, advisory mode, explicit
-  optimizer session, and sibling re-pin committed and `exam_revision` retired (schema 50).
-  The app depends on this library and `fsrs-full>=0.4.1,<0.5`.
+- **Application and data source:** `D:\_Projects\fsrs_cards` — `master` @ `c3781ed` (verified
+  2026-11-23, ADR-0033), with the advisory optimizer integration, advisory mode, explicit
+  optimizer session, reset-safe review sequences (F-01), and sibling re-pin committed and
+  `exam_revision` retired (schema 50). The app depends on this library and
+  `fsrs-full>=0.4.1,<0.5`.
 - **Authoritative FSRS-6 engine:** `D:\_Projects\Kuremo\fsrs-full` (`master` @ `5e3910e`, 0.4.1).
 - `exam_revision` is superseded by this library and is not a dependency.
 

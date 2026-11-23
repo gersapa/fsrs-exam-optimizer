@@ -27,10 +27,10 @@
 
 At `fsrs_cards@37ba588` (historical) and `fsrs-full@5e3910e` (0.4.1):
 
-> **Current app pin (2026-11-23):** `fsrs_cards` is at `master` @ `146c671` (ADR-0032;
-> schema 50, Alembic `0052_optimizer_session_mode`). The notes below were verified at `37ba588`
-> and are retained as historical evidence; reconfirm the cited paths at the current pin before
-> relying on them.
+> **Current app pin (2026-11-23):** `fsrs_cards` is at `master` @ `c3781ed` (ADR-0033;
+> schema 50, Alembic `0052_optimizer_session_mode`; reset-safe review sequences, F-01). The
+> notes below were verified at `37ba588` and are retained as historical evidence; reconfirm the
+> cited paths at the current pin before relying on them.
 
 - Authoritative memory state and `preset_id` are in `cards`; `cards` has **no** `deck_id` or
   tags column.

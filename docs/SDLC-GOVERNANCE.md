@@ -139,8 +139,8 @@ the application or an ORM. Full rules: `docs/architecture/11_DEPENDENCY_MAP.md`.
 
 - `fsrs_cards` and `fsrs-full` are read-only editable path dependencies for development and verification.
 - Record the verified commits in the initialization report and update them deliberately:
-  - `fsrs_cards` — `master` @ `146c671` (verified 2026-11-23, ADR-0032; historically
-    `37ba588` / `7ac9307`).
+  - `fsrs_cards` — `master` @ `c3781ed` (verified 2026-11-23, ADR-0033; historically
+    `37ba588` / `7ac9307` / `146c671`).
   - `fsrs-full` — `master` @ `5e3910e`, version 0.4.1 (re-pinned 2026-11-23, ADR-0031;
     verified 2026-11-22 at 0.4.0).
 - CI and reproducible runs must pin commits, not floating branches, and the pin must match the committed lockfile.
