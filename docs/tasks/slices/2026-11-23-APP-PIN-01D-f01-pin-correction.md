@@ -32,6 +32,10 @@ At `c3781ed` (`c3781ed413fba50000ee8920814a8d24a1635cb4`, 2026-11-23), the F-01 
 - app ADR 0180 records the decision; schema 50 / Alembic `0052_optimizer_session_mode` is
   unchanged, as are the app's optimizer and `fsrs-full>=0.4.1,<0.5` dependencies.
 
+**Post-verification note:** after this run, a concurrent app workstream began drafting
+untracked ADRs 0181–0184 and an optimizer parallel plan in the sibling working tree. They are
+uncommitted and outside the `c3781ed` pin; commit them before treating any of them as evidence.
+
 ## 2. Targeted tests executed
 
 ```powershell
