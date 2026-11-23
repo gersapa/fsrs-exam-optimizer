@@ -16,9 +16,9 @@ A standalone planning library that uses existing FSRS-6 memory state and review 
 ## Integration targets
 
 - **Application and data source:** `D:\_Projects\fsrs_cards` — pinned `master` @ `37ba588`;
-  current checkout is `2e86b2c` with `exam_revision` retired. APP-PIN-01 re-verification is
-  complete; the tree is dirty with uncommitted adapter/plan-store work and a pin correction
-  requires owner approval.
+  current checkout is `b877a99` with the read-only optimizer adapter committed and
+  `exam_revision` retired. APP-PIN-01A re-verified the adapter and its Gate 2 tests; the tree is
+  dirty and a pin correction requires owner approval.
 - **Authoritative FSRS-6 engine:** `D:\_Projects\Kuremo\fsrs-full` (`master` @ `70d897e`, 0.4.0).
 - `exam_revision` is superseded by this library and is not a dependency.
 
