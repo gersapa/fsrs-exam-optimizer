@@ -166,6 +166,7 @@ entry point.
 | [tasks/slices/2026-11-23-SLICE-15-scenario-roundtrip.md](tasks/slices/2026-11-23-SLICE-15-scenario-roundtrip.md) | ExamScenario serialization round-trip |
 | [tasks/slices/2026-11-23-SLICE-16-compute-profiles.md](tasks/slices/2026-11-23-SLICE-16-compute-profiles.md) | Batch and interactive compute profiles |
 | [tasks/slices/2026-11-23-SLICE-17-packaging.md](tasks/slices/2026-11-23-SLICE-17-packaging.md) | Release packaging and metadata |
+| [tasks/slices/2026-11-23-GATE-1B-release-run.md](tasks/slices/2026-11-23-GATE-1B-release-run.md) | Clean GATE-1B timing and five-rollout memory |
 | [tasks/slices/2026-11-23-APP-PIN-01C-pin-correction.md](tasks/slices/2026-11-23-APP-PIN-01C-pin-correction.md) | App pin corrected to `146c671` |
 
 ## Contracts

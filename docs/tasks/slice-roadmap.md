@@ -7,7 +7,7 @@ date: "2026-11-22"
 
 # Slice roadmap
 
-**Baseline:** repository after APP-PIN-01C and SLICE-17 (2026-11-23).
+**Baseline:** repository after APP-PIN-01C, GATE-1B-RELEASE-RUN, and SLICE-17 (2026-11-23).
 `fsrs_cards` is pinned at `master` @ `146c671` (ADR-0032; clean source except one untracked
 workspace file), with the advisory optimizer integration, advisory mode, explicit optimizer
 session (schema 50), and sibling re-pin committed. The app depends on `fsrs-exam-optimizer`
@@ -26,10 +26,11 @@ Real calibration (SLICE-07B) remains blocked on reset-safe history.
 **Last evidence:** APP-PIN-01C
 ([`slices/2026-11-23-APP-PIN-01C-pin-correction.md`](slices/2026-11-23-APP-PIN-01C-pin-correction.md)):
 the app pin was corrected to `146c671` and 21 targeted app tests pass.
-Library evidence remains SLICE-17
-([`slices/2026-11-23-SLICE-17-packaging.md`](slices/2026-11-23-SLICE-17-packaging.md)):
-`uv build` produces a wheel with all modules, `py.typed`, no tests, the 0.4.1 dependency floor,
-and release metadata; 561 non-performance tests pass.
+Library evidence: GATE-1B-RELEASE-RUN
+([`slices/2026-11-23-GATE-1B-release-run.md`](slices/2026-11-23-GATE-1B-release-run.md)):
+all three GATE-1B tests pass (staggered 454.5 s, legacy 190.5 s, memory proxy 55.5 MiB);
+the five-rollout memory profile is 61.7 MiB. SLICE-17 built a clean wheel with `py.typed`,
+no tests, and complete metadata; 561 non-performance tests pass.
 
 ## Milestones
 
@@ -95,6 +96,7 @@ and release metadata; 561 non-performance tests pass.
 | SLICE-15 | Complete `ExamScenario` serialization and add the JSON round-trip | REQ-REP-001, 02_CONTRACTS | **Complete (2026-11-23)** |
 | SLICE-16 | Publish batch and interactive compute profiles | ADR-0018, NFR-PERF-001 | **Complete (2026-11-23)**; starting points, not SLOs |
 | SLICE-17 | Release packaging: build, wheel contents, metadata, changelog | NFR-MAINT-001 | **Complete (2026-11-23)**; no license declared yet |
+| GATE-1B-RELEASE-RUN | Clean GATE-1B timing and five-rollout memory | ADR-0018, NFR-PERF-001 | **Complete (2026-11-23)**; all three gate tests pass |
 | SIBLING-FUZZ-REQUEST | Request a seedable fuzz draw from `fsrs-full` to unblock the ADR-0012 sensitivity preview | ADR-0012 | **Landed in `fsrs-full` 0.4.1 (`5e3910e`); re-pinned under ADR-0031** |
 
 ## Transition
@@ -181,8 +183,7 @@ uv run pytest tests/performance -m slow
 uv run pytest tests/performance/test_four_policy_benchmark.py -m gate1b
 ```
 
-Per-slice gate: 561 passed. Performance: 6 slow. GATE-1B: the one-rollout memory test passed
-(55.6 MiB); in the last full re-run the legacy case passed and the staggered case failed its
-600 s wall-clock guard at 741.4 s with identical policy numbers. Historical GATE-1B timing
-remains 391.7 s primary / 207.6 s legacy. Records of completed slices are appended to
-[`slices/`](slices/README.md).
+Per-slice gate: 561 passed. Performance: 6 slow. GATE-1B: 3 passed — staggered 454.5 s,
+legacy 190.5 s, memory proxy 55.5 MiB; five-rollout memory 61.7 MiB (instrumented).
+Historical GATE-1B timing remains 391.7 s primary / 207.6 s legacy. Records of completed
+slices are appended to [`slices/`](slices/README.md).

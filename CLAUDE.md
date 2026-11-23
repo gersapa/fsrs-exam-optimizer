@@ -49,8 +49,10 @@ Carlo rolling-horizon policy optimizer**; it supplies Policy D.
   the F-10 canonical observation
   ordering/reset-episode guardrail is enforced in calibration, and the ADR-0012 fuzz
   sensitivity preview is implemented (verified against `fsrs-full` 0.4.1);
-  the latest GATE-1B re-run passed the legacy case and failed the staggered case's
-  600 s wall-clock guard (741.4 s) with identical policy numbers; ruff and mypy are clean.
+  a clean GATE-1B run passed staggered 454.5 s (< 600), legacy 190.5 s (< 240), the
+  one-rollout memory proxy at 55.5 MiB, and the five-rollout memory profile at 61.7 MiB,
+  with policy numbers identical to earlier runs;
+  ruff and mypy are clean.
   ADR-0018's deterministic work-unit budget and optional app-configured time guard are
   implemented with partial-result labels. There
   is **no CI**, no real-data calibration, and no live app mode (the app's read-only adapter,

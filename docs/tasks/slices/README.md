@@ -87,6 +87,7 @@ Slice NN — <name>
 | [2026-11-23-SLICE-15-scenario-roundtrip.md](2026-11-23-SLICE-15-scenario-roundtrip.md) | Complete — ExamScenario full serialization and round-trip |
 | [2026-11-23-SLICE-16-compute-profiles.md](2026-11-23-SLICE-16-compute-profiles.md) | Complete — batch and interactive compute profiles |
 | [2026-11-23-SLICE-17-packaging.md](2026-11-23-SLICE-17-packaging.md) | Complete — wheel/sdist build, metadata, changelog |
+| [2026-11-23-GATE-1B-release-run.md](2026-11-23-GATE-1B-release-run.md) | Complete — clean GATE-1B timing and five-rollout memory |
 | [2026-11-23-APP-PIN-01-reverification.md](2026-11-23-APP-PIN-01-reverification.md) | Complete — app re-verified at `2e86b2c`; re-pin then pending (historical) |
 | [2026-11-23-APP-PIN-01A-adapter-reverification.md](2026-11-23-APP-PIN-01A-adapter-reverification.md) | Complete — adapter committed at `b877a99`, Gate 2 tests pass; re-pin then pending (historical) |
 | [2026-11-23-APP-PIN-01B-advisory-reverification.md](2026-11-23-APP-PIN-01B-advisory-reverification.md) | Complete — advisory integration at `7ac9307`; targeted tests pass; re-pin then pending (historical) |
