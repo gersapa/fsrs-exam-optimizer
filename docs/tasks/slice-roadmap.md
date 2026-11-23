@@ -134,8 +134,9 @@ resolution) remain open. ADR-0013 now has an options proposal (advisory app-owne
 explicit optimizer session second) but remains open and blocks live integration. ADR-0014 now
 has a hybrid-cadence proposal but remains open. ADR-0015 now has a time-admission proposal but
 remains open. ADR-0016 now has a new-card/denominator proposal but remains open. ADR-0018 now
-has a compute-budget proposal but remains open. None blocks POLICY-01..04 or the read-only
-adapter; ADR-0015 and ADR-0016 block time-cap and new-card policy variants respectively.
+has a compute-budget proposal but remains open. ADR-0019 now has a calibration/pooling proposal
+but remains open. None blocks POLICY-01..04 or the read-only adapter; ADR-0015 and ADR-0016
+block time-cap and new-card policy variants respectively.
 
 ## Verification baseline
 
