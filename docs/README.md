@@ -100,6 +100,7 @@ entry point.
 | Document | Purpose |
 |---|---|
 | [tasks/slice-roadmap.md](tasks/slice-roadmap.md) | Milestones, slice table, handoff order, baseline |
+| [tasks/four-policy-implementation-plan.md](tasks/four-policy-implementation-plan.md) | Detailed sequential plan for POLICY-01..04, GATE-1B, and downstream slices |
 | [tasks/ownership.md](tasks/ownership.md) | Active workstreams, owned paths, integrator |
 | [tasks/handoff.md](tasks/handoff.md) | First coding-agent task (SLICE-00) |
 | [tasks/transition-plan.md](tasks/transition-plan.md) | Phased transition from `exam_revision`, gates, rollback |
@@ -115,6 +116,7 @@ entry point.
 | [tasks/slices/2026-11-22-GATE-1-25k-benchmark.md](tasks/slices/2026-11-22-GATE-1-25k-benchmark.md) | Gate 1 offline benchmark evidence |
 | [tasks/slices/2026-11-22-SLICE-06-event-simulator.md](tasks/slices/2026-11-22-SLICE-06-event-simulator.md) | SLICE-06 stochastic simulator evidence |
 | [tasks/slices/2026-11-22-FE-001-four-policy-amendment.md](tasks/slices/2026-11-22-FE-001-four-policy-amendment.md) | FE-001 four-policy amendment and plan |
+| [tasks/slices/2026-11-22-POLICY-01-policy-contract.md](tasks/slices/2026-11-22-POLICY-01-policy-contract.md) | POLICY-01 policy contract evidence |
 
 ## Contracts
 

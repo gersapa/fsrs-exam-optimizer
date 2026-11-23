@@ -7,6 +7,8 @@ Requests for capabilities that are not implemented raise
 
 from __future__ import annotations
 
+from collections.abc import Sequence
+
 from .adapters.fsrs import FsrsCalendar, FsrsMemoryModel
 from .contracts.errors import UnsupportedCapability
 from .contracts.models import (
@@ -15,9 +17,13 @@ from .contracts.models import (
     MemorySnapshot,
     ScheduleResult,
 )
+from .contracts.policy import PolicyComparison, PolicyComparisonOptions
+from .contracts.policy_ids import ALL_POLICIES, PolicyId
 from .evaluation import evaluate_no_extra_reviews
+from .evaluation.policy_comparison import default_evaluators, run_comparison
 from .optimizers import GreedyOptimizer
 from .ports.calendar import CalendarPort
+from .ports.grades import GradeModel
 from .ports.memory import MemoryModel
 from .ports.optimizer import OptimizationContext
 
@@ -79,3 +85,33 @@ def no_extra_reviews(
     """Project every card in scope to the exam instant with no reviews."""
     resolved_memory, _ = _resolve_ports(snapshot, scenario, memory_model, calendar)
     return evaluate_no_extra_reviews(snapshot, scenario, resolved_memory)
+
+
+def compare_policies(
+    snapshot: MemorySnapshot,
+    scenario: ExamScenario,
+    policies: Sequence[str | PolicyId] = ALL_POLICIES,
+    *,
+    options: PolicyComparisonOptions | None = None,
+    memory_model: MemoryModel | None = None,
+    calendar: CalendarPort | None = None,
+    grade_model: GradeModel | None = None,
+) -> PolicyComparison:
+    """Evaluate the requested policies under one snapshot and scenario.
+
+    POLICY-01 registers only ``NO_REVIEWS``. Requesting the other policies fails
+    closed with ``UnsupportedCapability`` until POLICY-02..04 land. Policy
+    selection is an argument rather than an ``ExamScenario`` field (D5), so
+    scenario serialization and legacy run IDs are unchanged.
+    """
+    resolved_memory, resolved_calendar = _resolve_ports(
+        snapshot, scenario, memory_model, calendar
+    )
+    evaluators = default_evaluators(resolved_memory, resolved_calendar)
+    return run_comparison(
+        snapshot,
+        scenario,
+        tuple(policies),
+        evaluators=evaluators,
+        options=options,
+    )

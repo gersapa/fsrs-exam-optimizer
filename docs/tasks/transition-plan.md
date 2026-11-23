@@ -71,6 +71,8 @@ reset-safe history. Evidence: [`slices/`](slices/README.md).
 
 ## Phase 1b — Four-policy framework (ADR-0029)
 
+Execution detail: [`four-policy-implementation-plan.md`](four-policy-implementation-plan.md).
+
 | Slice | Deliverable | Gate |
 |---|---|---|
 | POLICY-01 | Policy IDs, `PolicyComparison`, five deltas, aliases, facade shell | Contract tests; no policy claims |
@@ -78,6 +80,9 @@ reset-safe history. Evidence: [`slices/`](slices/README.md).
 | POLICY-03 | `FSRS_PLUS_OPTIMIZED` residual-capacity composition | Mandatory B reviews never displaced |
 | POLICY-04 | `FULLY_OPTIMIZED` greedy adapter + end-to-end `compare_policies` | All four same snapshot; five deltas |
 | GATE-1B | 25k/10-day four-policy benchmark, paired seeds, uncertainty | Capacity allowed/used reported; D may lose |
+
+**Status 2026-11-22:** POLICY-01 complete (policy IDs, comparison DTOs, five deltas,
+fail-closed facade); POLICY-02 next. No B/C/D policy or cross-policy claim exists yet.
 
 Commands (once the package exists):
 

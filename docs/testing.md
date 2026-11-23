@@ -94,7 +94,7 @@ evidence.
 | G0 | **Partial (SLICE-03).** The synthetic snapshot contract round-trips and a read-only SQLite import proves zero writes. No populated real profile exists; the audit database was 0 bytes. |
 | G1 | **Passed (Gate 1, 2026-11-22).** 4 states × 4 ratings plus adversarial transitions, preview, retrievability, RSD, elapsed, parameter hashes, calendar/DST across six zones, empty step lists, maximum-interval caps, and configuration bounds match 0.4.0; zero-write integration, import boundaries, a provenance-bearing `NO_REVIEWS` result, the ADR-0026 terminal rule for every state, episode-aware attempt budgets, and the original 25k/10-day benchmark are proven. |
 | G2 | **Passed for supported capabilities (SLICE-06).** Forced-path and Hypothesis property tests prove every simulated rating costs one attempt, daily/total caps are never exceeded, blackouts are never reviewed, learning/relearning obligations defer correctly, and forced Again/Good chains behave. Time caps and new-card introduction are refused (`UnsupportedCapability`) rather than approximated. |
-| G3 | **Not started.** Only `NO_REVIEWS` and a greedy `FULLY_OPTIMIZED` prototype exist; `REGULAR_FSRS`, `FSRS_PLUS_OPTIMIZED`, `compare_policies`, and Monte Carlo comparison are pending. |
+| G3 | **Partial (POLICY-01).** Canonical policy IDs/aliases, `PolicyResult`/`PolicyComparison`, five deltas with paired/unpaired uncertainty, and a fail-closed `compare_policies` shell exist; only `NO_REVIEWS` is registered. `REGULAR_FSRS`, `FSRS_PLUS_OPTIMIZED`, `FULLY_OPTIMIZED`, and Monte Carlo comparison remain (POLICY-02..04, SLICE-08). |
 | G4 | **Not started.** No orchestration capabilities. |
 | G5 | **Not started.** No application adapter. |
 
@@ -106,3 +106,4 @@ SLICE-05 evidence: [`tasks/slices/2026-11-22-SLICE-05-budget-accounting.md`](tas
 Gate 1 evidence: [`tasks/slices/2026-11-22-GATE-1-25k-benchmark.md`](tasks/slices/2026-11-22-GATE-1-25k-benchmark.md).
 SLICE-06 evidence: [`tasks/slices/2026-11-22-SLICE-06-event-simulator.md`](tasks/slices/2026-11-22-SLICE-06-event-simulator.md).
 Amendment evidence: [`tasks/slices/2026-11-22-FE-001-four-policy-amendment.md`](tasks/slices/2026-11-22-FE-001-four-policy-amendment.md).
+POLICY-01 evidence: [`tasks/slices/2026-11-22-POLICY-01-policy-contract.md`](tasks/slices/2026-11-22-POLICY-01-policy-contract.md).

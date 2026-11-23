@@ -17,6 +17,11 @@ evaluation framework (`NO_REVIEWS`, `REGULAR_FSRS`, `FSRS_PLUS_OPTIMIZED`,
 the "code gaps" list is retained as the historical audit and its implementation status is
 tracked in [`../tasks/slice-roadmap.md`](../tasks/slice-roadmap.md).
 
+**Pin drift (2026-11-22):** the current `fsrs_cards` checkout is `58336d6`
+(`chore/retire-exam-revision`), not the verified `37ba588`. `exam_revision` and
+`modules/planning` are gone. Findings below remain historical; APP-PIN-01 must re-verify the
+interface map before app adapter work.
+
 The audited workspace's `data/library.sqlite` remains **0 bytes**, so any statistical claims
 about actual review counts or grade distributions remain **UNVERIFIED**. `exam_revision` is
 now out of scope and superseded by this library (ADR-0023).

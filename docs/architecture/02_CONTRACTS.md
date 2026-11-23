@@ -9,9 +9,10 @@
 > schema `0.1.0` (SLICE-03). `BaselineForecast` carries its own schema, deterministic run ID,
 > explicit `baseline`/`denominator` labels, and full engine/model/parameter/snapshot provenance
 > (SLICE-04). `SimulationResult` and the `GradeModel`/`Policy` ports are implemented for
-> single-path simulation (SLICE-06). **ADR-0029 / FE DE ERRATAS 001** mandates the four-policy
-> comparison and `compare_policies`; the policy DTOs below are specified but not implemented.
-> The remaining capabilities (`compare_scenarios`,
+> single-path simulation (SLICE-06). **POLICY-01 (2026-11-22)** implements `PolicyId`, aliases,
+> `PolicyResult`, `PolicyComparison`, the five deltas, and a fail-closed `compare_policies`
+> registering only `NO_REVIEWS`; `POLICY_SCHEMA_VERSION` is `0.2.0`. The B/C/D evaluators are
+> not implemented. The remaining capabilities (`compare_scenarios`,
 > `find_minimum_workload`, `optimize_new_card_allocation`, `rolling_replan`) are not
 > implemented. Field names in code are additive-safe versions of this proposal; JSON Schema
 > files do not exist yet. Current code still exposes the legacy `baseline` field and
@@ -61,9 +62,10 @@ canonical name.
 - `scope`: included/excluded decks/tags/card IDs, eligible states, suspended/buried behavior.
 - `new_card_policy`: `{mode: none|capped|optimizer_decides, maximum_per_day, candidate_pool_ref}`.
 - `objective`: `maximize_expected_recall` initially; `minimize_workload_for_target` handled by orchestrator; optional weights and risk tolerance.
-- `policies`: canonical ordered list for comparison, default all four. Legacy `baseline`
-  (`no_extra_reviews`/`continue_standard_policy`/`supplied_reference_policy`) is accepted as a
-  compatibility alias for a single-policy request.
+- `policies`: **not an `ExamScenario` field (D5 accepted, 2026-11-22).** Policy selection is a
+  `compare_policies` argument, so scenario serialization and legacy run IDs stay unchanged.
+  Legacy `baseline` (`no_extra_reviews`/`continue_standard_policy`/
+  `supplied_reference_policy`) is accepted as a compatibility alias for a single-policy request.
 - `replanning`: `{mode: static|rolling, trigger: review|day|manual, replan_budget}`.
 - `solver_options` via engine-specific namespace; `seed`, simulation count, compute budget and optional deadline.
 
@@ -90,13 +92,13 @@ each listed attempt consumes one unit of the budget.
 
 ## Policy comparison result (ADR-0029)
 
-`compare_policies` returns `PolicyComparison`:
+`compare_policies` returns `PolicyComparison` (`POLICY_SCHEMA_VERSION = "0.2.0"`):
 
 - `schema_version`, `run_id`, `scenario_id`, `snapshot_fingerprint`, shared-conditions
-  fingerprint, seed policy (search seed and evaluation seed separately), timestamps.
-- `policy_results`: one `PolicyResult` per requested `PolicyId`, in canonical order.
-- `comparisons`: `regular_vs_none`, `supplemental_vs_regular`, `optimized_vs_regular`
-  (primary), `optimized_vs_none`, `optimized_vs_supplemental`.
+  fingerprint, seed policy (search seed and evaluation seed separately), evaluation rollout
+  count, pairing method.
+- `policies`: ordered canonical list; `policy_results`: ordered tuple (serialized as a list).
+- `comparisons`: all five names, each a value or `null` when one operand was not requested.
 
 Each `PolicyResult` contains:
 
@@ -106,6 +108,8 @@ Each `PolicyResult` contains:
 - `attempts_used` and `attempts_allowed`; `time_used` and `time_allowed` when a time model
   exists; actual workload is never assumed to equal capacity;
 - optional `daily_schedule` / plan for B, C, and D;
+- `rollout_recalls` when a stochastic evaluator supplies per-rollout values (used for paired
+  comparison uncertainty);
 - provenance: engine/model/grade-model ids and versions, seed(s), parameter hashes.
 
 Each comparison contains the signed difference, its denominator for any relative form, and

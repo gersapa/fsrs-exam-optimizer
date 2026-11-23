@@ -246,9 +246,11 @@ Do not make the optimizer depend on `exam_revision` at any point.
 
 This map was derived from the checked-out repositories on 2026-11-22:
 
-- `fsrs_cards@37ba588`: `apps/api/pyproject.toml` depends on `fsrs-full>=0.4.0` and
+- `fsrs_cards@37ba588` (pinned): `apps/api/pyproject.toml` depends on `fsrs-full>=0.4.0` and
   `exam-revision`; `composition.py` constructs `PyFsrsEngine`; the API imports `fsrs_core`
-  across review, RSD, simulation, and planning-adjacent modules.
+  across review, RSD, simulation, and planning-adjacent modules. **The current checkout is
+  `58336d6` (`chore/retire-exam-revision`), where `exam_revision` and `modules/planning` are
+  removed; APP-PIN-01 must re-verify the mapping before Phase 2. Do not silently re-pin.**
 - `fsrs-full@70d897e` (0.4.0): Python package `fsrs_core`, native module
   `fsrs_core._native`, runtime dependency `tzdata`.
 - This repository has `pyproject.toml` (SLICE-01) declaring `fsrs-full>=0.4.0,<0.5`; the

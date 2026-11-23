@@ -1,10 +1,11 @@
 # FSRS Exam Optimization Library
 
-**Status:** SLICE-01–06 complete; Gate 1 passed for the old two-baseline comparison. **FE DE
-ERRATAS 001 / ADR-0029 is accepted:** the required framework is a four-policy comparison
-(`NO_REVIEWS`, `REGULAR_FSRS`, `FSRS_PLUS_OPTIMIZED`, `FULLY_OPTIMIZED`) with primary metric
-`Δ_optimizer = E_D − E_B`. That framework is documented and planned but **not yet implemented**;
-a four-policy benchmark (`GATE-1B`) is pending.
+**Status:** POLICY-01 complete; SLICE-01–06 and Gate 1 are complete for the old comparison.
+**FE DE ERRATAS 001 / ADR-0029 is accepted:** the required framework is a four-policy
+comparison (`NO_REVIEWS`, `REGULAR_FSRS`, `FSRS_PLUS_OPTIMIZED`, `FULLY_OPTIMIZED`) with primary
+metric `Δ_optimizer = E_D − E_B`. POLICY-01 added the canonical IDs, comparison DTOs, five
+deltas, aliases, and a fail-closed `compare_policies` shell; B/C/D evaluators and the four-policy
+benchmark (`GATE-1B`) are pending.
 
 The existing read-only slice contains neutral contracts with canonical snapshot JSON, the
 `fsrs-core` adapter with hardened parity, a zero-write integration path, the no-review
@@ -15,7 +16,9 @@ A standalone planning library that uses existing FSRS-6 memory state and review 
 
 ## Integration targets
 
-- **Application and data source:** `D:\_Projects\fsrs_cards` (`master` @ `37ba588`).
+- **Application and data source:** `D:\_Projects\fsrs_cards` — pinned `master` @ `37ba588`;
+  current checkout is `58336d6` (`chore/retire-exam-revision`). Re-verification is pending
+  (APP-PIN-01); do not treat the current checkout as verified.
 - **Authoritative FSRS-6 engine:** `D:\_Projects\Kuremo\fsrs-full` (`master` @ `70d897e`, 0.4.0).
 - `exam_revision` is superseded by this library and is not a dependency.
 
@@ -36,7 +39,7 @@ Both siblings are read-only. The library never writes to their data or reimpleme
 CLAUDE.md                    agent operating contract
 pyproject.toml, uv.lock      package manifest and locked environment
 src/fsrs_exam_optimizer/     contracts, ports, domain, adapters, evaluation, optimizers
-tests/                       unit, contract, parity, architecture
+tests/                       unit, contract, parity, architecture, integration, property, performance
 docs/SDLC-GOVERNANCE.md      process authority
 docs/PROJECT-INITIALIZATION-REPORT.md  dated baseline audit
 docs/product/                product brief and requirements

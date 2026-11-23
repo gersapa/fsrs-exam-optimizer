@@ -1,48 +1,48 @@
 {
-  "schema_version": "0.1.0-draft",
+  "schema_version": "0.2.0",
   "run_id": "illustrative-policy-comparison-not-run",
   "scenario_id": "illustrative-25k-10days",
   "snapshot_fingerprint": "illustrative-sha256-not-real",
+  "shared_conditions_fingerprint": "illustrative-shared-conditions-not-real",
   "policies": ["NO_REVIEWS", "REGULAR_FSRS", "FSRS_PLUS_OPTIMIZED", "FULLY_OPTIMIZED"],
-  "seed_policy": {"search_seed": null, "evaluation_seed": null},
-  "policy_results": {
-    "NO_REVIEWS": {
+  "policy_results": [
+    {
+      "policy": "NO_REVIEWS",
       "status": "illustrative",
-      "expected_exam_recall": null,
+      "weighted_recall": null,
       "attempts_used": 0,
       "attempts_allowed": 5000,
-      "uncertainty": null,
-      "daily_schedule": null,
+      "uncertainty": {"method": "none", "sample_count": 0},
       "warnings": ["Schema illustration only; no policy was run."]
     },
-    "REGULAR_FSRS": {
+    {
+      "policy": "REGULAR_FSRS",
       "status": "illustrative",
-      "expected_exam_recall": null,
+      "weighted_recall": null,
       "attempts_used": null,
       "attempts_allowed": 5000,
       "uncertainty": null,
-      "daily_schedule": null,
       "warnings": ["Selection rules must be verified against the application."]
     },
-    "FSRS_PLUS_OPTIMIZED": {
+    {
+      "policy": "FSRS_PLUS_OPTIMIZED",
       "status": "illustrative",
-      "expected_exam_recall": null,
+      "weighted_recall": null,
       "attempts_used": null,
       "attempts_allowed": 5000,
       "uncertainty": null,
-      "daily_schedule": null,
       "warnings": ["Residual capacity only; regular reviews are not displaced."]
     },
-    "FULLY_OPTIMIZED": {
+    {
+      "policy": "FULLY_OPTIMIZED",
       "status": "illustrative",
-      "expected_exam_recall": null,
+      "weighted_recall": null,
       "attempts_used": null,
       "attempts_allowed": 5000,
       "uncertainty": null,
-      "daily_schedule": null,
       "warnings": ["No optimizer was run."]
     }
-  },
+  ],
   "comparisons": {
     "regular_vs_none": null,
     "supplemental_vs_regular": null,
@@ -51,6 +51,10 @@
     "optimized_vs_supplemental": null
   },
   "primary_comparison": "optimized_vs_regular",
+  "search_seed": null,
+  "evaluation_seed": 0,
+  "evaluation_rollouts": 100,
+  "pairing": "paired_index",
   "warnings": [
     "Illustrative shape only. No numeric values are empirical results or benchmark expectations."
   ]
