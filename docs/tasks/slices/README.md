@@ -52,6 +52,7 @@ Slice NN — <name>
 | [2026-11-23-SLICE-08-monte-carlo.md](2026-11-23-SLICE-08-monte-carlo.md) | Complete — bounded Monte Carlo Policy D |
 | [2026-11-23-SLICE-07A-synthetic-calibration.md](2026-11-23-SLICE-07A-synthetic-calibration.md) | Complete — synthetic calibration pipeline validation |
 | [2026-11-23-SLICE-09-orchestration.md](2026-11-23-SLICE-09-orchestration.md) | Complete — scenario comparison, frontier, allocation refusal |
+| [2026-11-23-SLICE-10-rolling-replan.md](2026-11-23-SLICE-10-rolling-replan.md) | Complete — future-only rolling replanning with a progress ledger |
 
 Records dated before FE DE ERRATAS 001 use the legacy baseline names (`NO_EXTRA_REVIEWS`,
 `CONTINUE_STANDARD_POLICY`); they are historical evidence and are not rewritten. The canonical

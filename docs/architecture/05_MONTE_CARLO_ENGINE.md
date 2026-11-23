@@ -87,7 +87,7 @@ With 25k cards, 10 days, and 500 attempts/day, exhaustive action-tree search is 
 - **Phase A:** `NO_REVIEWS`, `REGULAR_FSRS`, due-order and greedy `ΔR / E[cost]` reference policies.
 - **Phase B:** candidate-pruning/shortlisting across RSD, stability, difficulty, immediate benefit, cost, due and diversity; ensure some exploration and avoid permanently hiding cards from search.
 - **Phase C:** receding-horizon rollout/lookahead or policy search over candidate ranking parameters, beam search or cross-entropy search; score policies by matched-seed rollouts. `FULLY_OPTIMIZED` is the carrier of this policy; `FSRS_PLUS_OPTIMIZED` is a composition variant.
-- **Phase D:** replan daily or after reviews; full expensive search offline, cheap incremental decision between full searches.
+- **Phase D:** replan daily or after reviews; full expensive search offline, cheap incremental decision between full searches. **Implemented (SLICE-10):** `rolling_replan` reconciles consumed attempts from a `ProgressLedger`, advances the start instant, and re-evaluates the four policies on only the remaining horizon (ADR-0030).
 
 ### Immediate marginal gain (heuristic only)
 `MG_i(t) = Σ_g P(g|i,t) R_i(T|review at t gives g) − R_i(T|no extra review)`.

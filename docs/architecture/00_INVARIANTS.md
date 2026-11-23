@@ -133,7 +133,7 @@ compare_policies(snapshot, scenario, policies, *, options) -> PolicyComparison
 compare_scenarios(snapshot, scenarios, *, engine_id, options) -> ScenarioComparison
 find_minimum_workload(snapshot, target, search_space, *, engine_id, options) -> WorkloadFrontier
 optimize_new_card_allocation(snapshot, new_card_pool, scenario, *, engine_id, options) -> AllocationResult
-rolling_replan(snapshot, scenario, progress, *, engine_id, options) -> ScheduleResult
+rolling_replan(snapshot, scenario, progress, *, policies, options) -> PolicyComparison
 ```
 
 A new-card allocation request with no candidate pool or first-learning model must return

@@ -9,12 +9,12 @@
 > schema `0.1.0` (SLICE-03). `BaselineForecast` carries its own schema, deterministic run ID,
 > explicit `baseline`/`denominator` labels, and full engine/model/parameter/snapshot provenance
 > (SLICE-04). `SimulationResult` and the `GradeModel`/`Policy` ports are implemented for
-> simulation (SLICE-06). **POLICY-01–04, GATE-1B, SLICE-08, SLICE-07A, and SLICE-09
+> simulation (SLICE-06). **POLICY-01–04, GATE-1B, SLICE-08, SLICE-07A, SLICE-09, and SLICE-10
 > (2026-11-23)** implement policy identity/comparison, all four policies, bounded Monte Carlo
 > Policy D, synthetic calibration DTOs, scenario comparison, and an evaluated workload
 > frontier. The default `compare_policies` returns all four results and five comparisons;
 > `optimize_new_card_allocation` is typed unsupported. `POLICY_SCHEMA_VERSION` is `0.2.0`.
-> Only `rolling_replan` remains unimplemented. Field names in code are additive-safe versions
+> `rolling_replan` returns a policy-aware `PolicyComparison` under ADR-0030. Field names in code are additive-safe versions
 > of this proposal; JSON Schema files do not exist yet. Policy selection remains a
 > `compare_policies` argument; `ExamScenario` retains its legacy optional `baseline` field.
 >
@@ -72,9 +72,32 @@ canonical name.
   Monte Carlo engine records both seeds separately in diagnostics and quality.
 
 ### `ProgressLedger` (rolling replanning)
-- `completed_action_ids` or actual submitted review IDs, `attempts_used_by_study_day`, `seconds_used_by_study_day`, `committed_new_cards_by_day`, `last_real_review_time`, `current_snapshot_fingerprint`, `existing_plan_id`.
+- Implemented fields: `completed_review_ids`, `attempts_used_by_study_day`,
+  `seconds_used_by_study_day`, `committed_new_cards_by_day`, `last_real_review_at`,
+  `current_snapshot_fingerprint`, `existing_plan_id`.
 - Must be sourced from actual review logs or a strongly consistent app ledger; no simulated action increments the real ledger.
-- Idempotent reconciliation: same log ID cannot charge twice; no negative remaining capacities; historical/day locks cannot be modified by optimizing.
+- Idempotent reconciliation: review IDs are canonicalized and must be unique; the same ledger
+  reconciles to the same remaining caps; no negative remaining capacities; historical/day locks
+  cannot be modified by optimizing.
+- `seconds_used_by_study_day` is recorded but does not constrain a plan until ADR-0015 supplies
+  a time model. Committed new cards are recorded with an explicit unsupported warning.
+
+### `rolling_replan` (ADR-0008, ADR-0030)
+`rolling_replan(snapshot, scenario, progress, *, policies=ALL_POLICIES, options=None, ...)`
+returns a `PolicyComparison` for the remaining horizon:
+- rejects a ledger whose `current_snapshot_fingerprint` differs from the supplied snapshot with
+  `StaleSnapshot`;
+- advances `plan_start_at` to the later of the scenario start and `last_real_review_at`;
+- drops elapsed study days and subtracts consumed attempts from remaining daily and total caps,
+  clamping at zero;
+- never replays completed reviews; memory comes from the refreshed snapshot;
+- stamps `run_id` as `replan-<hash>` and folds the ledger fingerprint into the shared-conditions
+  fingerprint;
+- rejects duplicate IDs, usage on a non-effective study day, a review at/after the exam, and
+  time budgets with typed errors.
+
+The application selects the advisory policy and maps its `PolicyResult.daily_schedule` into its
+plan view.
 
 ## Schedule result
 `ScheduleResult` includes:
@@ -143,7 +166,7 @@ compare_policies(snapshot, scenario, policies=ALL_FOUR, *, options=None) -> Poli
 compare_scenarios(snapshot, scenarios, *, optimizer='monte_carlo', options=None) -> ScenarioComparison
 find_minimum_workload(snapshot, target, workload_bounds, *, optimizer='monte_carlo', options=None) -> WorkloadFrontier
 optimize_new_card_allocation(snapshot, candidate_pool, scenario, *, optimizer='monte_carlo', options=None) -> AllocationResult
-rolling_replan(snapshot, scenario, progress, *, optimizer='monte_carlo', options=None) -> ScheduleResult
+rolling_replan(snapshot, scenario, progress, *, policies=ALL_POLICIES, options=None) -> PolicyComparison
 ```
 
 ## Compatibility requirements

@@ -81,10 +81,10 @@ Execution detail: [`four-policy-implementation-plan.md`](four-policy-implementat
 | POLICY-04 | `FULLY_OPTIMIZED` greedy adapter + end-to-end `compare_policies` | All four same snapshot; five deltas |
 | GATE-1B | 25k/10-day four-policy benchmark, paired seeds, uncertainty | Capacity allowed/used reported; D may lose |
 
-**Status 2026-11-23:** POLICY-01..04, GATE-1B, SLICE-08, SLICE-07A, and SLICE-09 complete. All
-four policies and five comparisons are implemented; Policy D is bounded Monte Carlo; synthetic
-calibration, scenario comparison, and an evaluated workload frontier exist. Rolling replanning
-(SLICE-10), real calibration, and app integration remain.
+**Status 2026-11-23:** POLICY-01..04, GATE-1B, SLICE-08, SLICE-07A, SLICE-09, and SLICE-10
+complete. All four policies and five comparisons are implemented; Policy D is bounded Monte
+Carlo; synthetic calibration, scenario comparison, an evaluated workload frontier, and
+future-only rolling replanning exist. Real calibration and app integration remain.
 
 Commands (once the package exists):
 
@@ -142,8 +142,8 @@ unchanged when the flag is off; no stale card is offered; the global budget is e
 ## Phase 5 — Live cutover
 
 1. Replace `PlanningService`'s `exam_revision` planner with the optimizer adapter.
-2. Keep app-owned plan persistence; map `ScheduleResult` into the existing plan view or the
-   app's chosen new schema.
+2. Keep app-owned plan persistence; map the selected policy's `PolicyResult.daily_schedule`
+   from `PolicyComparison` (ADR-0030) into the existing plan view or the app's chosen new schema.
 3. Remove `exam-revision` from `apps/api/pyproject.toml` and `[tool.uv.sources]`.
 4. Remove `exam_revision` imports from `modules/planning/*`, `infrastructure/planning/*`,
    `shared/errors.py`, and `modules/health/api.py`.

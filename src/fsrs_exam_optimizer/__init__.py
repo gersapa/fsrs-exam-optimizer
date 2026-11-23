@@ -13,6 +13,7 @@ from .api import (
     no_extra_reviews,
     optimize_new_card_allocation,
     optimize_schedule,
+    rolling_replan,
 )
 from .behavior import FittedGradeModel, calibrate_grade_model, fit_grade_model
 from .contracts import (
@@ -53,6 +54,7 @@ from .contracts import (
     PolicyUncertainty,
     Predictions,
     PresetConfig,
+    ProgressLedger,
     Rating,
     Replanning,
     ReviewObservation,
@@ -112,6 +114,7 @@ __all__ = [
     "PolicyUncertainty",
     "Predictions",
     "PresetConfig",
+    "ProgressLedger",
     "Rating",
     "Replanning",
     "ReviewObservation",
@@ -138,4 +141,5 @@ __all__ = [
     "normalize_policies",
     "optimize_new_card_allocation",
     "optimize_schedule",
+    "rolling_replan",
 ]

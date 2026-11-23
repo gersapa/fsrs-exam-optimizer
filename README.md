@@ -1,9 +1,10 @@
 # FSRS Exam Optimization Library
 
-**Status:** POLICY-01–04, GATE-1B, SLICE-08, SLICE-07A, and SLICE-09 complete. The four-policy
-framework and five comparisons are implemented; Policy D uses bounded Monte Carlo; synthetic
-calibration, scenario comparison, and an evaluated workload frontier exist. New-card allocation
-is typed unsupported; rolling replanning and real-data calibration remain pending.
+**Status:** POLICY-01–04, GATE-1B, SLICE-08, SLICE-07A, SLICE-09, and SLICE-10 complete. The
+four-policy framework and five comparisons are implemented; Policy D uses bounded Monte Carlo;
+synthetic calibration, scenario comparison, an evaluated workload frontier, and future-only
+rolling replanning exist. New-card allocation is typed unsupported; real-data calibration
+remains pending.
 
 The existing read-only slice contains neutral contracts with canonical snapshot JSON, the
 `fsrs-core` adapter with hardened parity, a zero-write integration path, the no-review

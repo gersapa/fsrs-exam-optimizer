@@ -72,7 +72,7 @@ lose to B or C and that result is valid.
 - Unreviewed cards count and optional prioritization coverage by deck/tag.
 - Frontier plots of budget/time versus expected count and marginal gain for B and D.
 - Comparison of new-card policy alternatives.
-- Future plans conditioned on outcomes; rolling replanning after actual history update.
+- Future plans conditioned on outcomes; rolling replanning after actual history update. `rolling_replan` reconciles actual attempt usage, never rewrites history, and returns all four policies for the remaining horizon (SLICE-10, ADR-0030).
 
 ## Risk-aware alternatives (not default)
 `maximize E[recall] − λ × workload`, maximize lower quantile, or chance constraint `P(total_recalled >= K) ≥ p` require additional semantics, distribution or validation; define separately as future capabilities. Do not covertly substitute a high-retention metric for total recalled-card count.

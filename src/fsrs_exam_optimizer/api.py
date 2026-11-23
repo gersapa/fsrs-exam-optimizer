@@ -20,6 +20,7 @@ from .contracts.models import (
 )
 from .contracts.orchestration import (
     AllocationResult,
+    ProgressLedger,
     ScenarioComparison,
     WorkloadFrontier,
     WorkloadSearchSpace,
@@ -34,6 +35,7 @@ from .optimizers.monte_carlo import MonteCarloOptimizer
 from .orchestration import (
     allocation_unsupported,
     compare_scenario_set,
+    run_rolling_replan,
 )
 from .orchestration import (
     find_minimum_workload as _find_minimum_workload,
@@ -150,6 +152,42 @@ def compare_policies(
         tuple(policies),
         evaluators=evaluators,
         options=options,
+    )
+
+
+def rolling_replan(
+    snapshot: MemorySnapshot,
+    scenario: ExamScenario,
+    progress: ProgressLedger,
+    *,
+    policies: Sequence[str | PolicyId] = ALL_POLICIES,
+    options: PolicyComparisonOptions | None = None,
+    memory_model: MemoryModel | None = None,
+    calendar: CalendarPort | None = None,
+    grade_model: GradeModel | None = None,
+) -> PolicyComparison:
+    """Replan only the remaining horizon after real reviews.
+
+    The supplied snapshot must match ``progress.current_snapshot_fingerprint``;
+    a mismatch raises :class:`StaleSnapshot`. Completed reviews are never
+    replayed, and consumed attempts are subtracted from the remaining budget.
+    Results keep the four-policy comparison shape and carry ledger provenance.
+    """
+    resolved_memory, resolved_calendar = _resolve_ports(
+        snapshot, scenario, memory_model, calendar
+    )
+    resolved_grade = grade_model if grade_model is not None else ProfileGradeModel()
+    evaluators = default_evaluators(
+        resolved_memory, resolved_calendar, resolved_grade
+    )
+    return run_rolling_replan(
+        snapshot,
+        scenario,
+        progress,
+        evaluators=evaluators,
+        policies=policies,
+        options=_orchestration_options(options),
+        calendar=resolved_calendar,
     )
 
 

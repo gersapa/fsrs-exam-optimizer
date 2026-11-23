@@ -42,6 +42,7 @@ from .models import (
 from .orchestration import (
     ORCHESTRATION_SCHEMA_VERSION,
     AllocationResult,
+    ProgressLedger,
     ScenarioComparison,
     WorkloadFrontier,
     WorkloadFrontierPoint,
@@ -102,6 +103,7 @@ __all__ = [
     "PolicyUncertainty",
     "Predictions",
     "PresetConfig",
+    "ProgressLedger",
     "Rating",
     "Replanning",
     "ReviewObservation",

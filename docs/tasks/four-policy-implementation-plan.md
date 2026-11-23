@@ -213,7 +213,16 @@ Implemented 2026-11-23; evidence in
 [`slices/2026-11-23-SLICE-09-orchestration.md`](slices/2026-11-23-SLICE-09-orchestration.md).
 It adds `compare_scenarios`, an ascending evaluated workload grid with `E_D−E_B` as the default
 target, bracket/infeasible reporting, and a typed-unsupported new-card allocation. The frontier
-is an evaluated grid, not a certified minimum. SLICE-10 rolling replanning remains.
+is an evaluated grid, not a certified minimum.
+
+### SLICE-10 — Rolling replanning with progress ledger (COMPLETE)
+
+Implemented 2026-11-23; evidence in
+[`slices/2026-11-23-SLICE-10-rolling-replan.md`](slices/2026-11-23-SLICE-10-rolling-replan.md).
+`ProgressLedger` carries actual review IDs and consumed attempts; `rolling_replan` rejects stale
+snapshots, advances the plan start, subtracts consumed capacity, and evaluates the four policies
+on the remaining horizon. It returns `PolicyComparison` under ADR-0030. Time budgets and
+committed new cards remain explicit unsupported/recorded-only cases.
 
 ## 4. Verification commands
 
@@ -263,7 +272,7 @@ uv run pytest tests/unit/test_monte_carlo.py tests/statistical/test_monte_carlo.
 | 7 | SLICE-07A | POLICY-01 | Synthetic pipeline |
 | 8 | SLICE-07B | F-01, data, ADR-0019/20 | Real calibration/G0 |
 | 9 | SLICE-09 | POLICY-04, GATE-1B | G4 |
-| 10 | SLICE-10 | SLICE-09, app ledger | G4/G5 partial |
+| 10 | SLICE-10 | SLICE-09, app ledger | **Complete** — ADR-0008/0030; policy-aware, future-only, stale-safe |
 | Parallel | App read-only adapter | APP-PIN-01 | Phase 2 / Gate 2 |
 
 Do not start SLICE-08 before GATE-1B. Do not claim a policy advantage before GATE-1B.
@@ -286,9 +295,8 @@ SLICE-07A may run after POLICY-01; SLICE-07B waits for F-01 and data.
 
 ## 7. Immediate next actions
 
-1. Start SLICE-10: `ProgressLedger` and `rolling_replan`, future-only changes and idempotent
-   log-ID reconciliation, policy-aware results.
-2. Run APP-PIN-01 in parallel before any app adapter work.
-3. Keep D1-B (fuller app fidelity) and D3-B (keyed CRN) deferred as documented; revisit only on
+1. SLICE-10 is complete; next, run APP-PIN-01 before any app adapter work.
+2. Keep D1-B (fuller app fidelity) and D3-B (keyed CRN) deferred as documented; revisit only on
    the triggers in §2.1.
-4. SLICE-07B real fit waits for F-01 and a populated read-only DB.
+3. SLICE-07B real fit waits for F-01 and a populated read-only DB.
+4. SLICE-11 remains an optional app adapter and live-mode ADR decision.

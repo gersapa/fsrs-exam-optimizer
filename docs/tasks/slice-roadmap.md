@@ -12,15 +12,16 @@ date: "2026-11-22"
 and requires APP-PIN-01 re-verification before any app adapter work. `fsrs-full` @ `70d897e`
 (0.4.0), both `master`. See [`../PROJECT-INITIALIZATION-REPORT.md`](../PROJECT-INITIALIZATION-REPORT.md).
 
-**Current milestone:** SLICE-10 rolling replanning next; SLICE-09 orchestration is complete.
+**Current milestone:** M5 orchestration is complete through SLICE-10 rolling replanning. Next:
+APP-PIN-01 re-verification before any app adapter work, then SLICE-11 when authorized.
 The detailed plan is [`four-policy-implementation-plan.md`](four-policy-implementation-plan.md).
 Real calibration (SLICE-07B) remains blocked on reset-safe history.
 **Active workstreams:** none.
-**Last evidence:** SLICE-09 orchestration
-([`slices/2026-11-23-SLICE-09-orchestration.md`](slices/2026-11-23-SLICE-09-orchestration.md)):
-444 per-slice/property/statistical tests, 5 performance tests, and 2 GATE-1B tests pass;
-scenario comparison, evaluated workload frontier with `E_D−E_B` default, and typed new-card
-refusal are implemented.
+**Last evidence:** SLICE-10 rolling replanning
+([`slices/2026-11-23-SLICE-10-rolling-replan.md`](slices/2026-11-23-SLICE-10-rolling-replan.md)):
+464 per-slice/property/statistical tests, 5 performance tests, and 2 GATE-1B tests pass;
+`ProgressLedger` reconciliation, future-only caps, stale rejection, and policy-aware rolling
+results are implemented.
 
 ## Milestones
 
@@ -41,7 +42,7 @@ refusal are implemented.
 | Slice | Objective | Requirements / ADRs | Status |
 |---|---|---|---|
 | SLICE-00 | Read-only Phase 0 verification of `fsrs_cards` and `fsrs-full`; confirm audit paths, semantics, and drift | ADR-0023/0027, R-001 | **Complete; re-verified (SLICE-00R)** |
-| APP-PIN-01 | Re-verify the application interface at current `58336d6` (exam_revision retired); correct the pin only with owner approval | ADR-0027/0023 | **Next, parallel** |
+| APP-PIN-01 | Re-verify the application interface at current `58336d6` (exam_revision retired); correct the pin only with owner approval | ADR-0027/0023 | **Next** |
 | SLICE-01 | Read-only vertical slice: package skeleton (`fsrs-full>=0.4.0,<0.5`), DTOs, ports, typed errors, FSRS adapter, no-review evaluator, greedy baseline | REQ-API-001, REQ-MEM-001, REQ-SIM-001, REQ-OBJ-001, ADR-0001/0003/0005/0021/0024/0025/0026/0028 | **Complete** |
 | SLICE-02 | Parity hardening: every state/rating, calendar/DST, empty step lists, maximum interval, and adversarial configs against 0.4.0 | REQ-MEM-001, ADR-0003/0027 | **Complete** |
 | SLICE-03 | Snapshot contract round-trip and the no-write integration test (adapter-level import path) | REQ-SIM-001, NFR-DATA-001 | **Complete** |
@@ -57,7 +58,7 @@ refusal are implemented.
 | SLICE-07A | Synthetic calibration pipeline validation (explicitly not personalized) | REQ-BEH-001, ADR-0019 | **Complete** |
 | SLICE-08 | Monte Carlo policy search for `FULLY_OPTIMIZED`; paired four-policy comparison | ADR-0002, ADR-0018, ADR-0029 | **Complete** |
 | SLICE-09 | Orchestration: scenarios, frontier, allocation, all per policy | REQ-API-002..004, ADR-0029 | **Complete** |
-| SLICE-10 | Rolling replanning with progress ledger | REQ-API-005, ADR-0008 | **Next** |
+| SLICE-10 | Rolling replanning with progress ledger | REQ-API-005, ADR-0008/0030 | **Complete** |
 | SLICE-11 | Optional application adapter and live-mode ADR | ADR-0013 | Future |
 
 ## Transition
@@ -85,7 +86,9 @@ removed at live cutover.
 10. SLICE-08 — **complete**; bounded Monte Carlo Policy D with held-out evaluation.
 11. SLICE-07A — **complete**; synthetic calibration pipeline validation, explicitly not personalized.
 12. SLICE-09 — **complete**; policy-aware scenarios, evaluated frontier, typed allocation refusal.
-13. SLICE-10 — rolling replanning with progress ledger; then SLICE-07B when data allows.
+13. SLICE-10 — **complete**; `ProgressLedger`, future-only reconciliation, stale rejection, and
+    policy-aware rolling results.
+14. APP-PIN-01 — next, before any Phase 2 app adapter work; SLICE-07B when data allows.
 
 In parallel, APP-PIN-01 re-verifies the app at `58336d6` before any Phase 2 adapter work. The
 detailed sequence is in [`four-policy-implementation-plan.md`](four-policy-implementation-plan.md).
@@ -127,6 +130,6 @@ uv run pytest tests/performance -m slow
 uv run pytest tests/performance/test_four_policy_benchmark.py -m gate1b
 ```
 
-Per-slice gate: 444 passed. Performance: 5; GATE-1B: 2. GATE-1B primary (Monte Carlo D) took
+Per-slice gate: 464 passed. Performance: 5; GATE-1B: 2. GATE-1B primary (Monte Carlo D) took
 391.7 s; legacy 207.6 s. Records of completed slices are appended to
 [`slices/`](slices/README.md).

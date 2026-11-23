@@ -32,12 +32,12 @@ Carlo rolling-horizon policy optimizer**; it supplies Policy D.
 
 ## Status and authority
 
-- **POLICY-01–04, GATE-1B, SLICE-08, SLICE-07A, and SLICE-09 are complete (2026-11-23):** all
-  four policies and five comparisons are implemented; Policy D is bounded Monte Carlo; synthetic
-  calibration, scenario comparison, and an evaluated workload frontier exist; new-card
-  allocation is typed unsupported. **444 per-slice/property/statistical tests, 5 performance
-  tests, and 2 GATE-1B tests pass**; ruff and mypy are clean. There is **no CI**, no
-  rolling-replan implementation, and no real-data calibration. See
+- **POLICY-01–04, GATE-1B, SLICE-08, SLICE-07A, SLICE-09, and SLICE-10 are complete
+  (2026-11-23):** all four policies and five comparisons are implemented; Policy D is bounded
+  Monte Carlo; synthetic calibration, scenario comparison, an evaluated workload frontier, and
+  future-only rolling replanning exist; new-card allocation is typed unsupported. **464
+  per-slice/property/statistical tests, 5 performance tests, and 2 GATE-1B tests pass**; ruff
+  and mypy are clean. There is **no CI**, no real-data calibration, and no app adapter. See
   [`docs/tasks/slices/`](docs/tasks/slices/README.md).
 - **SLICE-00 interface verification is complete and re-verified (SLICE-00R, 2026-11-22)** at
   the commits above, including `fsrs-full` 0.4.0. See
@@ -80,9 +80,10 @@ Full text, rationale, and links: [`docs/architecture/00_INVARIANTS.md`](docs/arc
 ## Public capabilities
 
 `optimize_schedule` supports the greedy engine and the bounded `monte_carlo` engine;
-`no_extra_reviews` is the `NO_REVIEWS` evaluator. `compare_policies`, `compare_scenarios`, and
-`find_minimum_workload` are implemented; `optimize_new_card_allocation` returns typed
-unsupported; `rolling_replan` remains a design-level contract.
+`no_extra_reviews` is the `NO_REVIEWS` evaluator. `compare_policies`, `compare_scenarios`,
+`find_minimum_workload`, and `rolling_replan` are implemented; `optimize_new_card_allocation`
+returns typed unsupported. `rolling_replan` accepts a `ProgressLedger` and returns a
+policy-aware `PolicyComparison` for the remaining horizon (ADR-0030).
 `calibrate_grade_model` is available for synthetic validation only.
 **Detail:** [`docs/architecture/02_CONTRACTS.md`](docs/architecture/02_CONTRACTS.md).
 
