@@ -24,6 +24,9 @@ only as provenance.
 | [ADR-0012](0012-scheduling-fuzz.md) | Deterministic fuzz off for comparisons; a labeled sensitivity preview is a future slice | Accepted (2026-11-23) | Reproducible, comparable policy results |
 | [ADR-0017](0017-weighted-objective.md) | Equal weights (`w = 1`) in v0; explicit auditable weights are future work | Accepted (2026-11-23) | No trusted weight source yet |
 | [ADR-0022](0022-exam-time-resolution.md) | Study-day resolution at the exam instant, disclosed in warnings | Accepted (2026-11-23) | Matches the authoritative engine; exact-time work deferred |
+| [ADR-0015](0015-time-budget-admission.md) | Time caps unsupported in v0; the admission feature is deferred for review | Accepted (2026-11-23) | No verified duration model; truthful refusal |
+| [ADR-0016](0016-new-card-model.md) | No new-card introduction in v0; allocation stays typed unsupported | Accepted (2026-11-23) | No pool, first-learning model, or agreed denominator |
+| [ADR-0019](0019-model-pooling-calibration.md) | Generic uncalibrated fallback now; per-user fitting deferred | Accepted (2026-11-23) | No reset-safe populated history; no personal claim |
 
 ## Open decisions to resolve before freezing API v1
 
@@ -32,10 +35,7 @@ only as provenance.
 | [ADR-0011](0011-baseline-definitions.md) | Baseline definitions | Superseded by ADR-0029 |
 | [ADR-0013](0013-live-submission-mode.md) | Real submission mode and budget authority | Open — options proposal added 2026-11-23; decision required |
 | [ADR-0014](0014-replan-cadence.md) | Replan cadence | Open — options proposal added 2026-11-23; decision required |
-| [ADR-0015](0015-time-budget-admission.md) | Time-budget admission | Open — options proposal added 2026-11-23; decision required |
-| [ADR-0016](0016-new-card-model.md) | New-card model and goal denominator | Open — options proposal added 2026-11-23; decision required |
 | [ADR-0018](0018-compute-budget.md) | Compute budget and performance envelope | Open — options proposal added 2026-11-23; decision required |
-| [ADR-0019](0019-model-pooling-calibration.md) | Model pooling, calibration, and default behavior | Open — options proposal added 2026-11-23; decision required |
 | [ADR-0020](0020-validation-strategy.md) | Validation strategy | Open — options proposal added 2026-11-23; decision required |
 
 ## Repository-boundary decisions

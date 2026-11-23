@@ -1,14 +1,27 @@
 ---
 title: "ADR-0019 — Model pooling, calibration, and defaults"
-status: "Open"
+status: "Accepted"
 date: "2026-11-22"
 ---
 
 # ADR-0019 — Model pooling, calibration, and defaults
 
-- **Status:** Open
-- **Date:** 2026-11-22
-- **Proposal added:** 2026-11-23. This is decision material, not an accepted choice.
+- **Status:** Accepted (2026-11-23; Option 1 now, Option 2 deferred)
+- **Proposal added:** 2026-11-23. The decision below is the owner's choice.
+
+## Decision (2026-11-23)
+
+**Option 1 now — keep the generic, explicitly uncalibrated fallback. Option 2 is left for
+future review.**
+
+- `ProfileGradeModel` remains the default. Every stochastic result carries the
+  `uncalibrated_grade_model` warning; synthetic calibration stays labelled synthetic and
+  `personalized=False`; `fit_grade_model(source="real")` keeps refusing.
+- No personalized or high-yield calibration claim is authorized.
+- Per-user fitting (Option 2) is deferred until the reset/sequence defect is fixed, a populated
+  read-only database exists, and a coverage report is available; it would still require the
+  minimum-sample and metric decisions below. Pooled or opt-in cross-user pooling (Options 3/4)
+  is not approved and would need explicit governance.
 
 ## Context
 

@@ -37,12 +37,12 @@ Carlo rolling-horizon policy optimizer**; it supplies Policy D.
   (2026-11-23):** all four policies and five comparisons are implemented; Policy D is bounded
   Monte Carlo; synthetic calibration, scenario comparison, an evaluated workload frontier, and
   future-only rolling replanning and versioned ledger persistence exist; new-card allocation
-  is typed unsupported. **490 per-slice/property/statistical tests and 5 performance tests
+  is typed unsupported. **492 per-slice/property/statistical tests and 5 performance tests
   pass**; the latest GATE-1B re-run passed the legacy case and failed the staggered case's
   600 s wall-clock guard (741.4 s) with identical policy numbers; ruff and mypy are clean. There
   is **no CI**, no real-data calibration, and no live app mode (the app's read-only adapter is
-  committed; SLICE-11 is not started). **ADR-0012 (fuzz), ADR-0017 (weights), and ADR-0022
-  (exam time) are accepted;** ADR-0013/0014/0015/0016/0018/0019/0020 remain open. See
+  committed; SLICE-11 is not started). **ADR-0012, 0015, 0016, 0017, 0019, and 0022 are
+  accepted;** ADR-0013/0014/0018/0020 remain open. See
   [`docs/tasks/slices/`](docs/tasks/slices/README.md).
 - **SLICE-00 interface verification is complete and re-verified (SLICE-00R, 2026-11-22)** at
   the commits above, including `fsrs-full` 0.4.0. See

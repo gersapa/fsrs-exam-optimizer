@@ -1,14 +1,28 @@
 ---
 title: "ADR-0015 — Time-budget admission"
-status: "Open"
+status: "Accepted"
 date: "2026-11-22"
 ---
 
 # ADR-0015 — Time-budget admission
 
-- **Status:** Open
-- **Date:** 2026-11-22
-- **Proposal added:** 2026-11-23. This is decision material, not an accepted choice.
+- **Status:** Accepted (2026-11-23; keep unsupported in v0)
+- **Proposal added:** 2026-11-23. The decision below is the owner's choice.
+
+## Decision (2026-11-23)
+
+**Keep time caps unsupported in v0; revisit the feature later.**
+
+- Attempt-based planning remains the only supported hard budget. A scenario that supplies
+  `daily_time_cap_seconds` or `total_time_cap_seconds` fails closed with
+  `UnsupportedCapability` in every engine and the simulator; it is never silently converted
+  into an attempt-only cap.
+- `ProgressLedger.seconds_used_by_study_day` is recorded but does not constrain a plan and
+  carries an explicit ignored-seconds warning.
+- A future time admission slice is **left for review**. It requires a verified review-duration
+  model, a declared admission rule (recommended: sequential stop-before-next plus a
+  conservative guard), and answers to the decision questions below. No code is authorized
+  until then.
 
 ## Context
 
