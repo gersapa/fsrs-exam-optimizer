@@ -121,6 +121,21 @@ rollout before its next attempt. A hit yields `status=partial`, a declared termi
 reproducible across machines. The deterministic greedy engine reports that a stochastic search
 budget does not apply. Defaults remain `None`, preserving earlier behavior.
 
+### Published starting profiles
+
+`profiles.py` exposes `BATCH_COMPUTE_PROFILE` and `INTERACTIVE_COMPUTE_PROFILE` as **starting
+points, not SLOs**:
+
+| Profile | Rollouts | Work-unit cap | Deadline | Use |
+|---|---|---|---|---|
+| Batch | 5 evaluation, 1 search | none | none | GATE-1B shape; reproducible release evidence |
+| Interactive | 1 evaluation, 1 search | 500 attempts/rollout | 30 s per comparison | App preview; a hit returns a labeled partial result |
+
+They construct `PolicyComparisonOptions`/`OptimizerOptions` directly:
+`BATCH_COMPUTE_PROFILE.comparison_options(evaluation_seed=7)`. Tune the numbers from measured
+envelopes on the target machine; the GATE-1B record is the current batch reference, and the
+interactive values are not yet measured as an SLO.
+
 ## Fuzz, max interval, due handling
 The primary comparison path keeps `fuzz=off`: simulated due dates are deterministic and
 comparable across policies (ADR-0012). A separate, explicitly labeled
