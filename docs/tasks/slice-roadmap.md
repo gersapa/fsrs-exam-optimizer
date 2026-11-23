@@ -7,7 +7,7 @@ date: "2026-11-22"
 
 # Slice roadmap
 
-**Baseline:** repository after SLICE-16 (2026-11-23).
+**Baseline:** repository after SLICE-17 (2026-11-23).
 `fsrs_cards` is pinned at `37ba588`; the current checkout is `7ac9307` (exam_revision retired,
 advisory optimizer integration committed) with one untracked workspace file. APP-PIN-01B
 re-verified the adapter and advisory plan flow, but an app pin correction still requires owner
@@ -22,10 +22,10 @@ workstream). The detailed plan is
 [`four-policy-implementation-plan.md`](four-policy-implementation-plan.md).
 Real calibration (SLICE-07B) remains blocked on reset-safe history.
 **Active workstreams:** none.
-**Last evidence:** SLICE-16
-([`slices/2026-11-23-SLICE-16-compute-profiles.md`](slices/2026-11-23-SLICE-16-compute-profiles.md)):
-batch and interactive compute profiles are published as starting points with tests; 559
-non-performance tests pass.
+**Last evidence:** SLICE-17
+([`slices/2026-11-23-SLICE-17-packaging.md`](slices/2026-11-23-SLICE-17-packaging.md)):
+`uv build` produces a wheel with all modules, `py.typed`, no tests, the 0.4.1 dependency floor,
+and release metadata; 561 non-performance tests pass.
 
 ## Milestones
 
@@ -89,6 +89,7 @@ non-performance tests pass.
 | SIBLING-PIN-01 | Re-pin `fsrs-full` to 0.4.1 (`5e3910e`) and raise the dependency floor | ADR-0031 | **Complete (2026-11-23)** |
 | SLICE-15 | Complete `ExamScenario` serialization and add the JSON round-trip | REQ-REP-001, 02_CONTRACTS | **Complete (2026-11-23)** |
 | SLICE-16 | Publish batch and interactive compute profiles | ADR-0018, NFR-PERF-001 | **Complete (2026-11-23)**; starting points, not SLOs |
+| SLICE-17 | Release packaging: build, wheel contents, metadata, changelog | NFR-MAINT-001 | **Complete (2026-11-23)**; no license declared yet |
 | SIBLING-FUZZ-REQUEST | Request a seedable fuzz draw from `fsrs-full` to unblock the ADR-0012 sensitivity preview | ADR-0012 | **Landed in `fsrs-full` 0.4.1 (`5e3910e`)**; documented pin pending owner approval |
 
 ## Transition
@@ -175,7 +176,7 @@ uv run pytest tests/performance -m slow
 uv run pytest tests/performance/test_four_policy_benchmark.py -m gate1b
 ```
 
-Per-slice gate: 559 passed. Performance: 6 slow. GATE-1B: the one-rollout memory test passed
+Per-slice gate: 561 passed. Performance: 6 slow. GATE-1B: the one-rollout memory test passed
 (55.6 MiB); in the last full re-run the legacy case passed and the staggered case failed its
 600 s wall-clock guard at 741.4 s with identical policy numbers. Historical GATE-1B timing
 remains 391.7 s primary / 207.6 s legacy. Records of completed slices are appended to
