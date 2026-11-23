@@ -27,6 +27,10 @@ superseded** by this library (ADR-0023).
 (0.4.1) under ADR-0031; the 0.4.0 verification statements in this dated report remain
 historical.
 
+**App pin update (2026-11-23):** `fsrs_cards` is now pinned at `master` @ `146c671` under
+ADR-0032 (superseding the `37ba588` row above and the interim `7ac9307` checkout). The
+`37ba588` verification statements in this dated report remain historical.
+
 ## 2. Repository state
 
 The repository contains **documentation, contract illustrations, diagrams, and reference

@@ -244,20 +244,21 @@ Do not make the optimizer depend on `exam_revision` at any point.
 
 ## 13. Verification basis
 
-This map was derived from the checked-out repositories on 2026-11-22:
+This map was derived from the checked-out repositories on 2026-11-22 and updated 2026-11-23:
 
-- `fsrs_cards@37ba588` (pinned): `apps/api/pyproject.toml` depends on `fsrs-full>=0.4.0` and
-  `exam-revision`; `composition.py` constructs `PyFsrsEngine`; the API imports `fsrs_core`
-  across review, RSD, simulation, and planning-adjacent modules. **The current checkout is
-  `7ac9307`, where `exam_revision` and `modules/planning` are
-  removed and the advisory optimizer integration is committed; APP-PIN-01B re-verified it on
-  2026-11-23, but a re-pin requires owner approval. Do not silently re-pin.** Its dependency
-  floor must become `>=0.4.1` when it adopts the fuzz preview.
+- `fsrs_cards@146c671` (current pin, ADR-0032; historically `37ba588` with a `7ac9307`
+  checkout): `apps/api/pyproject.toml` declares `fsrs-exam-optimizer` (editable path in
+  development) and `fsrs-full>=0.4.1,<0.5`; the app's CI pins this library at `4dfc53c`
+  (`FSRS_EXAM_OPTIMIZER_REF`). `exam_revision` and `modules/planning` are removed; the advisory
+  optimizer integration, advisory mode, and explicit optimizer session are committed (schema
+  50). At the historical `37ba588` pin the app depended on `fsrs-full>=0.4.0` and
+  `exam-revision`, and `composition.py` constructed `PyFsrsEngine`; those facts are historical.
 - `fsrs-full@5e3910e` (0.4.1; re-pinned by ADR-0031, superseding `70d897e`/0.4.0): Python
   package `fsrs_core`, native module `fsrs_core._native`, runtime dependency `tzdata`; the
   public engine accepts a seedable `fuzz_draw`.
 - This repository has `pyproject.toml` (SLICE-01) declaring `fsrs-full>=0.4.1,<0.5`; the
   dependency policy above is enforced by that manifest and the import-boundary tests.
 
-No manifests in either sibling reference `fsrs-exam-optimizer` yet; the app-side dependency is
-planned, not present.
+The app now references `fsrs-exam-optimizer` as an editable dependency and pins it in CI at
+`4dfc53c`; `fsrs-full` does not depend on this library. The app-side integration is committed,
+read-only/advisory, and feature-gated; live/plan-aware queue mode (SLICE-11) is not started.

@@ -95,6 +95,7 @@ entry point.
 | [decisions/0029-four-policy-evaluation.md](decisions/0029-four-policy-evaluation.md) | Four-policy evaluation framework (FE DE ERRATAS 001) |
 | [decisions/0030-rolling-replan-policy-aware.md](decisions/0030-rolling-replan-policy-aware.md) | Rolling replanning returns a policy-aware comparison |
 | [decisions/0031-sibling-pins-0-4-1.md](decisions/0031-sibling-pins-0-4-1.md) | Sibling pin updated to `fsrs-full` 0.4.1 |
+| [decisions/0032-app-pin-146c671.md](decisions/0032-app-pin-146c671.md) | App pin corrected to `fsrs_cards` `146c671` |
 | [decisions/_source-12_ADRS_AND_OPEN_DECISIONS.md](decisions/_source-12_ADRS_AND_OPEN_DECISIONS.md) | Provenance copy of the original ADR table (delete after acceptance) |
 
 ## Tasks
@@ -165,6 +166,7 @@ entry point.
 | [tasks/slices/2026-11-23-SLICE-15-scenario-roundtrip.md](tasks/slices/2026-11-23-SLICE-15-scenario-roundtrip.md) | ExamScenario serialization round-trip |
 | [tasks/slices/2026-11-23-SLICE-16-compute-profiles.md](tasks/slices/2026-11-23-SLICE-16-compute-profiles.md) | Batch and interactive compute profiles |
 | [tasks/slices/2026-11-23-SLICE-17-packaging.md](tasks/slices/2026-11-23-SLICE-17-packaging.md) | Release packaging and metadata |
+| [tasks/slices/2026-11-23-APP-PIN-01C-pin-correction.md](tasks/slices/2026-11-23-APP-PIN-01C-pin-correction.md) | App pin corrected to `146c671` |
 
 ## Contracts
 
