@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fsrs-exam-optimizer/contracts/calibration_report-0.1.0.schema.json",
+  "title": "CalibrationReport",
+  "description": "Canonical JSON object emitted by CalibrationReport.to_dict() at calibration schema 0.1.0. Additive fields are allowed.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "schema_version",
+    "label",
+    "source",
+    "personalized",
+    "model_id",
+    "model_version",
+    "artifact_hash",
+    "train_count",
+    "validation_count",
+    "test_count",
+    "validation_log_loss",
+    "validation_brier",
+    "test_log_loss",
+    "test_brier",
+    "bins",
+    "coverage_by_state",
+    "warnings"
+  ],
+  "properties": {
+    "schema_version": { "const": "0.1.0" },
+    "label": {
+      "enum": [
+        "synthetic_calibration",
+        "personalized_calibration",
+        "fallback"
+      ]
+    },
+    "source": { "enum": ["synthetic", "real"] },
+    "personalized": { "type": "boolean" },
+    "model_id": { "type": "string", "minLength": 1 },
+    "model_version": { "type": "string", "minLength": 1 },
+    "artifact_hash": { "type": "string", "minLength": 1 },
+    "train_count": { "type": "integer", "minimum": 0 },
+    "validation_count": { "type": "integer", "minimum": 0 },
+    "test_count": { "type": "integer", "minimum": 0 },
+    "validation_log_loss": { "type": "number", "minimum": 0 },
+    "validation_brier": { "type": "number", "minimum": 0 },
+    "test_log_loss": { "type": "number", "minimum": 0 },
+    "test_brier": { "type": "number", "minimum": 0 },
+    "bins": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/bin" }
+    },
+    "coverage_by_state": {
+      "type": "object",
+      "additionalProperties": { "type": "integer", "minimum": 0 }
+    },
+    "warnings": { "type": "array", "items": { "type": "string" } }
+  },
+  "$defs": {
+    "bin": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "index",
+        "lower",
+        "upper",
+        "count",
+        "mean_predicted",
+        "observed_frequency"
+      ],
+      "properties": {
+        "index": { "type": "integer", "minimum": 0 },
+        "lower": { "type": "number", "minimum": 0, "maximum": 1 },
+        "upper": { "type": "number", "minimum": 0, "maximum": 1 },
+        "count": { "type": "integer", "minimum": 0 },
+        "mean_predicted": { "type": "number", "minimum": 0, "maximum": 1 },
+        "observed_frequency": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fsrs-exam-optimizer/contracts/allocation_result-0.1.0.schema.json",
+  "title": "AllocationResult",
+  "description": "Canonical JSON object emitted by AllocationResult.to_dict() at orchestration schema 0.1.0. Additive fields are allowed.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["schema_version", "status", "reason", "warnings"],
+  "properties": {
+    "schema_version": { "const": "0.1.0" },
+    "status": {
+      "enum": [
+        "feasible",
+        "infeasible",
+        "partial",
+        "unsupported",
+        "stale",
+        "insufficient_data"
+      ]
+    },
+    "reason": { "type": "string", "minLength": 1 },
+    "warnings": { "type": "array", "items": { "type": "string" } }
+  }
+}

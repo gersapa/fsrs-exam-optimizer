@@ -155,6 +155,7 @@ entry point.
 | [tasks/slices/2026-11-23-SLICE-13-f10-observations.md](tasks/slices/2026-11-23-SLICE-13-f10-observations.md) | F-10 observation ordering and reset episodes |
 | [tasks/slices/2026-11-23-SLICE-12B-ledger-schema.md](tasks/slices/2026-11-23-SLICE-12B-ledger-schema.md) | ProgressLedger schema and example |
 | [tasks/slices/2026-11-23-GATE-1B-memory.md](tasks/slices/2026-11-23-GATE-1B-memory.md) | GATE-1B four-policy memory measurement |
+| [tasks/slices/2026-11-23-SLICE-12C-orchestration-schemas.md](tasks/slices/2026-11-23-SLICE-12C-orchestration-schemas.md) | Orchestration and calibration output schemas |
 
 ## Contracts
 
@@ -164,6 +165,10 @@ entry point.
 | [contracts/examples/snapshot.json](contracts/examples/snapshot.json) | Synthetic `MemorySnapshot` |
 | [contracts/examples/baseline_forecast.json](contracts/examples/baseline_forecast.json) | Generated `BaselineForecast` |
 | [contracts/examples/progress_ledger.json](contracts/examples/progress_ledger.json) | Illustrative `ProgressLedger` |
+| [contracts/examples/scenario_comparison.json](contracts/examples/scenario_comparison.json) | Generated `ScenarioComparison` |
+| [contracts/examples/workload_frontier.json](contracts/examples/workload_frontier.json) | Generated `WorkloadFrontier` |
+| [contracts/examples/allocation_result.json](contracts/examples/allocation_result.json) | Generated typed-unsupported `AllocationResult` |
+| [contracts/examples/calibration_report.json](contracts/examples/calibration_report.json) | Generated synthetic `CalibrationReport` |
 | [contracts/examples/policy_comparison.json](contracts/examples/policy_comparison.json) | Generated four-policy comparison |
 | [contracts/examples/scenario.json](contracts/examples/scenario.json) | Generated `ExamScenario` |
 | [contracts/examples/result.json](contracts/examples/result.json) | Generated synthetic `ScheduleResult` |
@@ -172,6 +177,10 @@ entry point.
 | [contracts/schemas/schedule_result.schema.json](contracts/schemas/schedule_result.schema.json) | `ScheduleResult` JSON Schema |
 | [contracts/schemas/baseline_forecast.schema.json](contracts/schemas/baseline_forecast.schema.json) | `BaselineForecast` JSON Schema |
 | [contracts/schemas/progress_ledger.schema.json](contracts/schemas/progress_ledger.schema.json) | `ProgressLedger` JSON Schema |
+| [contracts/schemas/scenario_comparison.schema.json](contracts/schemas/scenario_comparison.schema.json) | `ScenarioComparison` JSON Schema |
+| [contracts/schemas/workload_frontier.schema.json](contracts/schemas/workload_frontier.schema.json) | `WorkloadFrontier` JSON Schema |
+| [contracts/schemas/allocation_result.schema.json](contracts/schemas/allocation_result.schema.json) | `AllocationResult` JSON Schema |
+| [contracts/schemas/calibration_report.schema.json](contracts/schemas/calibration_report.schema.json) | `CalibrationReport` JSON Schema |
 | [contracts/schemas/policy_comparison.schema.json](contracts/schemas/policy_comparison.schema.json) | `PolicyComparison` JSON Schema |
 
 ## Reference

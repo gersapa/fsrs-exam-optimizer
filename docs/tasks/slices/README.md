@@ -78,6 +78,7 @@ Slice NN — <name>
 | [2026-11-23-SLICE-13-f10-observations.md](2026-11-23-SLICE-13-f10-observations.md) | Complete — F-10 canonical ordering and reset-episode segmentation |
 | [2026-11-23-SLICE-12B-ledger-schema.md](2026-11-23-SLICE-12B-ledger-schema.md) | Complete — ProgressLedger schema extends the persisted contract |
 | [2026-11-23-GATE-1B-memory.md](2026-11-23-GATE-1B-memory.md) | Complete — GATE-1B four-policy Python memory measured (55.6 MiB proxy) |
+| [2026-11-23-SLICE-12C-orchestration-schemas.md](2026-11-23-SLICE-12C-orchestration-schemas.md) | Complete — ten public payload schemas frozen |
 | [2026-11-23-APP-PIN-01-reverification.md](2026-11-23-APP-PIN-01-reverification.md) | Complete — app re-verified at `2e86b2c`; re-pin pending owner approval |
 | [2026-11-23-APP-PIN-01A-adapter-reverification.md](2026-11-23-APP-PIN-01A-adapter-reverification.md) | Complete — adapter committed at `b877a99`, Gate 2 tests pass; re-pin pending |
 | [2026-11-23-APP-PIN-01B-advisory-reverification.md](2026-11-23-APP-PIN-01B-advisory-reverification.md) | Complete — advisory integration at `7ac9307`; targeted tests pass; re-pin pending |
