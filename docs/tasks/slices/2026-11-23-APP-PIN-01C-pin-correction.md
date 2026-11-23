@@ -40,6 +40,10 @@ separate correction. This slice performs it under ADR-0032.
 run, a concurrent app workstream began modifying F-01/reset-related source in the sibling
 working tree; those uncommitted changes are outside this evidence and were not tested here.
 
+**Update (2026-11-23, APP-PIN-01D):** those changes landed as `f1d308e` and merged at
+`c3781ed` (app ADR 0180). The pin was corrected again under ADR-0033, and F-01 is resolved
+app-side. This record's evidence remains scoped to `146c671`.
+
 ## 2. Targeted tests executed
 
 ```powershell

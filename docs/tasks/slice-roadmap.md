@@ -7,26 +7,27 @@ date: "2026-11-22"
 
 # Slice roadmap
 
-**Baseline:** repository after APP-PIN-01C, GATE-1B-RELEASE-RUN, SLICE-17, and SLICE-18
+**Baseline:** repository after APP-PIN-01D, GATE-1B-RELEASE-RUN, SLICE-17, and SLICE-18
 (2026-11-23).
-`fsrs_cards` is pinned at `master` @ `146c671` (ADR-0032; clean source except one untracked
+`fsrs_cards` is pinned at `master` @ `c3781ed` (ADR-0033; clean source except one untracked
 workspace file), with the advisory optimizer integration, advisory mode, explicit optimizer
-session (schema 50), and sibling re-pin committed. The app depends on `fsrs-exam-optimizer`
-and `fsrs-full>=0.4.1,<0.5`. **`fsrs-full` is pinned at `5e3910e` (0.4.1)** under ADR-0031;
-the dependency floor is `>=0.4.1,<0.5`, and the fuzz preview is verified against it. Both
-siblings are `master`. See
+session, reset-safe review sequences (F-01), and sibling re-pin committed. The app depends on
+`fsrs-exam-optimizer` and `fsrs-full>=0.4.1,<0.5`. **`fsrs-full` is pinned at `5e3910e`
+(0.4.1)** under ADR-0031; the dependency floor is `>=0.4.1,<0.5`, and the fuzz preview is
+verified against it. Both siblings are `master`. See
 [`../PROJECT-INITIALIZATION-REPORT.md`](../PROJECT-INITIALIZATION-REPORT.md) and
-[`slices/2026-11-23-APP-PIN-01C-pin-correction.md`](slices/2026-11-23-APP-PIN-01C-pin-correction.md).
+[`slices/2026-11-23-APP-PIN-01D-f01-pin-correction.md`](slices/2026-11-23-APP-PIN-01D-f01-pin-correction.md).
 
 **Current milestone:** M5 orchestration and the advisory app integration are complete. Next:
-app-side SLICE-11 live/plan-aware queue mode (gated on F-01 and an app workstream). The
+app-side SLICE-11 live/plan-aware queue mode (gated on an app workstream). The
 detailed plan is
 [`four-policy-implementation-plan.md`](four-policy-implementation-plan.md).
-Real calibration (SLICE-07B) remains blocked on reset-safe history.
+Real calibration (SLICE-07B) remains blocked on a populated reset-safe database.
 **Active workstreams:** none.
-**Last evidence:** APP-PIN-01C
-([`slices/2026-11-23-APP-PIN-01C-pin-correction.md`](slices/2026-11-23-APP-PIN-01C-pin-correction.md)):
-the app pin was corrected to `146c671` and 21 targeted app tests pass.
+**Last evidence:** APP-PIN-01D
+([`slices/2026-11-23-APP-PIN-01D-f01-pin-correction.md`](slices/2026-11-23-APP-PIN-01D-f01-pin-correction.md)):
+the app pin was corrected to `c3781ed`, F-01 is resolved app-side, and 24 targeted app tests
+pass.
 Library evidence: GATE-1B-RELEASE-RUN
 ([`slices/2026-11-23-GATE-1B-release-run.md`](slices/2026-11-23-GATE-1B-release-run.md)):
 all three GATE-1B tests pass (staggered 454.5 s, legacy 190.5 s, memory proxy 55.5 MiB);
@@ -56,7 +57,8 @@ tests pass.
 | APP-PIN-01 | Re-verify the application interface at the current checkout (exam_revision retired) | ADR-0027/0023 | **Verified at `2e86b2c`; historical** |
 | APP-PIN-01A | Re-verify the committed read-only adapter and Gate 2 tests | ADR-0027/0023/0030 | **Verified at `b877a99`; historical** |
 | APP-PIN-01B | Re-verify the committed advisory integration and targeted tests | ADR-0027/0023/0030 | **Verified at `7ac9307`; historical** |
-| APP-PIN-01C | Correct the stale app pin after the app adopted the optimizer and re-pinned siblings | ADR-0027/0031/0032 | **Complete — pin corrected to `146c671` (ADR-0032); 21 targeted tests pass** |
+| APP-PIN-01C | Correct the stale app pin after the app adopted the optimizer and re-pinned siblings | ADR-0027/0031/0032 | **Complete — pin corrected to `146c671` (ADR-0032); historical** |
+| APP-PIN-01D | Correct the pin and F-01 status after the reset-safe sequence fix landed | ADR-0032/0033 | **Complete — pin corrected to `c3781ed` (ADR-0033); F-01 resolved app-side; 24 targeted tests pass** |
 | SLICE-01 | Read-only vertical slice: package skeleton (`fsrs-full>=0.4.0,<0.5`), DTOs, ports, typed errors, FSRS adapter, no-review evaluator, greedy baseline | REQ-API-001, REQ-MEM-001, REQ-SIM-001, REQ-OBJ-001, ADR-0001/0003/0005/0021/0024/0025/0026/0028 | **Complete** |
 | SLICE-02 | Parity hardening: every state/rating, calendar/DST, empty step lists, maximum interval, and adversarial configs against 0.4.0 | REQ-MEM-001, ADR-0003/0027 | **Complete** |
 | SLICE-03 | Snapshot contract round-trip and the no-write integration test (adapter-level import path) | REQ-SIM-001, NFR-DATA-001 | **Complete** |
@@ -86,7 +88,7 @@ tests pass.
 | EVIDENCE-01 | Close F-11 (dual retrievability parity) and measure the Gate-1 25k Python memory envelope | ADR-0003, NFR-PERF-001 | **Complete (2026-11-23)** |
 | SLICE-12 | JSON Schema assets for the four core v1 DTOs; regenerate and validate the contract examples | NFR-MAINT-001, 02_CONTRACTS | **Complete (2026-11-23)** |
 | SLICE-12A | Add the `BaselineForecast` schema and example; complete the public result schemas | NFR-MAINT-001, 02_CONTRACTS | **Complete (2026-11-23)** |
-| SLICE-13 | Canonical observation ordering and reset-episode segmentation (F-10 guardrail) | F-10, ADR-0003, REQ-BEH-001 | **Complete (2026-11-23)**; the app-side F-01 fix remains open |
+| SLICE-13 | Canonical observation ordering and reset-episode segmentation (F-10 guardrail) | F-10, ADR-0003, REQ-BEH-001 | **Complete (2026-11-23)**; app-side F-01 resolved at `c3781ed` |
 | SLICE-12B | Add the `ProgressLedger` schema and example; cover the persisted orchestration contract | NFR-MAINT-001, ADR-0030 | **Complete (2026-11-23)** |
 | GATE-1B-MEMORY | Measure the GATE-1B four-policy Python memory envelope | ADR-0018, NFR-PERF-001 | **Complete (2026-11-23)**; 55.6 MiB one-rollout proxy |
 | SLICE-12C | Schemas for scenario comparison, workload frontier, allocation, and calibration report | NFR-MAINT-001, ADR-0029 | **Complete (2026-11-23)**; ten public payloads covered |
@@ -109,8 +111,8 @@ The app-side migration from `exam_revision` is sequenced in
 advisory preview → live cutover → cleanup. Phase 0 and the original Gate 1 passed; under
 ADR-0029 the old Gate 1 (A vs greedy D) is insufficient, and GATE-1B is required before any
 cross-policy claim. Phase 2 (the app read-only adapter) may start in parallel with POLICY-01;
-it does not change review behavior. F-01 must be fixed before real-history fitting; F-02 is
-removed at live cutover.
+it does not change review behavior. F-01 is fixed app-side at `c3781ed`; real-history fitting
+now waits on a populated reset-safe database. F-02 is removed at live cutover.
 
 ## Handoff order
 
@@ -133,32 +135,32 @@ removed at live cutover.
 15. SLICE-10D — **complete**; explicit `replan_at` keeps a later replan future-only.
 16. APP-PIN-01 — **re-verified at `2e86b2c`**. APP-PIN-01A — **re-verified at `b877a99`**;
     committed adapter, Gate 2 tests pass. APP-PIN-01B — **re-verified at `7ac9307`**.
-    APP-PIN-01C — **pin corrected to `146c671` (ADR-0032)**; advisory mode and explicit
-    optimizer session committed, 21 targeted app tests pass. SLICE-07B waits for data;
-    SLICE-11 waits for the ADR-0013/0014 decisions and an accepted budget/session design.
+    APP-PIN-01C — **pin corrected to `146c671` (ADR-0032)**. APP-PIN-01D — **pin corrected
+    to `c3781ed` (ADR-0033)**; F-01 resolved app-side, 24 targeted app tests pass. SLICE-07B
+    waits for a populated database; SLICE-11 waits for the ADR-0013/0014 decisions and an
+    accepted budget/session design.
 
-In parallel, APP-PIN-01C corrected the app pin to `146c671` after the app adopted this library
-and `fsrs-full` 0.4.1. The detailed sequence is in
+In parallel, APP-PIN-01D corrected the app pin to `c3781ed` after the reset-safe sequence fix
+landed. The detailed sequence is in
 [`four-policy-implementation-plan.md`](four-policy-implementation-plan.md).
 
 Do not implement Monte Carlo before the contract and parity slices pass. Do not claim a
-policy advantage until GATE-1B produces all four results under paired conditions. F-01
-(reset/sequence) and F-02 (`exam_revision` import) must be resolved before any live integration.
+policy advantage until GATE-1B produces all four results under paired conditions. F-01 and F-02
+are resolved at the app pin and no longer block live integration.
 
 ## Deferred prerequisites (decision 2026-11-22)
 
-SLICE-01 may proceed without fixing F-01 or F-02. They are real, but neither blocks read-only
-library work. They are sequenced as follows:
+SLICE-01 could proceed without fixing F-01 or F-02. F-01 was later fixed app-side (ADR-0033)
+and F-02 was retired with `exam_revision`. They were sequenced as follows:
 
 | Finding | Blocks | Not blocked | Required guardrail |
 |---|---|---|---|
-| F-01 reset/sequence collision | Real-history behavior fitting (SLICE-07), read-only profile coverage (G0), live integration | SLICE-01 package, contracts, FSRS adapter, no-review evaluator, greedy baseline | Snapshot adapter must treat a reset (`state=NEW`, `reps=0`, prior logs exist) as an episode boundary; never assume `sequence` is monotonic or unique after reset; order logs by the app's canonical `(review_time, sequence, log_id)`. **Implemented library-side in SLICE-13:** `sort_observations` and `split_reset_episodes`; adapters must use them. Do not train behavior models on post-reset history until the app fix is characterized. |
-| F-02 app `planning` module imports `exam_revision` | Live application integration (SLICE-11) | All offline library work | Do not import or depend on `exam_revision` in this library. Plan an app-side adapter that replaces `PlanningService`'s planner while keeping app-owned plan persistence. |
+| F-01 reset/sequence collision | **Resolved app-side at `c3781ed` (app ADR 0180).** No longer blocks SLICE-07B; a populated read-only database is still required. | SLICE-01 package, contracts, FSRS adapter, no-review evaluator, greedy baseline | Keep the SLICE-13 guardrails for historical observations: treat a reset (`state=NEW`, `reps=0`, prior logs exist) as an episode boundary; never assume `sequence` is monotonic or unique; order logs by `(review_time, sequence, log_id)`. `sort_observations` and `split_reset_episodes` are implemented. |
+| F-02 app `planning` module imports `exam_revision` | **Resolved:** retired at the app pin. | All offline library work | Do not import or depend on `exam_revision` in this library. |
 | F-03 terminal R for NEW cards | SLICE-01 terminal objective | Nothing else | Adopt a default now: NEW cards contribute `0.0` and are reported separately; LEARNING/RELEARNING use the engine `retrievability` from S/D; REVIEW use RSD. See ADR-0026. |
 
-F-01 is an **application defect** and must be fixed or explicitly accepted by the app owner
-before any live optimizer mode ships. It does not change the library's contracts, which are
-already reset-safe if the adapter follows the guardrail above.
+F-01 was an **application defect**; the app owner fixed it at `c3781ed`. The library's
+contracts remain reset-safe if the adapter follows the guardrail above.
 
 ## Open decisions blocking scope
 
@@ -172,7 +174,7 @@ ADR-0016 (no new cards), ADR-0017 (equal weights; explicit weights future), ADR-
 fallback; per-user fitting deferred), ADR-0020 (staged validation evidence), and ADR-0022
 (disclosed study-day exam-time resolution). Deferred follow-ups are tracked as future slices,
 not open decisions. None blocks POLICY-01..04 or the read-only adapter; live SLICE-11 remains
-app-owned and gated on F-01 and an app workstream. The sibling fuzz-draw request landed in
+app-owned and gated on an app workstream. The sibling fuzz-draw request landed in
 `fsrs-full` 0.4.1 (`5e3910e`), now the pinned engine (ADR-0031).
 
 ## Verification baseline

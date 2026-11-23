@@ -27,9 +27,13 @@ superseded** by this library (ADR-0023).
 (0.4.1) under ADR-0031; the 0.4.0 verification statements in this dated report remain
 historical.
 
-**App pin update (2026-11-23):** `fsrs_cards` is now pinned at `master` @ `146c671` under
-ADR-0032 (superseding the `37ba588` row above and the interim `7ac9307` checkout). The
-`37ba588` verification statements in this dated report remain historical.
+**App pin update (2026-11-23):** `fsrs_cards` is now pinned at `master` @ `c3781ed` under
+ADR-0033 (superseding the `37ba588` row above, the interim `7ac9307` checkout, and ADR-0032's
+`146c671`). The `37ba588` verification statements in this dated report remain historical.
+
+**F-01 update (2026-11-23):** the app fixed the reset/sequence collision at `c3781ed` (app ADR
+0180); risk R-011 below is resolved app-side. The library's reset-episode guardrails remain in
+force for historical observations.
 
 ## 2. Repository state
 
@@ -115,7 +119,7 @@ New documents: `docs/README.md`, `docs/PROJECT-INITIALIZATION-REPORT.md`, `docs/
 | R-008 | Contract examples diverge from the normative result schema | 3 | 4 | 12 | Reconcile examples before freezing v1 | Contract test | Owner | Open | Phase 6 |
 | R-009 | New-card allocation invents gains without a first-learning model | 4 | 2 | 8 | Return `unsupported`/`insufficient_data` | Contract test | Owner | Open | Phase 6 |
 | R-010 | Documentation links/indexes drift after reorganization | 2 | 4 | 8 | `docs/README.md` index; future `docs:check` test | Link check | Owner | Open | Each slice |
-| R-011 | Reset sets `reps=0` but keeps logs; the next review reuses `sequence=0` against `UNIQUE(user_id, card_id, sequence)` and may fail. The app now orders logs by `sequence`, so reset also breaks the "latest review" assumption. | 4 | 3 | 12 | Treat reset as an episode break; app owner must add a regression test and choose a sequence policy | F-01 inspection; runtime test pending | Owner/app | Open | Before live integration |
+| R-011 | Reset sets `reps=0` but keeps logs; the next review reuses `sequence=0` against `UNIQUE(user_id, card_id, sequence)` and may fail. The app now orders logs by `sequence`, so reset also breaks the "latest review" assumption. | 4 | 3 | 12 | Treat reset as an episode break; app owner must add a regression test and choose a sequence policy | **Resolved app-side at `c3781ed` (app ADR 0180):** review/reset/review, undo, and reschedule regression tests; library guardrails remain | Owner/app | **Resolved (app-side)** | Closed 2026-11-23 |
 | R-012 | The app `planning` module still imports `exam_revision`; live integration would depend on the superseded planner | 4 | 5 | 20 | Replace/adapt `modules/planning` and keep app-owned plan persistence | Integration test with the new adapter | Owner | Open | Before SLICE-11 |
 | R-013 | Terminal R for NEW cards is undefined in the app RSD path (`None`) while the engine returns `0.0` | 3 | 4 | 12 | Define the rule in an ADR and test it | Terminal-reward test | Owner | Open | SLICE-01 |
 
