@@ -46,11 +46,15 @@ days to the exam with the last 2 unavailable yields 10 allowed days, as configur
 guessed.
 **Detail:** [02_CONTRACTS.md](02_CONTRACTS.md), [07_SCENARIOS_AND_EXAMPLES.md](07_SCENARIOS_AND_EXAMPLES.md).
 
-### INV-6 — Objective is well-defined
-Main objective: `E[sum_i w_i * R_i(T)]`; default weights `w_i = 1`. A no-extra-review baseline
-must be distinguished from continuing the normal application schedule. Report which baseline
-is used; no semantic ambiguity.
-**Detail:** ADR-0004, ADR-0011, [06_ORCHESTRATION_AND_OBJECTIVES.md](06_ORCHESTRATION_AND_OBJECTIVES.md).
+### INV-6 — Objective and four-policy comparison
+Main objective: `E[sum_i w_i * R_i(T)]`; default weights `w_i = 1`. Evaluate four named
+policies under equivalent conditions: `NO_REVIEWS`, `REGULAR_FSRS`, `FSRS_PLUS_OPTIMIZED`,
+`FULLY_OPTIMIZED`. The primary metric is `E_D − E_B` (full optimization versus regular FSRS);
+also report `E_B − E_A`, `E_C − E_B`, `E_D − E_A`, and `E_D − E_C`. `NO_REVIEWS` must never
+mean "continue the regular schedule". `NO_EXTRA_REVIEWS` is a legacy alias of `NO_REVIEWS`;
+`CONTINUE_STANDARD_POLICY` is the legacy label for `REGULAR_FSRS`.
+**Detail:** ADR-0004, ADR-0011 (superseded in part), ADR-0029,
+[06_ORCHESTRATION_AND_OBJECTIVES.md](06_ORCHESTRATION_AND_OBJECTIVES.md).
 
 ### INV-7 — Future grades are uncertain
 Four-grade probabilities are inferred or provisionally modeled from historic logs; they are
@@ -77,10 +81,8 @@ interface, not engine internals.
 **Detail:** ADR-0002, [01_ARCHITECTURE.md](01_ARCHITECTURE.md), [06_ORCHESTRATION_AND_OBJECTIVES.md](06_ORCHESTRATION_AND_OBJECTIVES.md).
 
 ### INV-11 — Reproducible and auditable
-Save an engine ID/version, FSRS parameter hashes, snapshot fingerprint, behavior-model ID,
-seed, scenario, and solver settings with results. Invalidate stale plans after relevant card
-or config changes. Never claim global mathematical optimality from finite Monte Carlo search.
-**Detail:** [02_CONTRACTS.md](02_CONTRACTS.md), ADR-0018.
+Save the policy identifier, engine ID/version, FSRS parameter hashes, snapshot fingerprint, behavior-model ID, seed(s), scenario, and solver settings with results. Record whether a comparison used paired/common random numbers and which seeds were search versus evaluation. Invalidate stale plans after relevant card or config changes. Never claim global mathematical optimality from finite Monte Carlo search.
+**Detail:** [02_CONTRACTS.md](02_CONTRACTS.md), [08_VALIDATION.md](08_VALIDATION.md), ADR-0018, ADR-0029.
 
 ### INV-12 — Conservative claims
 Forecasts are model-based. Distinguish expected gain, confidence intervals for simulation
@@ -121,11 +123,13 @@ fsrs_cards ──► fsrs-exam-optimizer ──► fsrs-full (fsrs_core)
 
 ## 3. Required public capabilities
 
-Design-level names; finalize in an ADR before coding. Contracts, baselines, provenance, and
+Design-level names; policy identifiers and the comparison contract are fixed by ADR-0029, and
+the remaining service names are finalized before coding. Contracts, policies, provenance, and
 errors are versioned.
 
 ```python
 optimize_schedule(snapshot, scenario, *, engine_id, options) -> ScheduleResult
+compare_policies(snapshot, scenario, policies, *, options) -> PolicyComparison
 compare_scenarios(snapshot, scenarios, *, engine_id, options) -> ScenarioComparison
 find_minimum_workload(snapshot, target, search_space, *, engine_id, options) -> WorkloadFrontier
 optimize_new_card_allocation(snapshot, new_card_pool, scenario, *, engine_id, options) -> AllocationResult
@@ -140,11 +144,11 @@ A new-card allocation request with no candidate pool or first-learning model mus
 
 25,000 eligible cards; explicit exam instant 12 calendar days away; 10 study days with the
 final two as blackouts; 500 actual attempts/day (nominal max 5,000); no new cards; equal
-weights; standard FSRS preset. Compare no-extra-review, existing/due policy, lowest exam-RSD,
-greedy marginal gain per expected attempt, and Monte Carlo policy search. Report day-wise
-card IDs/order, planned attempts with uncertainty, expected recall at exam, baseline, delta,
-cards not selected, and warnings.
-**Detail:** [07_SCENARIOS_AND_EXAMPLES.md](07_SCENARIOS_AND_EXAMPLES.md).
+weights; standard FSRS preset; one shared grade model. Compare `NO_REVIEWS`, `REGULAR_FSRS`,
+`FSRS_PLUS_OPTIMIZED`, and `FULLY_OPTIMIZED`, plus lowest-RSD and greedy heuristics where
+useful. Report all five policy differences, primary `E_D − E_B`, day plans, attempts used versus
+allowed, uncertainty, and warnings.
+**Detail:** [07_SCENARIOS_AND_EXAMPLES.md](07_SCENARIOS_AND_EXAMPLES.md), ADR-0029.
 
 ## 5. Minimum acceptance gates
 
@@ -157,8 +161,9 @@ cards not selected, and warnings.
 - Same seed, snapshot, model, engine, and options produce identical output (within documented
   platform tolerance).
 - Card IDs/order are valid and eligible; real feedback invalidates/replans correctly.
-- Basic policies are compared under controlled scenarios; no forced conclusion that Monte
-  Carlo wins.
+- Basic policies are compared under controlled scenarios; all four named policies share one
+  contract and identical conditions; report all five differences including negatives.
+- No forced conclusion that Monte Carlo wins; `FULLY_OPTIMIZED` may lose to `REGULAR_FSRS`.
 - Real-history audit reports coverage/missingness before personalized statistical claims.
 
 **Detail:** [../testing.md](../testing.md), [08_VALIDATION.md](08_VALIDATION.md).

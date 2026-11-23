@@ -12,10 +12,17 @@ date: "2026-11-22"
 | `S`, stability | FSRS latent memory stability; model estimate, not direct biological measurement. |
 | `D`, difficulty | FSRS latent difficulty; influences memory-state updates. |
 | `RSD` | **Recall at Specific Date**: projected recall probability on a specified target (typically exam) assuming no additional review unless the card state was first simulated forward. |
-| Baseline `NO_EXTRA_REVIEWS` | Sum of current-state RSD across eligible cards if no extra reviews are taken before exam. |
-| Baseline `CONTINUE_STANDARD_POLICY` | Predicted recall after normal due-based app scheduling subject to explicitly defined capacity; stochastic, not equivalent to no reviews. |
+| Baseline `NO_EXTRA_REVIEWS` (legacy alias) | Old name for `NO_REVIEWS`; must not mean "continue the regular schedule". |
+| Policy `NO_REVIEWS` (A) | No review attempts during the preparation period; memory decays naturally. Deterministic projection, `E_A`. |
+| Policy `REGULAR_FSRS` (B) | The application's ordinary due/backlog scheduling under the shared constraints; stochastic, `E_B`. The reference for the primary comparison. |
+| Policy `FSRS_PLUS_OPTIMIZED` (C) | Mandatory regular-FSRS reviews first; optimizer reviews only from residual capacity; `E_C`. |
+| Policy `FULLY_OPTIMIZED` (D) | The optimizer controls the whole budget, independent of due priority; `E_D`. |
+| `Δ_optimizer` | Primary metric `E_D − E_B`: incremental expected recall from replacing ordinary FSRS selection. |
+| Policy comparisons | The five signed differences: `E_B−E_A`, `E_C−E_B`, `E_D−E_B`, `E_D−E_A`, `E_D−E_C`, with uncertainty and named denominators. |
+| Policy result | One policy's expected exam recall, uncertainty, attempts/time allowed versus used, optional daily plan, provenance, and warnings. |
+| Capacity allowed / used | The hard maximum from the scenario versus the attempts or time actually simulated; a cap is not a quota. |
 | Expected recalled cards | `sum_i R_i(T)` for a fixed terminal card-state scenario; outer average across simulated futures for uncertain reviews. |
-| Marginal gain (one review) | Model-estimated change in exam RSD relative to the defined no-extra-review trajectory, averaged over possible immediate review grades. This may omit downstream opportunities. |
+| Marginal gain (one review) | Model-estimated change in exam RSD relative to the `NO_REVIEWS` trajectory, averaged over possible immediate review grades. This may omit downstream opportunities. |
 | Full-horizon marginal value | Change in expected final objective after considering all future feasible actions and their opportunity costs. |
 | Attempt | One actual submitted rating for a card; includes NEW, LEARNING, REVIEW, RELEARNING. Viewing/editing alone is not an attempt. |
 | Daily cap | Hard upper bound on realized attempts (and/or duration) within the configured study day. Not a quota. |

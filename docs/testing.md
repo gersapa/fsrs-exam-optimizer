@@ -34,12 +34,15 @@ repository's test layout and gates.
 - Snapshots and input DTOs are unchanged after optimization; no database writes.
 - The same seed, snapshot, model, engine, and options produce equivalent output.
 - Plan card IDs are in scope and eligible; suspended/deleted cards are excluded by default.
-- Empty capacity yields an empty plan and the correct no-extra-review forecast.
+- Empty capacity yields an empty plan and the correct `NO_REVIEWS` projection.
 - A missing new-card pool or first-learning model returns `unsupported`/`insufficient_data`.
 - Contract tests pass unchanged with two different `ScheduleOptimizer` implementations.
 - Real feedback (an actual rating or changed snapshot) invalidates or replans correctly.
 - Basic policies are compared under controlled scenarios; no forced conclusion that Monte
   Carlo wins.
+- All four policies (`NO_REVIEWS`, `REGULAR_FSRS`, `FSRS_PLUS_OPTIMIZED`,
+  `FULLY_OPTIMIZED`) share one snapshot, model, calendar, and caps; all five differences are
+  computed, primary `E_D − E_B`; negative results are valid.
 - A real-history audit reports coverage and missingness before any personalized statistical
   claim.
 
@@ -50,9 +53,9 @@ estimated policy mean, the predictive interval for a future realized outcome, an
 sensitivity. A trajectory percentile band is not a confidence interval for the mean. Policy
 comparisons use paired held-out evaluation draws with separate search and evaluation seeds.
 
-## Local gates (planned)
+## Local gates
 
-No implementation exists yet. When the package is created, the gate is:
+SLICE-01 created the package. The gate is:
 
 ```powershell
 uv sync
@@ -60,12 +63,15 @@ uv run ruff check .
 uv run mypy src
 uv run pytest tests/unit tests/contract -q
 uv run pytest tests/parity -q
+uv run pytest tests/integration -q
+uv run pytest tests/performance -m slow -q
 uv run pytest tests/property -q
 uv run pytest tests/statistical -q
 ```
 
-The full baseline runs at integration, nightly, and release; per-slice workstreams run the
-affected subsets (scoped verification, see `tasks/ownership.md`).
+`tests/statistical` does not exist yet. The performance suite is marked `slow` and runs at
+Gate 1 and release; per-slice workstreams run the affected subsets (scoped verification, see
+`tasks/ownership.md`).
 
 ## Release gates
 
@@ -85,5 +91,18 @@ evidence.
 
 | Gate | Status |
 |---|---|
-| G0 | **Not started.** No populated profile has been profiled; audit database was empty. |
-| G1–G5 | **Not started.** No implementation exists. |
+| G0 | **Partial (SLICE-03).** The synthetic snapshot contract round-trips and a read-only SQLite import proves zero writes. No populated real profile exists; the audit database was 0 bytes. |
+| G1 | **Passed (Gate 1, 2026-11-22).** 4 states × 4 ratings plus adversarial transitions, preview, retrievability, RSD, elapsed, parameter hashes, calendar/DST across six zones, empty step lists, maximum-interval caps, and configuration bounds match 0.4.0; zero-write integration, import boundaries, a provenance-bearing `NO_REVIEWS` result, the ADR-0026 terminal rule for every state, episode-aware attempt budgets, and the original 25k/10-day benchmark are proven. |
+| G2 | **Passed for supported capabilities (SLICE-06).** Forced-path and Hypothesis property tests prove every simulated rating costs one attempt, daily/total caps are never exceeded, blackouts are never reviewed, learning/relearning obligations defer correctly, and forced Again/Good chains behave. Time caps and new-card introduction are refused (`UnsupportedCapability`) rather than approximated. |
+| G3 | **Not started.** Only `NO_REVIEWS` and a greedy `FULLY_OPTIMIZED` prototype exist; `REGULAR_FSRS`, `FSRS_PLUS_OPTIMIZED`, `compare_policies`, and Monte Carlo comparison are pending. |
+| G4 | **Not started.** No orchestration capabilities. |
+| G5 | **Not started.** No application adapter. |
+
+SLICE-01 evidence: [`tasks/slices/2026-11-22-SLICE-01-readonly-vertical-slice.md`](tasks/slices/2026-11-22-SLICE-01-readonly-vertical-slice.md).
+SLICE-02 evidence: [`tasks/slices/2026-11-22-SLICE-02-parity-hardening.md`](tasks/slices/2026-11-22-SLICE-02-parity-hardening.md).
+SLICE-03 evidence: [`tasks/slices/2026-11-22-SLICE-03-snapshot-contract.md`](tasks/slices/2026-11-22-SLICE-03-snapshot-contract.md).
+SLICE-04 evidence: [`tasks/slices/2026-11-22-SLICE-04-baseline-result.md`](tasks/slices/2026-11-22-SLICE-04-baseline-result.md).
+SLICE-05 evidence: [`tasks/slices/2026-11-22-SLICE-05-budget-accounting.md`](tasks/slices/2026-11-22-SLICE-05-budget-accounting.md).
+Gate 1 evidence: [`tasks/slices/2026-11-22-GATE-1-25k-benchmark.md`](tasks/slices/2026-11-22-GATE-1-25k-benchmark.md).
+SLICE-06 evidence: [`tasks/slices/2026-11-22-SLICE-06-event-simulator.md`](tasks/slices/2026-11-22-SLICE-06-event-simulator.md).
+Amendment evidence: [`tasks/slices/2026-11-22-FE-001-four-policy-amendment.md`](tasks/slices/2026-11-22-FE-001-four-policy-amendment.md).

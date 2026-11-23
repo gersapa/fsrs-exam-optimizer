@@ -92,6 +92,7 @@ entry point.
 | [decisions/0026-terminal-recall-rule.md](decisions/0026-terminal-recall-rule.md) | Terminal recall for NEW, LEARNING, and REVIEW states |
 | [decisions/0027-sibling-pins-0-4-0.md](decisions/0027-sibling-pins-0-4-0.md) | Sibling pins updated to `fsrs-full` 0.4.0 |
 | [decisions/0028-dependency-topology.md](decisions/0028-dependency-topology.md) | Dependency topology and the shared `fsrs-full` diamond |
+| [decisions/0029-four-policy-evaluation.md](decisions/0029-four-policy-evaluation.md) | Four-policy evaluation framework (FE DE ERRATAS 001) |
 | [decisions/_source-12_ADRS_AND_OPEN_DECISIONS.md](decisions/_source-12_ADRS_AND_OPEN_DECISIONS.md) | Provenance copy of the original ADR table (delete after acceptance) |
 
 ## Tasks
@@ -101,17 +102,27 @@ entry point.
 | [tasks/slice-roadmap.md](tasks/slice-roadmap.md) | Milestones, slice table, handoff order, baseline |
 | [tasks/ownership.md](tasks/ownership.md) | Active workstreams, owned paths, integrator |
 | [tasks/handoff.md](tasks/handoff.md) | First coding-agent task (SLICE-00) |
-| [tasks/transition-plan.md](tasks/transition-plan.md) | Phased transition from `exam_revision`, lockstep gates, rollback |
-| [tasks/transition-plan-app-side.md](tasks/transition-plan-app-side.md) | App-side companion for `fsrs_cards/docs/tasks/transition-plan.md` |
+| [tasks/transition-plan.md](tasks/transition-plan.md) | Phased transition from `exam_revision`, gates, rollback |
 | [tasks/slices/README.md](tasks/slices/README.md) | Append-only slice-record template and log |
 | [tasks/slices/2026-11-22-SLICE-00-verification.md](tasks/slices/2026-11-22-SLICE-00-verification.md) | Phase 0 verification evidence and first-slice plan |
 | [tasks/slices/2026-11-22-SLICE-00R-reverification.md](tasks/slices/2026-11-22-SLICE-00R-reverification.md) | Re-verification at `fsrs-full` 0.4.0 |
+| [tasks/slices/2026-11-22-TRANSITION-P0-gate0.md](tasks/slices/2026-11-22-TRANSITION-P0-gate0.md) | Transition Phase 0 / Gate 0 decisions |
+| [tasks/slices/2026-11-22-SLICE-01-readonly-vertical-slice.md](tasks/slices/2026-11-22-SLICE-01-readonly-vertical-slice.md) | SLICE-01 implementation evidence |
+| [tasks/slices/2026-11-22-SLICE-02-parity-hardening.md](tasks/slices/2026-11-22-SLICE-02-parity-hardening.md) | SLICE-02 parity evidence |
+| [tasks/slices/2026-11-22-SLICE-03-snapshot-contract.md](tasks/slices/2026-11-22-SLICE-03-snapshot-contract.md) | SLICE-03 snapshot and no-write evidence |
+| [tasks/slices/2026-11-22-SLICE-04-baseline-result.md](tasks/slices/2026-11-22-SLICE-04-baseline-result.md) | SLICE-04 baseline provenance and terminal rule |
+| [tasks/slices/2026-11-22-SLICE-05-budget-accounting.md](tasks/slices/2026-11-22-SLICE-05-budget-accounting.md) | SLICE-05 episode-aware budget accounting |
+| [tasks/slices/2026-11-22-GATE-1-25k-benchmark.md](tasks/slices/2026-11-22-GATE-1-25k-benchmark.md) | Gate 1 offline benchmark evidence |
+| [tasks/slices/2026-11-22-SLICE-06-event-simulator.md](tasks/slices/2026-11-22-SLICE-06-event-simulator.md) | SLICE-06 stochastic simulator evidence |
+| [tasks/slices/2026-11-22-FE-001-four-policy-amendment.md](tasks/slices/2026-11-22-FE-001-four-policy-amendment.md) | FE-001 four-policy amendment and plan |
 
 ## Contracts
 
 | Document | Purpose |
 |---|---|
 | [contracts/README.md](contracts/README.md) | Contract-asset rules and status |
+| [contracts/examples/snapshot.json](contracts/examples/snapshot.json) | Synthetic `MemorySnapshot` |
+| [contracts/examples/policy_comparison.json](contracts/examples/policy_comparison.json) | Illustrative four-policy comparison |
 | [contracts/examples/scenario.json](contracts/examples/scenario.json) | Illustrative `ExamScenario` |
 | [contracts/examples/result.json](contracts/examples/result.json) | Illustrative (incomplete) `ScheduleResult` |
 

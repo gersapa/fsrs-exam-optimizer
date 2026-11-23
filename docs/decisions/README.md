@@ -26,7 +26,7 @@ only as provenance.
 
 | ID | Decision | Status |
 |---|---|---|
-| [ADR-0011](0011-baseline-definitions.md) | Baseline definitions | Proposed |
+| [ADR-0011](0011-baseline-definitions.md) | Baseline definitions | Superseded by ADR-0029 |
 | [ADR-0012](0012-scheduling-fuzz.md) | Scheduling fuzz | Open |
 | [ADR-0013](0013-live-submission-mode.md) | Real submission mode and budget authority | Open (blocks live integration only) |
 | [ADR-0014](0014-replan-cadence.md) | Replan cadence | Open |
@@ -36,19 +36,20 @@ only as provenance.
 | [ADR-0018](0018-compute-budget.md) | Compute budget and performance envelope | Open |
 | [ADR-0019](0019-model-pooling-calibration.md) | Model pooling, calibration, and default behavior | Open |
 | [ADR-0020](0020-validation-strategy.md) | Validation strategy | Open |
-| [ADR-0021](0021-package-placement.md) | Package placement, language, and distribution | Proposed |
 | [ADR-0022](0022-exam-time-resolution.md) | Time resolution at the exam instant | Open |
 
 ## Repository-boundary decisions
 
 | ID | Decision | Status |
 |---|---|---|
+| [ADR-0021](0021-package-placement.md) | Package placement, name (`fsrs-exam-optimizer` / `fsrs_exam_optimizer`), and version | Accepted |
 | [ADR-0023](0023-local-sibling-integration.md) | Integrate with local `fsrs_cards` and `fsrs-full`; supersede `exam_revision` | Accepted |
-| [ADR-0024](0024-reuse-fsrs-primitives.md) | Reuse `fsrs_core` behavior and planning primitives | Proposed |
-| [ADR-0025](0025-snapshot-read-model.md) | Snapshot extraction read model (`browser_cards` + `cards`/`presets`) | Proposed |
-| [ADR-0026](0026-terminal-recall-rule.md) | Terminal recall for NEW, LEARNING, and REVIEW states | Proposed |
+| [ADR-0024](0024-reuse-fsrs-primitives.md) | Reuse `fsrs_core` behavior and planning primitives | Accepted |
+| [ADR-0025](0025-snapshot-read-model.md) | Snapshot extraction read model (`browser_cards` + `cards`/`presets`) | Accepted |
+| [ADR-0026](0026-terminal-recall-rule.md) | Terminal recall for NEW, LEARNING, and REVIEW states | Accepted |
 | [ADR-0027](0027-sibling-pins-0-4-0.md) | Sibling pins updated to `fsrs-full` 0.4.0 | Accepted |
 | [ADR-0028](0028-dependency-topology.md) | Dependency topology and the shared `fsrs-full` diamond | Accepted |
+| [ADR-0029](0029-four-policy-evaluation.md) | Four-policy evaluation framework (`NO_REVIEWS`, `REGULAR_FSRS`, `FSRS_PLUS_OPTIMIZED`, `FULLY_OPTIMIZED`); primary `E_D − E_B` | Accepted |
 
 > **Current pins:** ADR-0027 supersedes the pin values quoted in ADR-0003 and ADR-0023. Those
 > records remain historical; use `fsrs_cards@37ba588` and `fsrs-full@70d897e` (0.4.0).

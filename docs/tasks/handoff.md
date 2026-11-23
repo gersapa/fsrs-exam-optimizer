@@ -1,11 +1,15 @@
 ---
 title: "First coding-agent handoff"
-summary: "Read-only Phase 0 alignment task; no implementation."
-status: "Open"
+summary: "Historical read-only Phase 0 alignment task; superseded by the slice roadmap."
+status: "Closed (historical)"
 date: "2026-11-22"
 ---
 
 # First coding-agent handoff: specification alignment, no implementation
+
+> **Historical record.** SLICE-00 completed this handoff and SLICE-01–06 followed. Current
+> work, including the four-policy amendment (ADR-0029), is tracked in
+> [`slice-roadmap.md`](slice-roadmap.md).
 
 Use this as the initial task for SLICE-00. The integration targets are fixed:
 

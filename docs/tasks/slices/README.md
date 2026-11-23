@@ -35,3 +35,16 @@ Slice NN — <name>
 |---|---|
 | [2026-11-22-SLICE-00-verification.md](2026-11-22-SLICE-00-verification.md) | Complete — read-only interface verification |
 | [2026-11-22-SLICE-00R-reverification.md](2026-11-22-SLICE-00R-reverification.md) | Complete — re-verification at `fsrs-full` 0.4.0 |
+| [2026-11-22-TRANSITION-P0-gate0.md](2026-11-22-TRANSITION-P0-gate0.md) | Complete — transition Phase 0 / Gate 0 decisions |
+| [2026-11-22-SLICE-01-readonly-vertical-slice.md](2026-11-22-SLICE-01-readonly-vertical-slice.md) | Complete — package, contracts, FSRS adapter, baseline, greedy |
+| [2026-11-22-SLICE-02-parity-hardening.md](2026-11-22-SLICE-02-parity-hardening.md) | Complete — calendar/DST, adversarial transition, config parity |
+| [2026-11-22-SLICE-03-snapshot-contract.md](2026-11-22-SLICE-03-snapshot-contract.md) | Complete — snapshot round-trip and zero-write integration |
+| [2026-11-22-SLICE-04-baseline-result.md](2026-11-22-SLICE-04-baseline-result.md) | Complete — baseline provenance, labels, terminal rule |
+| [2026-11-22-SLICE-05-budget-accounting.md](2026-11-22-SLICE-05-budget-accounting.md) | Complete — episode-aware attempt budgets |
+| [2026-11-22-GATE-1-25k-benchmark.md](2026-11-22-GATE-1-25k-benchmark.md) | Passed — offline 25k/10-day benchmark |
+| [2026-11-22-SLICE-06-event-simulator.md](2026-11-22-SLICE-06-event-simulator.md) | Complete — stochastic event simulator and property tests |
+| [2026-11-22-FE-001-four-policy-amendment.md](2026-11-22-FE-001-four-policy-amendment.md) | Documented — four-policy specification amendment; implementation pending |
+
+Records dated before FE DE ERRATAS 001 use the legacy baseline names (`NO_EXTRA_REVIEWS`,
+`CONTINUE_STANDARD_POLICY`); they are historical evidence and are not rewritten. The canonical
+names are defined in [ADR-0029](../../decisions/0029-four-policy-evaluation.md).

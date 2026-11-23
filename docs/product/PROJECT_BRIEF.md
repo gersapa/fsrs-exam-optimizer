@@ -20,6 +20,11 @@ Choose a sequence of eligible card-review actions and optional new learning to m
 **model-predicted expected recall at a specified exam instant**, respecting all configured
 calendar and workload constraints.
 
+The library evaluates that objective under four first-class policies (ADR-0029):
+`NO_REVIEWS`, `REGULAR_FSRS`, `FSRS_PLUS_OPTIMIZED`, and `FULLY_OPTIMIZED`. The primary
+decision metric is `Δ_optimizer = E_D − E_B`, the incremental value of replacing ordinary FSRS
+selection with optimization.
+
 For eligible cards `I`, terminal time `T`, weights `w_i` (default 1), simulator state `X`,
 and decision policy `π`:
 
@@ -47,6 +52,9 @@ and decision policy `π`:
 
 ## Four user workflows
 
+0. **Policy comparison:** evaluate `NO_REVIEWS`, `REGULAR_FSRS`, `FSRS_PLUS_OPTIMIZED`, and
+   `FULLY_OPTIMIZED` on the same snapshot/calendar/caps/model; report all five differences and
+   uncertainty, primary `E_D − E_B`.
 1. **Forward scheduling:** given 10 allowed days × 500 attempts/day, return the best found
    day-by-day sequence, remaining capacity, forecast, and tradeoffs.
 2. **Inverse workload:** for a user-defined benefit target (+X expected recalled cards or
@@ -70,7 +78,12 @@ and decision policy `π`:
 | REQ-SIM-001 | Read-only event simulation | Zero writes; immutable inputs |
 | REQ-BUD-001 | Hard all-attempt budgets (daily, total, optional time) | No simulated day exceeds any cap |
 | REQ-CAL-001 | Study-day, blackout, DST, and exam-instant rules | No actions on blackout days or at/after exam |
-| REQ-OBJ-001 | Objective and explicit baselines | Baseline named in every result |
+| REQ-OBJ-001 | Objective and four explicit policies | All five comparisons; primary `E_D − E_B`; negative results reported |
+| REQ-API-006 | `compare_policies(snapshot, scenario, policies, *, options) -> PolicyComparison` | Same snapshot/caps/model/seed policy for every policy |
+| REQ-POL-001 | `NO_REVIEWS` deterministic projection | Equals no-intervening-review terminal recall |
+| REQ-POL-002 | `REGULAR_FSRS` ordinary due-selection policy | Selection rules verified or deviations documented; all attempts counted |
+| REQ-POL-003 | `FSRS_PLUS_OPTIMIZED` residual-capacity supplementation | Regular reviews are never displaced by default |
+| REQ-POL-004 | `FULLY_OPTIMIZED` independent selection | May ignore due priority; respects the same hard constraints |
 | REQ-BEH-001 | State-aware grade and relearning probabilities | Normalized distributions; documented fallback |
 | REQ-REP-001 | Reproducibility and provenance | Same seed/config → identical output; provenance fields present |
 | NFR-PERF-001 | 25k cards × 10 days within declared compute budget | Benchmark with runtime and memory |
@@ -82,10 +95,11 @@ and decision policy `π`:
 
 | ID | Gap |
 |---|---|
-| G-001 | No implementation, tests, package manifest, or CI exists yet. |
+| G-001 | SLICE-01–06 implement A and a greedy D prototype; `REGULAR_FSRS`, `FSRS_PLUS_OPTIMIZED`, and `compare_policies` are not implemented (POLICY-01..04). |
 | G-002 | Real-profile review coverage is unverified (audit database was empty). |
-| G-003 | Conditional grade model, all-attempt capacity model, simulator, and optimizer are absent. |
-| G-004 | Requirement IDs were backfilled on 2026-11-22; traceability to tests is pending implementation. |
+| G-003 | Calibrated grade model and Monte Carlo search are absent; the event simulator and fallback grade model exist. |
+| G-004 | Requirement IDs were backfilled on 2026-11-22; traceability to tests is partial. |
+| G-005 | Gate 1 passed only for A vs greedy D; GATE-1B four-policy benchmark is pending. |
 
 ## Classification of variables
 
@@ -131,8 +145,8 @@ validation distinct.
 
 ## Success
 
-The same public contract runs multiple scheduling engines; a stable read-only workload can
-schedule 25k cards across a 10-day horizon; daily hard caps include relearning; planned
-schedules remain feasible after simulated failures; the library answers different user
-questions; benchmarks show policy differences under matched assumptions; and integration
-leaves normal `fsrs_cards` review behavior unchanged when optimizer mode is off.
+The same public contract runs all four named policies and multiple scheduling engines; a stable
+read-only workload can schedule 25k cards across a 10-day horizon; daily hard caps include
+relearning; planned schedules remain feasible after simulated failures; the library reports all
+five policy differences with the primary `E_D − E_B`; and integration leaves normal
+`fsrs_cards` review behavior unchanged when optimizer mode is off.

@@ -4,6 +4,21 @@
 - **Stochastic simulator:** Given a current cloned state, a policy, and random draws, runs allowed days forward using real FSRS transitions and a behavior model. Produces terminal exam recall and realized attempt/time costs.
 - **Policy optimizer:** Searches/chooses a policy or next action that performs well under simulated uncertain futures. Monte Carlo sampling alone does not determine an optimal schedule.
 
+## Four policies behind one simulator (ADR-0029)
+
+The simulator is shared by every stochastic policy; it does not contain policy-specific memory
+logic.
+
+| Policy | Simulator role |
+|---|---|
+| `NO_REVIEWS` | Not simulated; deterministic no-review projection |
+| `REGULAR_FSRS` | Simulates the ordinary due/backlog selection adapter |
+| `FSRS_PLUS_OPTIMIZED` | Simulates mandatory regular reviews first, then residual-capacity optimizer extras |
+| `FULLY_OPTIMIZED` | Simulates the optimizer's whole-budget selection (greedy first, Monte Carlo next) |
+
+Policy D's primary comparison is against `REGULAR_FSRS` (`E_D − E_B`), not against no reviews.
+Policy A is retained for the total-benefit view.
+
 ## Formal decision process
 At decision time `t`, the full state includes all eligible cards' `(S,D,state,step,due,last_review,preset)`, remaining allowed calendar dates, daily/total attempts and time budgets, pending learning/relearning events, candidate new cards, and current completed real reviews.
 
@@ -54,9 +69,9 @@ Pseudocode intentionally omits implementation details like tie-breaks and same-d
 
 ## Candidate selection and practical tractability
 With 25k cards, 10 days, and 500 attempts/day, exhaustive action-tree search is impossible. Recommended staged approach:
-- **Phase A:** lowest-RSD, due-order and greedy one-step `ΔR / E[cost]` baselines.
+- **Phase A:** `NO_REVIEWS`, `REGULAR_FSRS`, due-order and greedy `ΔR / E[cost]` reference policies.
 - **Phase B:** candidate-pruning/shortlisting across RSD, stability, difficulty, immediate benefit, cost, due and diversity; ensure some exploration and avoid permanently hiding cards from search.
-- **Phase C:** receding-horizon rollout/lookahead or policy search over candidate ranking parameters, beam search or cross-entropy search; score policies by matched-seed rollouts.
+- **Phase C:** receding-horizon rollout/lookahead or policy search over candidate ranking parameters, beam search or cross-entropy search; score policies by matched-seed rollouts. `FULLY_OPTIMIZED` is the carrier of this policy; `FSRS_PLUS_OPTIMIZED` is a composition variant.
 - **Phase D:** replan daily or after reviews; full expensive search offline, cheap incremental decision between full searches.
 
 ### Immediate marginal gain (heuristic only)
@@ -66,8 +81,8 @@ These exclude many downstream opportunity costs unless rolled out. Use for candi
 
 ## Fair policy comparisons
 - Simulate policies from the **same input snapshot**, model version, available dates, budgets and weights.
+- Required set: `NO_REVIEWS`, `REGULAR_FSRS`, `FSRS_PLUS_OPTIMIZED`, `FULLY_OPTIMIZED`; lowest-RSD and greedy heuristics are additional diagnostics. Report all five comparisons and the primary `E_D − E_B`.
 - Use paired/common random-number strategies where they genuinely align stochastic events (e.g., keyed per-card event draws); do not assume a naïve RNG sequence produces meaningful pairing when policies review different cards/orders.
-- Include no-extra-review, current/standard due-based policy, lowest-RSD, greedy marginal gain per expected attempt, and the MC policy.
 - Avoid tuning and evaluating the chosen policy on the same random trajectories: separate search seeds from held-out evaluation seeds, and report both.
 - Add confidence intervals for **paired differences**, not just each policy mean.
 - An MC policy may lose; report that honestly.

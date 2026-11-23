@@ -18,6 +18,13 @@ The exact adapter must implement the app's elapsed study-day and same-day conven
 ### RSD
 `RSD_i(T) = R_i(T | present state, **no intervening additional reviews**)` for a review-eligible card. This is a baseline prediction only. When simulating planned reviews, update the cloned card state after each outcome and calculate terminal `R_i(T)` from that state.
 
+### One review-outcome model for every policy
+`NO_REVIEWS`, `REGULAR_FSRS`, `FSRS_PLUS_OPTIMIZED`, and `FULLY_OPTIMIZED` must share one
+grade/relearning model, one set of FSRS parameters, and one terminal-recall rule. Changing the
+behavior model between policies invalidates the comparison. If only the generic fallback model
+is available, every stochastic comparison carries the `uncalibrated` warning. Policy A is
+deterministic; B, C, and D are sampled.
+
 ### No-new-card assumption
 A NEW card may have null S/D. Its first exposure must use the engine's NEW transition with a simulated first rating and subsequent learning-step review cost. Without a supplied candidate pool + new-card behavior model, return unsupported for questions about how many new cards to add.
 

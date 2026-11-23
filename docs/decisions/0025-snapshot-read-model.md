@@ -1,12 +1,12 @@
 ---
 title: "ADR-0025 — Snapshot extraction read model"
-status: "Proposed"
+status: "Accepted"
 date: "2026-11-22"
 ---
 
 # ADR-0025 — Snapshot extraction read model
 
-- **Status:** Proposed
+- **Status:** Accepted (owner approval, 2026-11-22)
 - **Date:** 2026-11-22
 
 ## Context

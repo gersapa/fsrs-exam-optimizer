@@ -12,7 +12,7 @@ flowchart LR
   L --> F
   L --> E{{ScheduleOptimizer interface}}
   E --> MC[Monte Carlo rolling-horizon engine]
-  E --> H[Greedy marginal-gain baseline]
+  E --> H[Greedy Policy-D prototype]
   E --> O[Future DP/search/RL engine]
   L --> P[Daily plan / frontier / forecasts]
   P --> UI[App planner and review UI]
@@ -35,6 +35,24 @@ The authoritative topology, version policy, and import rules are in
 7. **Main app** owns user auth, card content, DB, real review submission, plan persistence if desired, and interactive presentation of **exactly one active card**.
 8. **Engine** (`fsrs-full`) is upstream of both the app and the optimizer. The app imports it directly for review submission, RSD, and forecasting; the optimizer imports it through adapters. Neither reimplements it.
 
+## Four-policy evaluation layer (ADR-0029)
+
+The comparison framework sits above the same memory model and simulator; it does not add a
+second FSRS implementation.
+
+| Policy | Implementation shape |
+|---|---|
+| `NO_REVIEWS` (A) | Deterministic terminal projection from the current snapshot; no simulator |
+| `REGULAR_FSRS` (B) | Due/backlog selection adapter driven through the event simulator |
+| `FSRS_PLUS_OPTIMIZED` (C) | Composite policy: mandatory B reviews first, optimizer extras from residual capacity |
+| `FULLY_OPTIMIZED` (D) | Replaceable optimizer engine (greedy initially, Monte Carlo next) selecting across the whole budget |
+
+`compare_policies` orchestrates all four from one immutable snapshot, scenario, grade model,
+and seed policy, and reports `policy_results` plus the five differences. The primary metric is
+`E_D − E_B`. Policy B must mirror the app's ordinary selection rules or document every
+deviation; a due-order heuristic is not automatically an exact regular-FSRS reproduction.
+Policy C must not displace mandatory B reviews in its default form.
+
 ## Proposed package layout (to be created during implementation)
 ```text
 fsrs_exam_optimizer/
@@ -43,10 +61,11 @@ fsrs_exam_optimizer/
   contracts/             # versioned DTOs, errors, validation
   ports/                 # ScheduleOptimizer, MemoryModel, GradeModel, CostModel
   domain/                # calendar, budgets, objective, snapshots
+  policies/              # NO_REVIEWS evaluator, REGULAR_FSRS, FSRS_PLUS_OPTIMIZED
   behavior/              # fitting and calibrated model artifacts
   simulation/            # pure event loop, sampling, terminal reward
   optimizers/
-    greedy.py            # reproducible baseline
+    greedy.py            # reproducible Policy-D prototype
     monte_carlo.py       # v1 policy search
   orchestration/
     planning.py
@@ -54,7 +73,7 @@ fsrs_exam_optimizer/
     inverse_workload.py
     new_card_allocation.py
     replanning.py
-  evaluation/            # baselines, paired trials, backtests, metrics
+  evaluation/            # policy evaluators, paired trials, backtests, metrics
   tests/
 apps/fsrs_cards_adapters/ # app-owned, NOT imported from library
 ```
@@ -63,9 +82,9 @@ This is a proposed, not existing, file tree; actual repository placement needs a
 ## Flow 1: One-time offline plan
 1. App authenticates and selects scope; exports card states, historical summaries/raw allowed logs, matching presets and StudyCalendar settings in chunks.
 2. App builds snapshot/version fingerprint; library validates reference integrity and parameters.
-3. Library calculates no-extra-review RSD baseline; behavior and cost models provide stochastic future outcomes.
-4. Selected engine searches feasible policies and simulates sample paths, respecting all caps and blackout days.
-5. Orchestrator returns card recommendations by day and priority, expected count, baseline, marginal gains, costs, uncertainty, warnings, and run metadata.
+3. Library calculates the `NO_REVIEWS` projection; behavior and cost models provide stochastic future outcomes for B, C, and D.
+4. The selected engine or policy searches feasible actions and simulates sample paths, respecting all caps and blackout days.
+5. Orchestrator returns per-policy results, all five comparisons, card recommendations by day and priority, marginal gains, costs, uncertainty, warnings, and run metadata.
 6. App may persist a *plan* or show a preview; library does not persist the plan or submit reviews.
 
 ## Flow 2: One actual review and rolling replan
@@ -105,6 +124,7 @@ FSRS maths (see ADR-0024). The application has a read-only scoped forecast servi
 - Separate algorithm-specific `EngineOptions` from public objective, calendar and constraints.
 - Engines can decline an unsupported feature with typed `UnsupportedCapability`, not silently ignore it.
 - Same result fields and plan semantics for greedy and MC; rich diagnostics live in an optional `engine_diagnostics` extension.
+- Policy identities (`NO_REVIEWS`, `REGULAR_FSRS`, `FSRS_PLUS_OPTIMIZED`, `FULLY_OPTIMIZED`) are part of the contract; orchestration selects policies by identifier and never branches on engine class.
 - Verify swapping via contract tests and an engine registry/factory. Never make orchestration branch on class name.
 
 ## State, events and failure boundaries
@@ -115,4 +135,4 @@ FSRS maths (see ADR-0024). The application has a read-only scoped forecast servi
 - Plan might become stale after review, preset edit, new card, reset, suspension, tag/scope change, or changed availability.
 
 ## Diagrams
-See [`diagrams/system_architecture.mmd`](diagrams/system_architecture.mmd) and [`diagrams/rolling_horizon_sequence.mmd`](diagrams/rolling_horizon_sequence.mmd) for editable representations; [`../reference/architecture-infographic.png`](../reference/architecture-infographic.png) is the previously produced visual orientation, **not** an authoritative field specification.
+See [`diagrams/system_architecture.mmd`](diagrams/system_architecture.mmd) and [`diagrams/rolling_horizon_sequence.mmd`](diagrams/rolling_horizon_sequence.mmd) for editable representations; the Mermaid source now includes the four-policy layer (ADR-0029). [`../reference/architecture-infographic.png`](../reference/architecture-infographic.png) is the previously produced visual orientation, **predates FE DE ERRATAS 001, is not authoritative, and requires regeneration** before being presented as current.

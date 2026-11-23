@@ -324,21 +324,21 @@ Review cadence: evidence per slice, an audit per milestone, and periodic depende
 |---|---|
 | A — Audit | **Complete (documentation baseline).** `docs/PROJECT-INITIALIZATION-REPORT.md` records the 2026-11-22 state. |
 | B — Structure | **Complete.** This document, the document index, ADR register, roadmap, and ownership register define the process. |
-| C — Specify | **In progress.** Contract proposals exist; requirement IDs and traceability are being added; open ADRs remain. |
-| D — Plan | **Seeded.** SLICE-00 is complete; SLICE-01 is ready for owner approval. |
-| E — Validate | **Phase 0 verified and re-verified.** Sibling interfaces and DTO mapping confirmed 2026-11-22, including `fsrs-full` 0.4.0. No implementation or CI exists yet. |
-| F — Execute | **Blocked until SLICE-01 is approved.** Do not implement optimizers before the contract and parity slices pass. |
+| C — Specify | **In progress.** Contracts v0 are implemented for A and the simulator; `PolicyComparison` and `compare_policies` (ADR-0029) are specified; open ADRs remain. |
+| D — Plan | **Seeded.** SLICE-00 and Gates 0/1 are complete; POLICY-01..04 and GATE-1B are planned. |
+| E — Validate | **Phase 0 verified and re-verified.** Sibling interfaces and DTO mapping confirmed 2026-11-22, including `fsrs-full` 0.4.0. SLICE-01–06 pass; there is no CI. |
+| F — Execute | **Active.** Foundations, parity, snapshot/no-write, baseline, budgets, simulator complete; four-policy framework (ADR-0029) is next. Do not claim policy superiority before GATE-1B. |
 
 ## Appendix A — Verification commands
 
-No implementation exists yet, so the canonical commands are provisional. When the package is created, record the exact commands here and in `CLAUDE.md`:
+The package exists; there is no CI. Canonical commands:
 
 ```powershell
 uv sync
-uv run pytest tests/unit tests/contract -q
-uv run pytest tests/parity -q
 uv run ruff check .
 uv run mypy src
+uv run pytest tests/unit tests/contract tests/parity tests/architecture tests/integration tests/property
+uv run pytest tests/performance -m slow
 ```
 
 ## Appendix B — Slice template

@@ -11,6 +11,12 @@ by small offsets (see SLICE-00R §6). One additional defect was confirmed by ins
 review reuses `sequence=0` against a unique constraint. See finding F-01 in
 [`../tasks/slices/2026-11-22-SLICE-00R-reverification.md`](../tasks/slices/2026-11-22-SLICE-00R-reverification.md).
 
+**Specification amendment (2026-11-22):** FE DE ERRATAS 001 / ADR-0029 adds the four-policy
+evaluation framework (`NO_REVIEWS`, `REGULAR_FSRS`, `FSRS_PLUS_OPTIMIZED`,
+`FULLY_OPTIMIZED`) with primary metric `E_D − E_B`. It does not change the audit findings below;
+the "code gaps" list is retained as the historical audit and its implementation status is
+tracked in [`../tasks/slice-roadmap.md`](../tasks/slice-roadmap.md).
+
 The audited workspace's `data/library.sqlite` remains **0 bytes**, so any statistical claims
 about actual review counts or grade distributions remain **UNVERIFIED**. `exam_revision` is
 now out of scope and superseded by this library (ADR-0023).
