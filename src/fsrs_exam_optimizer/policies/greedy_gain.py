@@ -16,7 +16,7 @@ from ..contracts.models import (
     MemorySnapshot,
     Rating,
 )
-from ..domain import card_after, terminal_recall
+from ..domain import card_after, card_weight, terminal_recall
 from ..ports.memory import MemoryModel
 from ..ports.policy import PolicyContext
 
@@ -79,6 +79,10 @@ class GreedyGainPolicy:
             card = candidate.card
             if card is None:
                 continue
+            weight = card_weight(card, self._scenario)
+            if weight <= 0.0:
+                # Selectable but outside the objective: never spend an attempt.
+                continue
             preset = self._snapshot.presets[card.preset_id]
             before = terminal_recall(
                 card, self._scenario.exam_at, preset, self._memory
@@ -92,7 +96,7 @@ class GreedyGainPolicy:
                 preset,
                 self._memory,
             )
-            gain = after - before
+            gain = (after - before) * weight
             if gain > 0.0 or not self._config.require_positive_gain:
                 stability = card.stability if card.stability is not None else 0.0
                 scored.append((gain, before, stability, card.card_id))

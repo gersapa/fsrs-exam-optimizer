@@ -7,7 +7,7 @@ date: "2026-11-22"
 
 # Slice roadmap
 
-**Baseline:** repository after SLICE-10D and the open-decision proposals.
+**Baseline:** repository after ADR-DECISIONS-01 (2026-11-23).
 `fsrs_cards` is pinned at `37ba588`; the current checkout is `7ac9307` (exam_revision retired,
 advisory optimizer integration committed) with one untracked workspace file. APP-PIN-01B
 re-verified the adapter and advisory plan flow, but a pin correction still requires owner
@@ -20,11 +20,13 @@ owner decisions on ADR-0013/0014 (and the remaining open ADRs), an approved re-p
 live/plan-aware queue mode. The detailed plan is
 [`four-policy-implementation-plan.md`](four-policy-implementation-plan.md).
 Real calibration (SLICE-07B) remains blocked on reset-safe history.
-**Active workstreams:** none.
-**Last evidence:** APP-PIN-01B advisory re-verification
-([`slices/2026-11-23-APP-PIN-01B-advisory-reverification.md`](slices/2026-11-23-APP-PIN-01B-advisory-reverification.md)):
-the app is at `7ac9307`; 7 targeted adapter/advisory-plan tests pass; the peer reports 1251
-backend tests. The library suite remains at 483 passing tests.
+**Active workstreams:** ADR decisions (owner review, one at a time).
+**Last evidence:** ADR-DECISIONS-01
+([`slices/2026-11-23-ADR-DECISIONS-01-truth-pass.md`](slices/2026-11-23-ADR-DECISIONS-01-truth-pass.md)):
+ADR-0017 now has a proposal; weighted selection now honors zero-weight exclusion and weighted
+ranking; 487 non-performance tests and 5 performance tests pass. The GATE-1B re-run reproduced
+the recorded policy deltas but the staggered case exceeded its 600 s wall-clock guard (741.4 s
+vs 600 s); the legacy case passed. APP-PIN-01B remains the latest app re-verification.
 
 ## Milestones
 
@@ -69,6 +71,7 @@ backend tests. The library suite remains at 483 passing tests.
 | SLICE-10C | Version/dependency/docs-index invariants | NFR-MAINT-001 | **Complete** |
 | SLICE-10D | Explicit `replan_at` future-only guard | REQ-API-005, ADR-0008/0030 | **Complete** |
 | SLICE-11 | Optional application adapter and live-mode ADR | ADR-0013 | Future |
+| ADR-DECISIONS-01 | Reconcile stale status lines, add the ADR-0017 proposal, and enforce weighted objective selection | ADR-0017, REQ-OBJ-001 | **Complete (2026-11-23)**; ADR decisions 0012–0022 still pending |
 
 ## Transition
 
@@ -139,7 +142,9 @@ remains open. ADR-0016 now has a new-card/denominator proposal but remains open.
 has a compute-budget proposal but remains open. ADR-0019 now has a calibration/pooling proposal
 but remains open. ADR-0022 now has an exam-time resolution proposal but remains open. ADR-0012
 now has a fuzz proposal; deterministic-off remains the default. ADR-0020 now has a validation
-strategy proposal but remains open. None blocks POLICY-01..04 or the read-only adapter; ADR-0015
+strategy proposal but remains open. ADR-0017 now has a weighted-objective proposal
+(`w = 1` default, explicit caller weights as the recommended future option) but remains open.
+None blocks POLICY-01..04 or the read-only adapter; ADR-0015
 and ADR-0016 block time-cap and new-card policy variants respectively.
 
 ## Verification baseline
@@ -153,6 +158,7 @@ uv run pytest tests/performance -m slow
 uv run pytest tests/performance/test_four_policy_benchmark.py -m gate1b
 ```
 
-Per-slice gate: 483 passed. Performance: 5; GATE-1B: 2. GATE-1B primary (Monte Carlo D) took
-391.7 s; legacy 207.6 s. Records of completed slices are appended to
-[`slices/`](slices/README.md).
+Per-slice gate: 487 passed. Performance: 5. GATE-1B: 1 passed, 1 failed on the staggered
+case's 600 s wall-clock guard (741.4 s) with policy numbers identical to the recorded run;
+the legacy case passed in 219.1 s. Historical GATE-1B timing remains 391.7 s primary / 207.6 s
+legacy. Records of completed slices are appended to [`slices/`](slices/README.md).

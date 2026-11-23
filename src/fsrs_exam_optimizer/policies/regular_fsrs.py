@@ -33,8 +33,13 @@ class RegularFsrsPolicy:
     def choose(self, context: PolicyContext) -> str | None:
         if context.study_day != self._study_day:
             self._study_day = context.study_day
+            # An explicit zero weight is outside the objective even if the card
+            # is due; the caller's eligibility set already excludes it in the
+            # simulator, and this guard keeps direct policy use honest.
             self._queue = tuple(
-                candidate.card_id for candidate in context.view.due_candidates
+                candidate.card_id
+                for candidate in context.view.due_candidates
+                if candidate.weight is None or candidate.weight > 0.0
             )
             self._position = 0
         while self._position < len(self._queue):

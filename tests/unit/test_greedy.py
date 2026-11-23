@@ -118,6 +118,52 @@ def test_new_cards_are_never_scheduled(memory_model: FsrsMemoryModel) -> None:
     assert result.predictions.unlearned_cards == 1
 
 
+def test_zero_weight_cards_never_consume_attempts(
+    memory_model: FsrsMemoryModel,
+) -> None:
+    zero_id = "00000009-0000-4000-8000-000000000009"
+    snapshot = make_snapshot(
+        (
+            make_review_card(SUBJECT_ID),
+            make_review_card(zero_id, weight=0.0),
+        )
+    )
+    result = optimize_schedule(
+        snapshot,
+        make_scenario(daily_attempt_cap=1, total_attempt_cap=1),
+        memory_model=memory_model,
+    )
+    scheduled = [
+        action.card_id for day in result.daily_plan for action in day.planned_actions
+    ]
+    assert scheduled == [SUBJECT_ID]
+    assert result.diagnostics["out_of_objective_cards"] == 1
+
+
+def test_higher_objective_weight_ranks_first(
+    memory_model: FsrsMemoryModel,
+) -> None:
+    low_id = "00000010-0000-4000-8000-000000000010"
+    high_id = "00000011-0000-4000-8000-000000000011"
+    snapshot = make_snapshot(
+        (
+            make_review_card(low_id, weight=1.0),
+            make_review_card(high_id, weight=3.0),
+        )
+    )
+    scenario = make_scenario(
+        allowed_study_dates=(ALLOWED_DATES[-1],),
+        blackout_dates=(),
+        daily_attempt_cap=1,
+        total_attempt_cap=1,
+    )
+    result = optimize_schedule(snapshot, scenario, memory_model=memory_model)
+    scheduled = [
+        action.card_id for day in result.daily_plan for action in day.planned_actions
+    ]
+    assert scheduled == [high_id]
+
+
 def test_learning_episode_consumes_its_follow_up_attempts(
     memory_model: FsrsMemoryModel,
 ) -> None:

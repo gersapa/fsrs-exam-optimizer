@@ -1,8 +1,9 @@
 """Stable public facade for the v0.1 contract.
 
-Only the greedy baseline and the no-extra-review evaluator exist in SLICE-01.
-Requests for capabilities that are not implemented raise
-:class:`UnsupportedCapability`; they are never silently ignored.
+All four policies, the greedy and bounded Monte Carlo engines, scenario
+comparison, inverse workload, and rolling replanning are implemented. Requests
+for capabilities that are not implemented raise :class:`UnsupportedCapability`;
+they are never silently ignored.
 """
 
 from __future__ import annotations
@@ -135,10 +136,9 @@ def compare_policies(
 ) -> PolicyComparison:
     """Evaluate the requested policies under one snapshot and scenario.
 
-    POLICY-01 registers only ``NO_REVIEWS``. Requesting the other policies fails
-    closed with ``UnsupportedCapability`` until POLICY-02..04 land. Policy
-    selection is an argument rather than an ``ExamScenario`` field (D5), so
-    scenario serialization and legacy run IDs are unchanged.
+    Policy selection is an argument rather than an ``ExamScenario`` field (D5), so
+    scenario serialization and legacy run IDs are unchanged. All four policies
+    share one snapshot, calendar, caps, grade model, and terminal-recall rule.
     """
     resolved_memory, resolved_calendar = _resolve_ports(
         snapshot, scenario, memory_model, calendar

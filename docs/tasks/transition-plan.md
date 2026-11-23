@@ -198,14 +198,23 @@ library's contracts. Use the ownership register.
    ADR-0021 accepted with the package identity.
 2. ~~Create the library package, DTOs, ports, FSRS adapter, no-review evaluator, greedy
    baseline, simulator.~~ Done through SLICE-06.
-3. Accept FE DE ERRATAS 001 / ADR-0029 and reconcile docs/plan (this amendment).
-4. Implement POLICY-01..04: policy IDs, comparison DTOs and deltas, `REGULAR_FSRS`,
-   `FSRS_PLUS_OPTIMIZED`, `FULLY_OPTIMIZED` greedy adapter, `compare_policies`.
-5. Run GATE-1B four-policy benchmark; no cross-policy claim before it.
-6. In parallel, add the app adapter behind a flag; do not change the review path.
-7. Fix or characterize F-01 before any real-history behavior fit.
-8. Build a synthetic 25k snapshot fixture shared by both repositories.
-9. Start shadow mode only after Gate 2 and GATE-1B pass.
+3. ~~Accept FE DE ERRATAS 001 / ADR-0029 and reconcile docs/plan (this amendment).~~ Done
+   2026-11-22; ADR-0029 is accepted and the four policies are implemented.
+4. ~~Implement POLICY-01..04: policy IDs, comparison DTOs and deltas, `REGULAR_FSRS`,
+   `FSRS_PLUS_OPTIMIZED`, `FULLY_OPTIMIZED` greedy adapter, `compare_policies`.~~ Done
+   2026-11-23.
+5. ~~Run GATE-1B four-policy benchmark; no cross-policy claim before it.~~ Passed with
+   limitations (2026-11-23); synthetic evidence only.
+6. ~~In parallel, add the app adapter behind a flag; do not change the review path.~~ Done at
+   `7ac9307`; APP-PIN-01A/01B re-verified it. The pin still requires owner approval.
+7. Fix or characterize F-01 before any real-history behavior fit. **Still open.**
+8. ~~Build a synthetic 25k snapshot fixture shared by both repositories.~~ The 25k benchmark
+   fixture exists in this repository; the app-side share remains app-owned.
+9. Start shadow mode only after Gate 2 and GATE-1B pass. **Ready technically** (Gate 2 is
+   satisfied in substance); requires an app workstream, a feature flag, and owner approval of
+   the re-pin.
+10. Resolve the open ADRs (0012–0022) one at a time. The 2026-11-23 proposals are decision
+    material; ADR-0017 now has one too. No status changes without the owner's choice.
 
 ## What not to do
 

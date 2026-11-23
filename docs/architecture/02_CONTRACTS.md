@@ -160,7 +160,7 @@ align. A negative difference is a valid result.
 - Freeze card eligibility at snapshot start for batch simulation, but support rolling updates after real creation/deletion/re-tagging.
 - Handling a NEW card: do not call the review-state FSRS retrieval formula on null S/D. Use the appropriate FSRS initialization transition after modeled first exposure.
 - Optimize over eligible set only. Suspended/deleted cards are excluded by default. Buried cards are not silently reviewed; user-selected burial override must be explicit.
-- Normalize priorities/weights: default every eligible card = 1; zero weight means outside objective even if selectable; weighted gains are not equivalent to raw card counts.
+- Normalize priorities/weights: default every eligible card = 1; zero weight means outside objective even if selectable, so no policy may spend an attempt on it (it may still appear in coverage); weighted gains are not equivalent to raw card counts.
 
 ## API facade (illustrative)
 ```python

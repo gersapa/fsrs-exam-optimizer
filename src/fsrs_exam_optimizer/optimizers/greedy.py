@@ -7,7 +7,8 @@ The policy simulates a deterministic ``Good`` episode for every planned review:
   follow-up attempt placed at the engine's own next due instant, until it
   graduates or the horizon/calendar forbids another attempt;
 - every simulated attempt counts against the daily and total caps (ADR-0006);
-- candidates are ranked by gain per attempt (ADR-0009).
+- candidates are ranked by weighted gain per attempt (objective units);
+  zero-weight cards are outside the objective and are never scheduled.
 
 The episode is a deterministic proxy, not a calibrated forecast. Unexpected
 failures can require further attempts and may displace later planned actions.
@@ -178,11 +179,17 @@ def _episode(
     )
 
 
-def _with_gain(episode: _Episode, base_recall: float) -> _Episode:
+def _with_gain(episode: _Episode, base_recall: float, weight: float) -> _Episode:
+    """Scale the episode gain into objective units.
+
+    A card's objective contribution is ``weight * R``, so its marginal gain is
+    ``weight * (R_after - R_before)``. Zero-weight cards are excluded before
+    this point; they remain in the snapshot but outside the objective.
+    """
     return _Episode(
         attempts=episode.attempts,
         final_recall=episode.final_recall,
-        gain=episode.final_recall - base_recall,
+        gain=(episode.final_recall - base_recall) * weight,
     )
 
 
@@ -215,7 +222,13 @@ class GreedyOptimizer:
             weights[card.card_id] = card_weight(card, scenario)
 
         candidates: list[_Candidate] = []
+        out_of_objective = 0
         for card in cards:
+            weight = weights[card.card_id]
+            if weight <= 0.0:
+                # Selectable but outside the objective: never spend an attempt.
+                out_of_objective += 1
+                continue
             if card.state is CardState.NEW:
                 continue
             preset = presets[card.preset_id]
@@ -233,7 +246,7 @@ class GreedyOptimizer:
                 )
                 if episode is None:
                     continue
-                scored = _with_gain(episode, base[card.card_id])
+                scored = _with_gain(episode, base[card.card_id], weight)
                 if scored.gain > 0.0:
                     options.append(scored)
             if not options:
@@ -378,6 +391,7 @@ class GreedyOptimizer:
         diagnostics: dict[str, object] = {
             "allowed_study_days": [day.isoformat() for day in days],
             "candidate_cards": len(candidates),
+            "out_of_objective_cards": out_of_objective,
             "eligible_cards": eligible,
             "selected_cards": len(selected),
             "planned_attempts": planned_attempts,
