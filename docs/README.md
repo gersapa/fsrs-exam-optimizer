@@ -125,6 +125,11 @@ entry point.
 | [tasks/slices/2026-11-23-SLICE-08-monte-carlo.md](tasks/slices/2026-11-23-SLICE-08-monte-carlo.md) | SLICE-08 Monte Carlo Policy D evidence |
 | [tasks/slices/2026-11-23-SLICE-07A-synthetic-calibration.md](tasks/slices/2026-11-23-SLICE-07A-synthetic-calibration.md) | SLICE-07A synthetic calibration evidence |
 | [tasks/slices/2026-11-23-SLICE-09-orchestration.md](tasks/slices/2026-11-23-SLICE-09-orchestration.md) | SLICE-09 orchestration evidence |
+| [tasks/slices/2026-11-23-SLICE-10-rolling-replan.md](tasks/slices/2026-11-23-SLICE-10-rolling-replan.md) | SLICE-10 rolling replanning evidence |
+| [tasks/slices/2026-11-23-SLICE-10A-ledger-roundtrip.md](tasks/slices/2026-11-23-SLICE-10A-ledger-roundtrip.md) | SLICE-10A ledger round-trip evidence |
+| [tasks/slices/2026-11-23-SLICE-10B-typed-package.md](tasks/slices/2026-11-23-SLICE-10B-typed-package.md) | SLICE-10B typed-package evidence |
+| [tasks/slices/2026-11-23-SLICE-10C-release-hygiene.md](tasks/slices/2026-11-23-SLICE-10C-release-hygiene.md) | SLICE-10C release-metadata and docs-index evidence |
+| [tasks/slices/2026-11-23-APP-PIN-01-reverification.md](tasks/slices/2026-11-23-APP-PIN-01-reverification.md) | APP-PIN-01 application re-verification |
 
 ## Contracts
 
