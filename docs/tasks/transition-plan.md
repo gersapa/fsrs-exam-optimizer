@@ -9,13 +9,13 @@ date: "2026-11-22"
 
 This plan assumes the verified state of 2026-11-23:
 
-- `fsrs_cards@37ba588` is still the owner pin; the current checkout is `b877a99`, with
-  `exam_revision` and `modules/planning` retired (APP-PIN-01A re-verified). `fsrs-full@70d897e`
-  (0.4.0).
-- The optimizer library implements SLICE-01–10C: package, contracts, adapter, all four policies,
+- `fsrs_cards@37ba588` is still the owner pin; the current checkout is `7ac9307`, with
+  `exam_revision` and `modules/planning` retired and the advisory integration committed
+  (APP-PIN-01B re-verified). `fsrs-full@70d897e` (0.4.0).
+- The optimizer library implements SLICE-01–10D: package, contracts, adapter, all four policies,
   bounded Monte Carlo, orchestration, and rolling replanning.
-- The app tree has the read-only adapter committed (ADR 0174) but still has uncommitted rolling
-  and planning work; it is not part of the pin.
+- The app has the read-only adapter, advisory plan store, manual rolling replan, and staleness
+  committed; live/plan-aware queue mode (SLICE-11) is not started.
 - F-01 (reset/sequence) is open and blocks real-history fitting and live mode.
 - The application database is 0 bytes, so real-data validation is not yet possible.
 
@@ -102,9 +102,9 @@ uv run pytest tests/parity -q
 
 ## Phase 2 — App read-only adapter (feature-flagged)
 
-**Status 2026-11-23:** the read-only adapter and its three Gate 2 tests are committed at
-`b877a99` and pass with the library; the app tree still has uncommitted rolling/planning work.
-A clean app commit and owner-approved pin are still required.
+**Status 2026-11-23:** the advisory integration is committed at `7ac9307`; targeted adapter and
+advisory-plan tests pass. Live mode remains blocked on an accepted ADR-0013 and an app-side
+budget/session design.
 
 This can start once the public DTOs are frozen by SLICE-01.
 
