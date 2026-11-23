@@ -162,6 +162,7 @@ entry point.
 | [tasks/slices/2026-11-23-SLICE-13B-observation-properties.md](tasks/slices/2026-11-23-SLICE-13B-observation-properties.md) | Observation ordering/episode property tests |
 | [tasks/slices/2026-11-23-SLICE-14-fuzz-preview.md](tasks/slices/2026-11-23-SLICE-14-fuzz-preview.md) | Fuzz sensitivity preview implementation |
 | [tasks/slices/2026-11-23-SIBLING-PIN-01-0-4-1.md](tasks/slices/2026-11-23-SIBLING-PIN-01-0-4-1.md) | Re-pin `fsrs-full` to 0.4.1 |
+| [tasks/slices/2026-11-23-SLICE-15-scenario-roundtrip.md](tasks/slices/2026-11-23-SLICE-15-scenario-roundtrip.md) | ExamScenario serialization round-trip |
 
 ## Contracts
 

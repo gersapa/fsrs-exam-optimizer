@@ -22,7 +22,7 @@ contract description is [`../architecture/02_CONTRACTS.md`](../architecture/02_C
 | [`examples/simulation_result.json`](examples/simulation_result.json) | `SimulationResult` payload | Generated one-rollout simulation; validated |
 | [`examples/policy_comparison.json`](examples/policy_comparison.json) | `PolicyComparison` payload | Generated from current code; validated against the schema |
 | [`examples/policy_comparison_fuzz_preview.json`](examples/policy_comparison_fuzz_preview.json) | Labeled fuzz sensitivity preview | Generated from current code; validated |
-| [`examples/scenario.json`](examples/scenario.json) | `ExamScenario` payload | Generated from current code; validated against the schema |
+| [`examples/scenario.json`](examples/scenario.json) | `ExamScenario` payload | Generated; parsed and round-tripped through `from_dict`; validated |
 | [`examples/result.json`](examples/result.json) | `ScheduleResult` payload | Generated from a synthetic greedy run; validated against the schema |
 | [`schemas/memory_snapshot.schema.json`](schemas/memory_snapshot.schema.json) | JSON Schema for `MemorySnapshot.to_dict()` (schema `0.1.0`) | Active |
 | [`schemas/exam_scenario.schema.json`](schemas/exam_scenario.schema.json) | JSON Schema for `ExamScenario.to_dict()` | Active |

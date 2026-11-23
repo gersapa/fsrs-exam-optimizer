@@ -7,7 +7,7 @@ date: "2026-11-22"
 
 # Slice roadmap
 
-**Baseline:** repository after SIBLING-PIN-01 (2026-11-23).
+**Baseline:** repository after SLICE-15 (2026-11-23).
 `fsrs_cards` is pinned at `37ba588`; the current checkout is `7ac9307` (exam_revision retired,
 advisory optimizer integration committed) with one untracked workspace file. APP-PIN-01B
 re-verified the adapter and advisory plan flow, but an app pin correction still requires owner
@@ -22,10 +22,10 @@ workstream). The detailed plan is
 [`four-policy-implementation-plan.md`](four-policy-implementation-plan.md).
 Real calibration (SLICE-07B) remains blocked on reset-safe history.
 **Active workstreams:** none.
-**Last evidence:** SIBLING-PIN-01
-([`slices/2026-11-23-SIBLING-PIN-01-0-4-1.md`](slices/2026-11-23-SIBLING-PIN-01-0-4-1.md)):
-`fsrs-full` is re-pinned to `5e3910e` (0.4.1) and the dependency floor is `>=0.4.1,<0.5`;
-the engine suite, parity, and this library's 542 tests are clean.
+**Last evidence:** SLICE-15
+([`slices/2026-11-23-SLICE-15-scenario-roundtrip.md`](slices/2026-11-23-SLICE-15-scenario-roundtrip.md)):
+`ExamScenario` now serializes the full optimizer block, scope, and new-card pool ref, and
+round-trips through `from_dict`; 554 non-performance tests pass.
 
 ## Milestones
 
@@ -87,6 +87,7 @@ the engine suite, parity, and this library's 542 tests are clean.
 | SLICE-13B | Property tests for canonical ordering and episode invariants | F-10, NFR-REL-001 | **Complete (2026-11-23)** |
 | SLICE-14 | ADR-0012 fuzz sensitivity preview with a seedable draw | ADR-0012, REQ-REP-001 | **Complete (2026-11-23)**; verified against `fsrs-full` 0.4.1 |
 | SIBLING-PIN-01 | Re-pin `fsrs-full` to 0.4.1 (`5e3910e`) and raise the dependency floor | ADR-0031 | **Complete (2026-11-23)** |
+| SLICE-15 | Complete `ExamScenario` serialization and add the JSON round-trip | REQ-REP-001, 02_CONTRACTS | **Complete (2026-11-23)** |
 | SIBLING-FUZZ-REQUEST | Request a seedable fuzz draw from `fsrs-full` to unblock the ADR-0012 sensitivity preview | ADR-0012 | **Landed in `fsrs-full` 0.4.1 (`5e3910e`)**; documented pin pending owner approval |
 
 ## Transition
@@ -173,7 +174,7 @@ uv run pytest tests/performance -m slow
 uv run pytest tests/performance/test_four_policy_benchmark.py -m gate1b
 ```
 
-Per-slice gate: 542 passed. Performance: 6 slow. GATE-1B: the one-rollout memory test passed
+Per-slice gate: 554 passed. Performance: 6 slow. GATE-1B: the one-rollout memory test passed
 (55.6 MiB); in the last full re-run the legacy case passed and the staggered case failed its
 600 s wall-clock guard at 741.4 s with identical policy numbers. Historical GATE-1B timing
 remains 391.7 s primary / 207.6 s legacy. Records of completed slices are appended to
