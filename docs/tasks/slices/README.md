@@ -72,6 +72,7 @@ Slice NN — <name>
 | [2026-11-23-ADR-DECISIONS-03-decisions.md](2026-11-23-ADR-DECISIONS-03-decisions.md) | Complete — ADR-0015/0016/0019 accepted; facade refusals covered |
 | [2026-11-23-ADR-DECISIONS-04-decisions.md](2026-11-23-ADR-DECISIONS-04-decisions.md) | Complete — ADR-0013/0014/0018/0020 accepted; register closed |
 | [2026-11-23-ADR-0018-implementation.md](2026-11-23-ADR-0018-implementation.md) | Complete — work-unit budget and optional time guard with partial labels |
+| [2026-11-23-EVIDENCE-01-f11-memory.md](2026-11-23-EVIDENCE-01-f11-memory.md) | Complete — F-11 dual-path parity closed; Gate-1 25k memory measured |
 | [2026-11-23-APP-PIN-01-reverification.md](2026-11-23-APP-PIN-01-reverification.md) | Complete — app re-verified at `2e86b2c`; re-pin pending owner approval |
 | [2026-11-23-APP-PIN-01A-adapter-reverification.md](2026-11-23-APP-PIN-01A-adapter-reverification.md) | Complete — adapter committed at `b877a99`, Gate 2 tests pass; re-pin pending |
 | [2026-11-23-APP-PIN-01B-advisory-reverification.md](2026-11-23-APP-PIN-01B-advisory-reverification.md) | Complete — advisory integration at `7ac9307`; targeted tests pass; re-pin pending |

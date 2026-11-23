@@ -140,6 +140,7 @@ entry point.
 | [tasks/slices/2026-11-23-ADR-DECISIONS-03-decisions.md](tasks/slices/2026-11-23-ADR-DECISIONS-03-decisions.md) | ADR-0015/0016/0019 decisions and facade refusals |
 | [tasks/slices/2026-11-23-ADR-DECISIONS-04-decisions.md](tasks/slices/2026-11-23-ADR-DECISIONS-04-decisions.md) | Final ADR batch; the register is closed |
 | [tasks/slices/2026-11-23-ADR-0018-implementation.md](tasks/slices/2026-11-23-ADR-0018-implementation.md) | ADR-0018 compute budgets and partial results |
+| [tasks/slices/2026-11-23-EVIDENCE-01-f11-memory.md](tasks/slices/2026-11-23-EVIDENCE-01-f11-memory.md) | F-11 parity closure and 25k memory envelope |
 | [tasks/slices/2026-11-23-ADR-0018-proposal.md](tasks/slices/2026-11-23-ADR-0018-proposal.md) | ADR-0018 compute-budget options proposal |
 | [tasks/slices/2026-11-23-ADR-0019-proposal.md](tasks/slices/2026-11-23-ADR-0019-proposal.md) | ADR-0019 calibration/pooling options proposal |
 | [tasks/slices/2026-11-23-ADR-0022-proposal.md](tasks/slices/2026-11-23-ADR-0022-proposal.md) | ADR-0022 exam-time resolution options proposal |
