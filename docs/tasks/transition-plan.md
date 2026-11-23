@@ -145,6 +145,8 @@ uncertainty. If no populated data exists, use a synthetic 25k fixture and label 
 - One active card at a time; the app maintains the real attempt/time ledger.
 - After each real rating, call `rolling_replan`; discard stale actions.
 - A kill switch returns to normal due scheduling without data loss.
+- ADR-0013 remains open: the proposed first mode is advisory with an app-owned ledger, not a new
+  optimizer session.
 
 **Gate 4:** plan → next card → real review → replan works end to end; normal modes are
 unchanged when the flag is off; no stale card is offered; the global budget is enforced.
