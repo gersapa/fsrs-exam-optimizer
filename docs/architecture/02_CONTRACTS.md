@@ -75,6 +75,8 @@ canonical name.
 - Implemented fields: `completed_review_ids`, `attempts_used_by_study_day`,
   `seconds_used_by_study_day`, `committed_new_cards_by_day`, `last_real_review_at`,
   `current_snapshot_fingerprint`, `existing_plan_id`.
+- `to_dict()` carries `schema_version` and `from_dict()` validates it and parses ISO date keys;
+  unknown additive keys are ignored, so an app can persist and reload the ledger.
 - Must be sourced from actual review logs or a strongly consistent app ledger; no simulated action increments the real ledger.
 - Idempotent reconciliation: review IDs are canonicalized and must be unique; the same ledger
   reconciles to the same remaining caps; no negative remaining capacities; historical/day locks

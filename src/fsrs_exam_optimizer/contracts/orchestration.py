@@ -192,7 +192,11 @@ class AllocationResult:
 
 @dataclass(frozen=True, slots=True)
 class ProgressLedger:
-    """Actual completed reviews and consumed capacity supplied by the application."""
+    """Actual completed reviews and consumed capacity supplied by the application.
+
+    ``to_dict``/``from_dict`` support persistence at the orchestration schema
+    version; unknown additive keys are ignored on read.
+    """
 
     current_snapshot_fingerprint: str
     completed_review_ids: tuple[str, ...] = ()
@@ -232,8 +236,69 @@ class ProgressLedger:
         )
         return sha256(payload.encode("utf-8")).hexdigest()[:16]
 
+    @classmethod
+    def from_dict(cls, payload: Mapping[str, object]) -> ProgressLedger:
+        """Rebuild a persisted ledger; unknown additive keys are ignored."""
+        if not isinstance(payload, Mapping):
+            raise InvalidScenario("progress ledger payload must be a JSON object")
+        version = payload.get("schema_version", ORCHESTRATION_SCHEMA_VERSION)
+        if version != ORCHESTRATION_SCHEMA_VERSION:
+            raise InvalidScenario(
+                f"unsupported progress ledger schema_version {version!r}; "
+                f"expected {ORCHESTRATION_SCHEMA_VERSION!r}"
+            )
+        fingerprint = payload.get("current_snapshot_fingerprint")
+        if not isinstance(fingerprint, str):
+            raise InvalidScenario(
+                "current_snapshot_fingerprint must be a non-empty string"
+            )
+        completed = payload.get("completed_review_ids", [])
+        if not isinstance(completed, (list, tuple)):
+            raise InvalidScenario("completed_review_ids must be a JSON array")
+        review_ids: list[str] = []
+        for item in completed:
+            if not isinstance(item, str) or not item:
+                raise InvalidScenario(
+                    "completed_review_ids entries must be non-empty strings"
+                )
+            review_ids.append(item)
+        last_review_raw = payload.get("last_real_review_at")
+        if last_review_raw is None:
+            last_review = None
+        elif isinstance(last_review_raw, str):
+            try:
+                last_review = datetime.fromisoformat(last_review_raw)
+            except ValueError as exc:
+                raise InvalidScenario(
+                    "last_real_review_at must be an ISO-8601 timestamp"
+                ) from exc
+        else:
+            raise InvalidScenario("last_real_review_at must be a string or null")
+        existing_plan_id = payload.get("existing_plan_id")
+        if existing_plan_id is not None and not isinstance(existing_plan_id, str):
+            raise InvalidScenario("existing_plan_id must be a string or null")
+        return cls(
+            current_snapshot_fingerprint=fingerprint,
+            completed_review_ids=tuple(review_ids),
+            attempts_used_by_study_day=_int_map_from_payload(
+                payload.get("attempts_used_by_study_day", {}),
+                "attempts_used_by_study_day",
+            ),
+            seconds_used_by_study_day=_float_map_from_payload(
+                payload.get("seconds_used_by_study_day", {}),
+                "seconds_used_by_study_day",
+            ),
+            committed_new_cards_by_day=_int_map_from_payload(
+                payload.get("committed_new_cards_by_day", {}),
+                "committed_new_cards_by_day",
+            ),
+            last_real_review_at=last_review,
+            existing_plan_id=existing_plan_id,
+        )
+
     def to_dict(self) -> dict[str, object]:
         return {
+            "schema_version": ORCHESTRATION_SCHEMA_VERSION,
             "current_snapshot_fingerprint": self.current_snapshot_fingerprint,
             "completed_review_ids": list(self.completed_review_ids),
             "attempts_used_by_study_day": {
@@ -277,6 +342,39 @@ def _non_negative_float_map(value: Mapping[date, float], label: str) -> dict[dat
         if not math.isfinite(number) or number < 0:
             raise InvalidScenario(f"{label} values must be finite and non-negative")
         result[day] = number
+    return result
+
+
+def _date_key(value: object, label: str) -> date:
+    if not isinstance(value, str):
+        raise InvalidScenario(f"{label} keys must be ISO-8601 date strings")
+    try:
+        return date.fromisoformat(value)
+    except ValueError as exc:
+        raise InvalidScenario(
+            f"{label} keys must be ISO-8601 date strings"
+        ) from exc
+
+
+def _int_map_from_payload(value: object, label: str) -> dict[date, int]:
+    if not isinstance(value, Mapping):
+        raise InvalidScenario(f"{label} must be a JSON object")
+    result: dict[date, int] = {}
+    for key, count in value.items():
+        if isinstance(count, bool) or not isinstance(count, int):
+            raise InvalidScenario(f"{label} values must be integers")
+        result[_date_key(key, label)] = count
+    return result
+
+
+def _float_map_from_payload(value: object, label: str) -> dict[date, float]:
+    if not isinstance(value, Mapping):
+        raise InvalidScenario(f"{label} must be a JSON object")
+    result: dict[date, float] = {}
+    for key, number in value.items():
+        if isinstance(number, bool) or not isinstance(number, (int, float)):
+            raise InvalidScenario(f"{label} values must be numbers")
+        result[_date_key(key, label)] = float(number)
     return result
 
 

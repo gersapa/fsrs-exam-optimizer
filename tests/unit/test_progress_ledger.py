@@ -28,10 +28,55 @@ def test_ledger_canonicalises_review_ids_and_serializes() -> None:
     ledger = _ledger()
     assert ledger.completed_review_ids == ("review-1", "review-2")
     payload = ledger.to_dict()
+    assert payload["schema_version"] == "0.1.0"
     assert payload["completed_review_ids"] == ["review-1", "review-2"]
     assert payload["attempts_used_by_study_day"] == {"2026-11-22": 2}
     assert payload["last_real_review_at"] == "2026-11-22T18:00:00+00:00"
     json.dumps(payload)
+
+
+def test_ledger_round_trips_through_json() -> None:
+    ledger = _ledger()
+    restored = ProgressLedger.from_dict(json.loads(json.dumps(ledger.to_dict())))
+    assert restored.to_dict() == ledger.to_dict()
+    assert restored.fingerprint() == ledger.fingerprint()
+    assert restored.attempts_used_by_study_day[date(2026, 11, 22)] == 2
+
+
+def test_ledger_round_trip_ignores_unknown_additive_keys() -> None:
+    payload = _ledger().to_dict()
+    payload["future_field"] = {"ignored": True}
+    restored = ProgressLedger.from_dict(payload)
+    assert restored.fingerprint() == _ledger().fingerprint()
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {"schema_version": "9.9.9", "current_snapshot_fingerprint": "x"},
+        {"current_snapshot_fingerprint": ""},
+        {"current_snapshot_fingerprint": "x", "completed_review_ids": [1]},
+        {"current_snapshot_fingerprint": "x", "completed_review_ids": "not-a-list"},
+        {
+            "current_snapshot_fingerprint": "x",
+            "attempts_used_by_study_day": {"not-a-date": 1},
+        },
+        {
+            "current_snapshot_fingerprint": "x",
+            "attempts_used_by_study_day": {"2026-11-22": "2"},
+        },
+        {
+            "current_snapshot_fingerprint": "x",
+            "seconds_used_by_study_day": {"2026-11-22": "slow"},
+        },
+        {"current_snapshot_fingerprint": "x", "last_real_review_at": "yesterday"},
+        {"current_snapshot_fingerprint": "x", "existing_plan_id": 3},
+        "not-an-object",
+    ],
+)
+def test_ledger_from_dict_rejects_invalid_payloads(payload: object) -> None:
+    with pytest.raises(InvalidScenario):
+        ProgressLedger.from_dict(payload)  # type: ignore[arg-type]
 
 
 def test_ledger_fingerprint_is_order_insensitive_for_review_ids() -> None:

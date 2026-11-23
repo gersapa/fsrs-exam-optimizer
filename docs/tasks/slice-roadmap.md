@@ -61,6 +61,7 @@ and 2 GATE-1B tests passing.
 | SLICE-08 | Monte Carlo policy search for `FULLY_OPTIMIZED`; paired four-policy comparison | ADR-0002, ADR-0018, ADR-0029 | **Complete** |
 | SLICE-09 | Orchestration: scenarios, frontier, allocation, all per policy | REQ-API-002..004, ADR-0029 | **Complete** |
 | SLICE-10 | Rolling replanning with progress ledger | REQ-API-005, ADR-0008/0030 | **Complete** |
+| SLICE-10A | Versioned `ProgressLedger` JSON round-trip | REQ-API-005, ADR-0008/0030 | **Complete** |
 | SLICE-11 | Optional application adapter and live-mode ADR | ADR-0013 | Future |
 
 ## Transition
@@ -91,7 +92,8 @@ removed at live cutover.
 13. SLICE-10 — **complete**; `ProgressLedger`, future-only reconciliation, stale rejection, and
     policy-aware rolling results.
 14. APP-PIN-01 — **re-verified at `2e86b2c`**; owner approval is still required to change the
-    pin. SLICE-07B waits for data; SLICE-11 waits for a clean app adapter target.
+    pin. SLICE-10A — **complete**; versioned ledger JSON round-trip. SLICE-07B waits for data;
+    SLICE-11 waits for a clean app adapter target.
 
 In parallel, APP-PIN-01 has re-verified the app at `2e86b2c`; the app tree still needs a clean
 commit and owner approval before any re-pin or Phase 2 adapter work. The detailed sequence is in
@@ -134,6 +136,6 @@ uv run pytest tests/performance -m slow
 uv run pytest tests/performance/test_four_policy_benchmark.py -m gate1b
 ```
 
-Per-slice gate: 464 passed. Performance: 5; GATE-1B: 2. GATE-1B primary (Monte Carlo D) took
+Per-slice gate: 476 passed. Performance: 5; GATE-1B: 2. GATE-1B primary (Monte Carlo D) took
 391.7 s; legacy 207.6 s. Records of completed slices are appended to
 [`slices/`](slices/README.md).
