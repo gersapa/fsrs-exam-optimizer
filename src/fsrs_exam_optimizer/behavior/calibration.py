@@ -1,0 +1,154 @@
+"""Held-out calibration metrics for the exploratory grade model."""
+
+from __future__ import annotations
+
+import math
+from collections.abc import Sequence
+
+from ..contracts.behavior import (
+    CalibrationBin,
+    CalibrationLabel,
+    CalibrationReport,
+    ReviewObservation,
+)
+from ..contracts.errors import InsufficientBehaviorData
+from ..contracts.models import Rating
+from .model import FittedGradeModel, fit_grade_model
+from .splits import ObservationSplit, chronological_split
+
+_EPSILON = 1e-12
+
+
+def _log_loss_and_brier(
+    observations: Sequence[ReviewObservation],
+    model: FittedGradeModel,
+) -> tuple[float, float]:
+    if not observations:
+        raise InsufficientBehaviorData("calibration split must not be empty")
+    log_loss = 0.0
+    brier = 0.0
+    for observation in observations:
+        probabilities = model.probabilities_for(
+            observation.state_before, observation.step_before
+        )
+        observed = observation.rating
+        log_loss -= math.log(max(probabilities[observed], _EPSILON))
+        brier += sum(
+            (probabilities[rating] - (1.0 if rating is observed else 0.0)) ** 2
+            for rating in Rating
+        )
+    count = len(observations)
+    return log_loss / count, brier / count
+
+
+def _calibration_bins(
+    observations: Sequence[ReviewObservation],
+    model: FittedGradeModel,
+    *,
+    bin_count: int = 10,
+) -> tuple[CalibrationBin, ...]:
+    sums = [[0.0, 0.0, 0] for _ in range(bin_count)]
+    for observation in observations:
+        probabilities = model.probabilities_for(
+            observation.state_before, observation.step_before
+        )
+        predicted = probabilities[Rating.AGAIN]
+        index = min(bin_count - 1, int(predicted * bin_count))
+        sums[index][0] += predicted
+        sums[index][1] += 1.0 if observation.rating is Rating.AGAIN else 0.0
+        sums[index][2] += 1
+    bins: list[CalibrationBin] = []
+    for index, (predicted_sum, observed_sum, count_float) in enumerate(sums):
+        count = int(count_float)
+        lower = index / bin_count
+        upper = (index + 1) / bin_count
+        bins.append(
+            CalibrationBin(
+                index=index,
+                lower=lower,
+                upper=upper,
+                count=count,
+                mean_predicted=(predicted_sum / count if count else 0.0),
+                observed_frequency=(observed_sum / count if count else 0.0),
+            )
+        )
+    return tuple(bins)
+
+
+def _coverage(observations: Sequence[ReviewObservation]) -> dict[str, int]:
+    coverage: dict[str, int] = {}
+    for observation in observations:
+        key = observation.state_before.name
+        coverage[key] = coverage.get(key, 0) + 1
+    return coverage
+
+
+def calibrate_grade_model(
+    observations: Sequence[ReviewObservation],
+    *,
+    source: str = "synthetic",
+    train_fraction: float = 0.6,
+    validation_fraction: float = 0.2,
+    prior_strength: float = 5.0,
+    minimum_observations: int = 50,
+    bin_count: int = 10,
+) -> tuple[FittedGradeModel, CalibrationReport]:
+    """Fit on the chronological train split and report held-out calibration.
+
+    The returned label is always synthetic in SLICE-07A; the fitter refuses
+    ``source="real"`` until the SLICE-07B gate.
+    """
+    if len(observations) < minimum_observations:
+        raise InsufficientBehaviorData(
+            f"at least {minimum_observations} observations are required"
+        )
+    split = chronological_split(
+        observations,
+        train_fraction=train_fraction,
+        validation_fraction=validation_fraction,
+    )
+    _assert_non_empty(split)
+    model = fit_grade_model(
+        split.train,
+        source=source,
+        prior_strength=prior_strength,
+        minimum_observations=1,
+    )
+    validation_log_loss, validation_brier = _log_loss_and_brier(
+        split.validation, model
+    )
+    test_log_loss, test_brier = _log_loss_and_brier(split.test, model)
+    report = CalibrationReport(
+        label=CalibrationLabel.SYNTHETIC,
+        source="synthetic",
+        personalized=False,
+        model_id=model.model_id,
+        model_version=model.model_version,
+        artifact_hash=model.artifact_hash,
+        train_count=len(split.train),
+        validation_count=len(split.validation),
+        test_count=len(split.test),
+        validation_log_loss=validation_log_loss,
+        validation_brier=validation_brier,
+        test_log_loss=test_log_loss,
+        test_brier=test_brier,
+        bins=_calibration_bins(split.test, model, bin_count=bin_count),
+        coverage_by_state=_coverage(split.test),
+        warnings=(
+            "synthetic_calibration: fitted on synthetic observations; this model "
+            "is not personalized to any user.",
+            "label_declared: source and label are caller-declared; the library does "
+            "not verify data provenance.",
+            "reliability_bins: bins describe the binary Again probability, not a "
+            "confidence interval for the mean.",
+        ),
+    )
+    return model, report
+
+
+def _assert_non_empty(split: ObservationSplit) -> None:
+    if not split.train or not split.validation or not split.test:
+        raise InsufficientBehaviorData("calibration splits must all be non-empty")
+
+
+__all__ = ["calibrate_grade_model"]

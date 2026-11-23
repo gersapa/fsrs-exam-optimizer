@@ -1,0 +1,128 @@
+"""Calibration DTOs, split, artifact, and gating tests."""
+
+from __future__ import annotations
+
+from datetime import UTC, date, datetime, timedelta
+
+import pytest
+
+from fsrs_exam_optimizer import (
+    CalibrationBin,
+    CalibrationLabel,
+    CardState,
+    FittedGradeModel,
+    InsufficientBehaviorData,
+    InvalidScenario,
+    Rating,
+    ReviewObservation,
+    UnsupportedCapability,
+    calibrate_grade_model,
+    fit_grade_model,
+)
+from fsrs_exam_optimizer.behavior.splits import chronological_split
+from tests.support import PLAN_START
+
+
+def _observation(index: int, rating: Rating = Rating.GOOD) -> ReviewObservation:
+    return ReviewObservation(
+        card_id=f"card-{index}",
+        review_time=PLAN_START - timedelta(days=100) + timedelta(minutes=index),
+        study_day=date(2026, 8, 1),
+        rating=rating,
+        state_before=CardState.REVIEW,
+        state_after=CardState.REVIEW,
+        step_before=None,
+        step_after=None,
+        stability_before=5.0,
+        stability_after=6.0,
+        difficulty_before=5.0,
+        difficulty_after=5.0,
+    )
+
+
+def _observations(count: int = 120) -> tuple[ReviewObservation, ...]:
+    return tuple(_observation(index) for index in range(count))
+
+
+def test_review_observation_validation() -> None:
+    with pytest.raises(InvalidScenario):
+        ReviewObservation(
+            card_id="",
+            review_time=PLAN_START - timedelta(days=1),
+            study_day=date(2026, 11, 1),
+            rating=Rating.GOOD,
+            state_before=CardState.REVIEW,
+            state_after=CardState.REVIEW,
+        )
+    with pytest.raises(InvalidScenario):
+        ReviewObservation(
+            card_id="card",
+            review_time=datetime(2026, 11, 1),
+            study_day=date(2026, 11, 1),
+            rating=Rating.GOOD,
+            state_before=CardState.REVIEW,
+            state_after=CardState.REVIEW,
+        )
+
+
+def test_chronological_split_does_not_leak_future() -> None:
+    split = chronological_split(_observations(100))
+    assert max(item.review_time for item in split.train) <= min(
+        item.review_time for item in split.validation
+    )
+    assert max(item.review_time for item in split.validation) <= min(
+        item.review_time for item in split.test
+    )
+    assert len(split.train) + len(split.validation) + len(split.test) == 100
+
+
+def test_split_requires_enough_observations() -> None:
+    with pytest.raises(InsufficientBehaviorData):
+        chronological_split(_observations(2))
+
+
+def test_fit_refuses_real_history_and_small_samples() -> None:
+    with pytest.raises(UnsupportedCapability):
+        fit_grade_model(_observations(60), source="real")
+    with pytest.raises(InsufficientBehaviorData):
+        fit_grade_model(_observations(10), minimum_observations=50)
+    with pytest.raises(InvalidScenario):
+        fit_grade_model(_observations(60), source="other")
+
+
+def test_artifact_round_trip_preserves_hash() -> None:
+    model = fit_grade_model(_observations(200), minimum_observations=50)
+    restored = FittedGradeModel.from_dict(model.to_dict())
+    assert restored.to_dict() == model.to_dict()
+    assert restored.artifact_hash == model.artifact_hash
+    assert restored.label is CalibrationLabel.SYNTHETIC
+
+
+def test_unseen_step_falls_back_to_state() -> None:
+    model = fit_grade_model(_observations(200), minimum_observations=50)
+    probabilities = model.probabilities_for(CardState.LEARNING, 7)
+    assert set(probabilities) == set(Rating)
+    assert sum(probabilities.values()) == pytest.approx(1.0)
+
+
+def test_calibration_report_shape() -> None:
+    model, report = calibrate_grade_model(_observations(600))
+    payload = report.to_dict()
+    assert payload["label"] == "synthetic_calibration"
+    assert payload["personalized"] is False
+    assert payload["artifact_hash"] == model.artifact_hash
+    assert payload["train_count"] > 0 and payload["test_count"] > 0
+    assert len(payload["bins"]) == 10
+    assert isinstance(report.bins[0], CalibrationBin)
+    assert sum(report.coverage_by_state.values()) == report.test_count
+    assert any("not personalized" in warning for warning in report.warnings)
+
+
+def test_calibration_refuses_real_source() -> None:
+    with pytest.raises(UnsupportedCapability):
+        calibrate_grade_model(_observations(100), source="real")
+
+
+def test_utc_timestamp_required() -> None:
+    observation = _observation(1)
+    assert observation.review_time.tzinfo is UTC

@@ -1,10 +1,10 @@
 # FSRS Exam Optimization Library
 
-**Status:** POLICY-01–04, GATE-1B, and SLICE-08 complete. The four-policy framework
+**Status:** POLICY-01–04, GATE-1B, SLICE-08, and SLICE-07A complete. The four-policy framework
 (`NO_REVIEWS`, `REGULAR_FSRS`, `FSRS_PLUS_OPTIMIZED`, `FULLY_OPTIMIZED`) and all five
-comparisons are implemented; Policy D uses a bounded Monte Carlo search with separated
-search/evaluation seeds. GATE-1B paired five rollouts on synthetic 25k data (primary
-`E_D−E_B` +391.83, 95% CI [383.66, 400.01]). Real-data calibration remains pending.
+comparisons are implemented; Policy D uses a bounded Monte Carlo search. SLICE-07A adds a
+synthetic calibration pipeline (chronological splits, log loss/Brier/reliability, fitted model
+artifact) explicitly labelled not personalized. Real-data calibration remains pending.
 
 The existing read-only slice contains neutral contracts with canonical snapshot JSON, the
 `fsrs-core` adapter with hardened parity, a zero-write integration path, the no-review
