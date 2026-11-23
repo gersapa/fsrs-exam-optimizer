@@ -17,10 +17,10 @@ evaluation framework (`NO_REVIEWS`, `REGULAR_FSRS`, `FSRS_PLUS_OPTIMIZED`,
 the "code gaps" list is retained as the historical audit and its implementation status is
 tracked in [`../tasks/slice-roadmap.md`](../tasks/slice-roadmap.md).
 
-**Pin drift (2026-11-22):** the current `fsrs_cards` checkout is `58336d6`
-(`chore/retire-exam-revision`), not the verified `37ba588`. `exam_revision` and
-`modules/planning` are gone. Findings below remain historical; APP-PIN-01 must re-verify the
-interface map before app adapter work.
+**Pin drift (2026-11-23):** the current `fsrs_cards` checkout is `2e86b2c`, not the verified
+`37ba588`. `exam_revision` and `modules/planning` are gone. APP-PIN-01 re-verified the interface
+map on 2026-11-23; the app tree has uncommitted adapter/plan-store work and a re-pin requires
+owner approval. Findings below remain historical.
 
 The audited workspace's `data/library.sqlite` remains **0 bytes**, so any statistical claims
 about actual review counts or grade distributions remain **UNVERIFIED**. `exam_revision` is
@@ -35,15 +35,15 @@ now out of scope and superseded by this library (ADR-0023).
 | Forgetting curve | `Kuremo/fsrs-full/crates/fsrs-full-core/src/memory.rs:212,228` | `DECAY=-w[20]`, `FACTOR=0.9^(1/DECAY)-1` |
 | 21 weights | `Kuremo/fsrs-full/src/fsrs_core/domain/config.py:15`; Rust `params.rs:11` | Per preset |
 | Card and review ORM | `apps/api/src/fsrs_cards_api/infrastructure/fsrs_adapter/models.py:34,73,139,243` | Presets/cards/review_logs/settings |
-| Review submission | `apps/api/src/fsrs_cards_api/modules/reviews/service.py:172` and `Kuremo/fsrs-full/src/fsrs_core/application/review_service.py:101` | Real submissions persist card + log atomically |
+| Review submission | `apps/api/src/fsrs_cards_api/modules/reviews/service.py:168` and `Kuremo/fsrs-full/src/fsrs_core/application/review_service.py:101` | Real submissions persist card + log atomically |
 | Elapsed study-day rule | `Kuremo/fsrs-full/src/fsrs_core/application/elapsed.py:12` | LEARNING/RELEARNING <24h uses engine day zero; REVIEW uses study-day delta |
 | RSD | `apps/api/src/fsrs_cards_api/modules/content/rsd.py:253` | `resolve_rsd_values`, target study day, no reviews intervening |
 | RSD/browser integration | `apps/api/src/fsrs_cards_api/modules/content/service.py:3432,3464` | Browser/session RSD |
 | Grade observation aggregate | `SqlReviewLogRepository.retention_counts`, `repositories.py:760` | Grades recorded individually; aggregates available |
 | Behavior extraction | `Kuremo/fsrs-full/.../adapters/fsrs/simulation.py:259` | `extract_profile` exists; not fitted/wired in app |
 | Forecast grade sampler | `Kuremo/fsrs-full/.../forecast_service.py:1251` | Again from `1−R`, H/G/E global profile, NEW separate, steps transition matrix |
-| Existing exam planner | sibling `exam_revision/adapters/fsrs_retrieval.py`, `application/forecast.py:67` | Superseded by this library; app planning module still imports it |
-| Existing planner replan | `planning/service.py:262` | Replan/stale-plan components |
+| Existing exam planner | sibling `exam_revision/adapters/fsrs_retrieval.py`, `application/forecast.py:67` | **Retired** by app ADR 0172; no app dependency/import remains |
+| Existing planner replan | `planning/service.py:262` | **Retired** with `modules/planning`; `rolling_replan` is the replacement |
 | Review route | `apps/api/src/fsrs_cards_api/modules/reviews/api.py:99` | Explicit card/rating; no arbitrary HTTP review-time field |
 | App calendar | `docs/architecture/scheduling.md:318` | Day boundary/timezone/DST |
 | Historical log reset | `modules/content/service.py:5693` | Reset to NEW without reset event; sequence collision confirmed |

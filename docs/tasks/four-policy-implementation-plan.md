@@ -8,22 +8,22 @@ date: "2026-11-22"
 # Four-policy implementation plan
 
 **Basis.** Independent planning audit at optimizer `master` `e0518f2` (clean tree), app checkout
-`58336d6`, `fsrs-full` `70d897e` (0.4.0). This plan implements
+`2e86b2c`, `fsrs-full` `70d897e` (0.4.0). This plan implements
 [ADR-0029](../decisions/0029-four-policy-evaluation.md) / FE DE ERRATAS 001 without rewriting
 working components. It is the execution detail behind
 [`slice-roadmap.md`](slice-roadmap.md) and [`transition-plan.md`](transition-plan.md).
 
 **Status.** Specifications and docs are reconciled; POLICY-01..04, GATE-1B, SLICE-08,
-SLICE-07A, and SLICE-09 are complete. Rolling replanning, real calibration, and app integration
-remain.
+SLICE-07A, SLICE-09, SLICE-10, and APP-PIN-01 are complete. Real calibration and the committed
+app adapter remain.
 
 ## 1. Verified current state
 
 | Implemented | Specified, missing |
 |---|---|
-| Neutral DTOs/errors, snapshot JSON round-trip | Rolling replanning (SLICE-10) |
-| `optimize_schedule` (greedy and Monte Carlo), `no_extra_reviews` | Real calibration (SLICE-07B, blocked) |
-| FSRS adapter with parity; fuzz forced off | JSON Schemas |
+| Neutral DTOs/errors, snapshot JSON round-trip | Real calibration (SLICE-07B, blocked) |
+| `optimize_schedule` (greedy and Monte Carlo), `no_extra_reviews` | JSON Schemas |
+| FSRS adapter with parity; fuzz forced off | Committed app adapter |
 | Policy A evaluator (`no_extra_reviews`) | — |
 | Event simulator, policy/grade ports, fallback grade model | — |
 | POLICY-01..04 and five-delta comparison | — |
@@ -31,13 +31,14 @@ remain.
 | SLICE-08 bounded Monte Carlo Policy D | — |
 | SLICE-07A synthetic calibration pipeline and artifact | — |
 | SLICE-09 scenarios, evaluated frontier, typed allocation refusal | — |
+| SLICE-10 progress-ledger rolling replan | — |
 
-**Verified drift (2026-11-22):**
+**Verified drift (2026-11-23):**
 
-- The application checkout is `58336d6` (`chore/retire-exam-revision`); `exam_revision` imports
-  and `modules/planning` are gone. `CLAUDE.md`, `00_INVARIANTS.md`, `11_DEPENDENCY_MAP.md`, and
-  ADR-0027 still pin `37ba588`. Do **not** silently re-pin: re-verify interfaces at the new
-  commit and record a new ADR/pin correction (APP-PIN-01).
+- The application checkout is `2e86b2c`; `exam_revision` imports, dependency, and
+  `modules/planning` are gone. APP-PIN-01 re-verified the interface map. The app tree is dirty
+  with an uncommitted read-only adapter and plan store, so a clean commit and owner approval are
+  required before correcting the `37ba588` pin. Do **not** silently re-pin.
 - `CLAUDE.md` still says `tests/property` does not exist; it does. Only `tests/statistical` is
   missing (fixed by this plan).
 - `docs/contracts/examples/scenario.json` now carries forward-looking `policies`; the current
@@ -69,7 +70,8 @@ remain.
 - **D3 = A accepted.** Paired by rollout index with a shared evaluation seed, plus unpaired SE.
   **D3-B is documented as the probable future strengthening** (see §2.1).
 - **D7 = B/C accepted.** Keep the verified `37ba588` pin for library work; record the
-  `58336d6` drift; run APP-PIN-01 before any Phase 2 adapter work. Any re-pin is a new ADR.
+  `2e86b2c` drift; APP-PIN-01 re-verified the interface on 2026-11-23. Any re-pin is a new
+  ADR and requires owner approval.
 - **D5 = A accepted (2026-11-22).** Separate `POLICY_SCHEMA_VERSION = "0.2.0"`; snapshot and
   schedule remain `0.1.0`. Policy selection is a `compare_policies` argument, **not** an
   `ExamScenario` field. Comparison run IDs include the ordered policy list; legacy
@@ -83,7 +85,7 @@ remain.
 | D4 | Calibration path | SLICE-07A synthetic pipeline validation; real fit gated on F-01/data | SLICE-07 |
 | D5 | Schema/selection location | **A accepted**: separate `POLICY_SCHEMA_VERSION = "0.2.0"`; snapshot stays `0.1.0`; policies are a `compare_policies` argument; comparison run ID includes the policy list | POLICY-01 |
 | D6 | Benchmark fixture | Staggered-due 25k primary, legacy all-due fixture for comparability | GATE-1B |
-| D7 | App pin | **B/C accepted**: keep `37ba588` authoritative; drift recorded; APP-PIN-01 before Phase 2; no silent re-pin | APP-PIN-01 / Phase 2 |
+| D7 | App pin | **B/C accepted**: keep `37ba588` authoritative; `2e86b2c` drift recorded; APP-PIN-01 re-verified; no silent re-pin | APP-PIN-01 / Phase 2 |
 | D8 | C reserve variant | No reserve in default C; a named variant needs an ADR | POLICY-03 |
 | D9 | GATE-1B rollouts | **5-rollout pilot used** because ~55 s/rollout at 25k; final release budget remains open under ADR-0018 | GATE-1B |
 
@@ -134,17 +136,16 @@ existing run IDs. This is the recommended path.
 
 ## 3. Ordered work packages
 
-### APP-PIN-01 — Re-verify the application pin (parallel, prerequisite for Phase 2)
+### APP-PIN-01 — Re-verify the application pin (COMPLETE)
 
-- **Objective:** Re-run the SLICE-00/00R style interface verification at `fsrs_cards@58336d6`
-  now that `exam_revision`/`modules/planning` are retired.
-- **Deliverables:** updated verification record; ADR-0027 correction or successor; updated
-  `CLAUDE.md`, `00_INVARIANTS.md`, `11_DEPENDENCY_MAP.md` pins **only after** owner approval.
-- **Tests/commands:** read-only source inspection; `git -C fsrs_cards status`;
-  `grep -rn exam_revision apps/api/src`; import/path checks; record exact commands.
-- **Acceptance:** every audit path re-resolves; snapshot read path still valid; F-01 status
-  rechecked; no source in the sibling modified.
-- **Risk:** drift invalidates adapter assumptions. Mitigation: no app adapter work until done.
+- **Status:** re-verified 2026-11-23 at `fsrs_cards@2e86b2c`; evidence in
+  [`slices/2026-11-23-APP-PIN-01-reverification.md`](slices/2026-11-23-APP-PIN-01-reverification.md).
+- **Objective:** Re-run the SLICE-00/00R style interface verification now that
+  `exam_revision`/`modules/planning` are retired.
+- **Deliverables:** updated verification record; `CLAUDE.md`, `00_INVARIANTS.md`,
+  `11_DEPENDENCY_MAP.md` record the new checkout but retain the `37ba588` pin.
+- **Result:** interfaces hold; F-01/F-10 remain open; the app tree is dirty with uncommitted
+  adapter/plan-store work, so pin correction still requires owner approval.
 - **Rollback:** docs-only.
 
 ### POLICY-01 — Policy identity, comparison DTOs, five deltas, facade shell (COMPLETE)
@@ -262,7 +263,7 @@ uv run pytest tests/unit/test_monte_carlo.py tests/statistical/test_monte_carlo.
 
 | Order | Package | Depends on | Gate/evidence |
 |---|---|---|---|
-| 0 | APP-PIN-01 | owner approval for re-pin | Verification record; ADR-0027 correction |
+| 0 | APP-PIN-01 | owner approval for re-pin | **Complete** — verification record; re-pin still owner-gated |
 | 1 | POLICY-01 | SLICE-06 | Contract + unit |
 | 2 | POLICY-02 | POLICY-01 | B feasible/reproducible |
 | 3 | POLICY-03 | POLICY-02 | No-displacement invariant |
@@ -295,7 +296,8 @@ SLICE-07A may run after POLICY-01; SLICE-07B waits for F-01 and data.
 
 ## 7. Immediate next actions
 
-1. SLICE-10 is complete; next, run APP-PIN-01 before any app adapter work.
+1. APP-PIN-01 is complete; owner approval and a clean app commit are still required before a pin
+   correction or Phase 2 adapter work.
 2. Keep D1-B (fuller app fidelity) and D3-B (keyed CRN) deferred as documented; revisit only on
    the triggers in §2.1.
 3. SLICE-07B real fit waits for F-01 and a populated read-only DB.
