@@ -12,6 +12,7 @@ pilot compute budget pending ADR-0018; the evidence records it explicitly.
 from __future__ import annotations
 
 import time
+import tracemalloc
 from datetime import timedelta
 from pathlib import Path
 from uuid import UUID
@@ -181,6 +182,30 @@ def test_gate_1b_staggered_25k(
     assert list(workdir.iterdir()) == []
     assert snapshot.fingerprint() == fingerprint
     assert elapsed < 600.0
+
+
+@pytest.mark.gate1b
+def test_gate_1b_memory_envelope() -> None:
+    """One-rollout four-policy memory proxy for the 25k GATE-1B workload.
+
+    ``tracemalloc`` sees Python allocations only; native Rust memory is outside
+    its view. One rollout keeps the measurement affordable; the snapshot and
+    per-policy state dominate the allocation peak.
+    """
+    snapshot = staggered_snapshot()
+    scenario = benchmark_scenario()
+    tracemalloc.start()
+    try:
+        comparison = compare_policies(
+            snapshot, scenario, options=_options(1)
+        )
+        _, peak = tracemalloc.get_traced_memory()
+    finally:
+        tracemalloc.stop()
+    peak_mib = peak / (1024 * 1024)
+    print(f"\nGATE-1B memory: peak Python allocation {peak_mib:.1f} MiB (1 rollout)")
+    _assert_common(comparison, snapshot)
+    assert peak_mib < 4096.0
 
 
 @pytest.mark.gate1b
