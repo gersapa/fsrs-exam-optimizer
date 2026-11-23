@@ -26,7 +26,7 @@ def test_supported_python_and_fsrs_dependency_are_declared() -> None:
     assert project["requires-python"] == ">=3.11"
     dependencies = project["dependencies"]
     assert isinstance(dependencies, list)
-    assert "fsrs-full>=0.4.0,<0.5" in dependencies
+    assert "fsrs-full>=0.4.1,<0.5" in dependencies
 
 
 def test_every_document_is_reachable_from_the_documentation_index() -> None:

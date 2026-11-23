@@ -23,6 +23,10 @@ targets it depends on:
 `D:\_Projects\Kuremo\exam_revision` (`66997e7`) exists but is **out of scope and
 superseded** by this library (ADR-0023).
 
+**Pin update (2026-11-23):** `fsrs-full` is re-pinned from `70d897e` (0.4.0) to `5e3910e`
+(0.4.1) under ADR-0031; the 0.4.0 verification statements in this dated report remain
+historical.
+
 ## 2. Repository state
 
 The repository contains **documentation, contract illustrations, diagrams, and reference
@@ -139,7 +143,8 @@ was implemented.
 ## 8. Phase 0 outcome (2026-11-22)
 
 SLICE-00 and the post-update re-verification SLICE-00R are complete. Every audited path and
-interface was verified at the current pins (`fsrs_cards@37ba588`, `fsrs-full@70d897e` / 0.4.0);
+interface was verified at the then-current pins (`fsrs_cards@37ba588`, `fsrs-full@70d897e` /
+0.4.0; `fsrs-full` re-pinned to `5e3910e` / 0.4.1 on 2026-11-23, ADR-0031);
 the audit had only line-number offsets. The DTOs map with four corrections (`browser_cards`
 join, boolean fuzz, priority separation, optional `source_kind`). Calendar, elapsed-day, and
 all-attempt semantics are confirmed. The library must adopt the app's canonical review-log

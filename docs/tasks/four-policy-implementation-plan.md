@@ -8,7 +8,7 @@ date: "2026-11-22"
 # Four-policy implementation plan
 
 **Basis.** Independent planning audit at optimizer `master` `e0518f2` (clean tree), app checkout
-`7ac9307`, `fsrs-full` `70d897e` (0.4.0). This plan implements
+`7ac9307`, `fsrs-full` `5e3910e` (0.4.1; re-pinned 2026-11-23, ADR-0031). This plan implements
 [ADR-0029](../decisions/0029-four-policy-evaluation.md) / FE DE ERRATAS 001 without rewriting
 working components. It is the execution detail behind
 [`slice-roadmap.md`](slice-roadmap.md) and [`transition-plan.md`](transition-plan.md).

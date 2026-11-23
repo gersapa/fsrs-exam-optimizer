@@ -94,7 +94,7 @@ Consequences:
   (`fsrs_core._native`). Never install two versions side by side. Use one resolved version in
   the app environment; in development use the editable path source for both consumers.
 - **One engine instance per process is preferred.** `RustFsrsEngine` caches native handles by
-  `SchedulerConfig` (0.4.0). The application composition root should create one engine and
+  `SchedulerConfig` (0.4.1). The application composition root should create one engine and
   inject it into both its own services and the optimizer adapter. Do not create a second
   engine solely for optimization.
 - **Version alignment is a gate.** The optimizer must declare a compatible `fsrs-full` range;
@@ -108,14 +108,14 @@ Consequences:
 | Package | Import name | Python | Runtime dependency |
 |---|---|---|---|
 | `fsrs-full` | `fsrs_core` | `>=3.11` | `tzdata` (native extension bundled) |
-| `fsrs-exam-optimizer` | `fsrs_exam_optimizer` | `>=3.11` | `fsrs-full>=0.4.0,<0.5` |
-| `fsrs-cards-api` | `fsrs_cards_api` | `>=3.11` | `fsrs-full>=0.4.0,<0.5`, `fsrs-exam-optimizer` |
+| `fsrs-exam-optimizer` | `fsrs_exam_optimizer` | `>=3.11` | `fsrs-full>=0.4.1,<0.5` |
+| `fsrs-cards-api` | `fsrs_cards_api` | `>=3.11` | `fsrs-full>=0.4.1,<0.5`, `fsrs-exam-optimizer` |
 
 Rules:
 
-- The optimizer declares a **bounded** `fsrs-full` range. The app currently declares
-  `fsrs-full>=0.4.0`; narrow it to the same upper bound so a future 0.5.0 cannot silently
-  change optimizer behavior.
+- The optimizer declares a **bounded** `fsrs-full` range (`>=0.4.1,<0.5`). The app must
+  resolve inside the same range when it adopts the fuzz preview; narrow its lower bound from
+  `>=0.4.0` so a 0.4.0 lock cannot silently disable the capability.
 - Development uses editable path sources:
   - from `fsrs_cards/apps/api`: `../../../Kuremo/fsrs-full`
   - from `fsrs-exam-optimizer`: `../Kuremo/fsrs-full`
@@ -237,7 +237,7 @@ Do not make the optimizer depend on `exam_revision` at any point.
 | Decision | Options | Recommendation |
 |---|---|---|
 | Optimizer adapter location | app module vs separate package | App module `infrastructure/exam_optimizer/` |
-| `fsrs-full` upper bound | `<0.5`, `~=0.4.0`, exact pin | `>=0.4.0,<0.5`; exact pin in release |
+| `fsrs-full` upper bound | `<0.5`, `~=0.4.x`, exact pin | `>=0.4.1,<0.5`; exact pin in release |
 | Engine injection | shared app engine vs optimizer-owned | Shared app engine; default adapter for standalone |
 | Plan tables | reuse `revision_*` vs new schema | App ADR; do not couple the library to either |
 | Public DTO types | neutral only vs expose `fsrs_core` types | Neutral only |
@@ -251,10 +251,12 @@ This map was derived from the checked-out repositories on 2026-11-22:
   across review, RSD, simulation, and planning-adjacent modules. **The current checkout is
   `7ac9307`, where `exam_revision` and `modules/planning` are
   removed and the advisory optimizer integration is committed; APP-PIN-01B re-verified it on
-  2026-11-23, but a re-pin requires owner approval. Do not silently re-pin.**
-- `fsrs-full@70d897e` (0.4.0): Python package `fsrs_core`, native module
-  `fsrs_core._native`, runtime dependency `tzdata`.
-- This repository has `pyproject.toml` (SLICE-01) declaring `fsrs-full>=0.4.0,<0.5`; the
+  2026-11-23, but a re-pin requires owner approval. Do not silently re-pin.** Its dependency
+  floor must become `>=0.4.1` when it adopts the fuzz preview.
+- `fsrs-full@5e3910e` (0.4.1; re-pinned by ADR-0031, superseding `70d897e`/0.4.0): Python
+  package `fsrs_core`, native module `fsrs_core._native`, runtime dependency `tzdata`; the
+  public engine accepts a seedable `fuzz_draw`.
+- This repository has `pyproject.toml` (SLICE-01) declaring `fsrs-full>=0.4.1,<0.5`; the
   dependency policy above is enforced by that manifest and the import-boundary tests.
 
 No manifests in either sibling reference `fsrs-exam-optimizer` yet; the app-side dependency is

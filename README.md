@@ -19,7 +19,7 @@ A standalone planning library that uses existing FSRS-6 memory state and review 
   current checkout is `7ac9307` with the advisory optimizer integration committed and
   `exam_revision` retired. APP-PIN-01B re-verified the adapter and advisory plan flow; re-pinning
   requires owner approval.
-- **Authoritative FSRS-6 engine:** `D:\_Projects\Kuremo\fsrs-full` (`master` @ `70d897e`, 0.4.0).
+- **Authoritative FSRS-6 engine:** `D:\_Projects\Kuremo\fsrs-full` (`master` @ `5e3910e`, 0.4.1).
 - `exam_revision` is superseded by this library and is not a dependency.
 
 Both siblings are read-only. The library never writes to their data or reimplements FSRS.
@@ -61,7 +61,7 @@ uv run pytest tests/performance -m slow
 ```
 
 Python 3.11 is pinned in `.python-version`; `fsrs-full` is resolved from the local sibling
-checkout (`../Kuremo/fsrs-full`, `>=0.4.0,<0.5`).
+checkout (`../Kuremo/fsrs-full`, `>=0.4.1,<0.5`).
 
 ## Example
 

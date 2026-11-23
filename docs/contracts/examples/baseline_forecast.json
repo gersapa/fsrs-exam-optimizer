@@ -1,6 +1,6 @@
 {
   "schema_version": "0.1.0",
-  "run_id": "baseline-ef405951f0b9343b",
+  "run_id": "baseline-80c65cfca98d44fd",
   "scenario_id": "illustrative-3-card-example",
   "snapshot_id": "illustrative-snapshot-not-real",
   "snapshot_fingerprint": "c029dbeb27130b47af17a334512612c76ac61c7522cfb4023a9580db8612846f",
@@ -12,7 +12,7 @@
   "engine_id": "no_extra_reviews_v1",
   "engine_version": "0.1.0",
   "memory_model_id": "fsrs_core",
-  "memory_model_version": "0.4.0",
+  "memory_model_version": "0.4.1",
   "parameter_hashes": {
     "22222222-2222-4222-8222-222222222222": "989a1de3f8d79675"
   },

@@ -14,7 +14,7 @@ date: "2026-11-22"
 Use this as the initial task for SLICE-00. The integration targets are fixed:
 
 - `D:\_Projects\fsrs_cards` — application and data source, `master` @ `37ba588`.
-- `D:\_Projects\Kuremo\fsrs-full` — authoritative FSRS-6 engine, `master` @ `70d897e` (0.4.0).
+- `D:\_Projects\Kuremo\fsrs-full` — authoritative FSRS-6 engine, `master` @ `5e3910e` (0.4.1).
 - `exam_revision` is out of scope and superseded (ADR-0023).
 
 > You are the implementing agent for the standalone FSRS Exam Optimization Library. First read

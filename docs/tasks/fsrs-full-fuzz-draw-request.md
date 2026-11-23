@@ -14,8 +14,8 @@ date: "2026-11-23"
 - **Why this repository cannot make it:** both siblings are read-only for this project
   ([`CLAUDE.md`](../../CLAUDE.md), ADR-0023). This document is the request; no sibling file was
   modified from this repository.
-- **Blocks:** ADR-0012 Option 4 — resolved. The documented sibling pin remains `70d897e`/0.4.0
-  pending owner approval; the preview is verified against 0.4.1.
+- **Blocks:** ADR-0012 Option 4 — resolved. `fsrs-full` is re-pinned to `5e3910e` / 0.4.1
+  (ADR-0031), and the preview is implemented in SLICE-14.
 
 ## Verified current state (2026-11-23)
 

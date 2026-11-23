@@ -5,6 +5,8 @@ This file records source-agent findings from the uploaded report **“Monte Carl
 
 **Verification status (2026-11-22, SLICE-00 and SLICE-00R):** every path and function below was
 re-inspected at `fsrs_cards@37ba588` and `fsrs-full@70d897e` (0.4.0). All citations resolve.
+`fsrs-full` was re-pinned to `5e3910e` (0.4.1) on 2026-11-23 (ADR-0031); the cited paths are
+unchanged and the engine suite is clean.
 Line numbers below are current as of that re-verification; the audit's original numbers differ
 by small offsets (see SLICE-00R §6). One additional defect was confirmed by inspection:
 **reset/sequence collision** — `reset_card` sets `reps=0` while retaining logs, and the next
