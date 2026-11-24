@@ -11,9 +11,16 @@ Agent sessions lose most of their context to command output, not to thinking. A 
 unfiltered test run or `cat` of a generated file can cost more than the work itself. The
 target is **small, relevant excerpts**, not complete logs.
 
+## Why the warning can still appear
+
+`/context` is **cumulative**: it counts output already produced in the session, so documenting
+the rule cannot shrink an active session. Global and project instructions are read at session
+start; an edit made mid-session may only apply in the next session. Apply the rules manually
+from the next tool call, and start a fresh session if the context is already heavy.
+
 ## Default budget
 
-- Keep one Bash result under roughly **200 lines** or **5k tokens**.
+- Keep one Bash result under roughly **40 lines**; hard-cap exceptional output at 200 lines.
 - Prefer a count, a summary, or the last 20–40 lines over the full output.
 - If a command can produce thousands of lines, assume it will and filter it first.
 - Use `/context` when a session feels heavy; high Bash token use is the usual cause.
