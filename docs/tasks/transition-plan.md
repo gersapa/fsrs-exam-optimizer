@@ -19,10 +19,11 @@ This plan assumes the verified state of 2026-11-23:
 - The app has the read-only adapter, advisory plan store, manual rolling replan, and staleness
   committed; live/plan-aware queue mode (SLICE-11) is not started.
 - F-01 (reset/sequence) is resolved app-side at `c3781ed` (app ADR 0180); the active app
-  database is populated and reset-safe (APP-DATA-01), so real-history fitting is unblocked.
+  database is populated and reset-safe (APP-DATA-01), and SLICE-07B real per-user calibration
+  is complete (ADR-0037).
 - Correction (APP-DATA-01): the active backend database is `apps/api/data/library.sqlite`
   (populated); the empty file previously cited was the root-level `data/library.sqlite`
-  default. Real-data validation is now possible, pending SLICE-07B enablement.
+  default. Real-data calibration is now implemented and has run read-only.
 
 The rule for the whole transition: **the library becomes usable standalone before the app
 depends on it; the app gains a read-only adapter before any behavior changes; the user sees a

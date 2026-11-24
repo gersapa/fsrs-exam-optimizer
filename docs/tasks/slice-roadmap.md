@@ -19,15 +19,18 @@ verified against it. Both siblings are `master`. See
 [`../PROJECT-INITIALIZATION-REPORT.md`](../PROJECT-INITIALIZATION-REPORT.md) and
 [`slices/2026-11-23-APP-PIN-01E-optimizer-completion.md`](slices/2026-11-23-APP-PIN-01E-optimizer-completion.md).
 
-**Current milestone:** M5 orchestration and the advisory app integration are complete. Next:
-SLICE-07B real `fsrs_cards` calibration, now unblocked by the populated active profile
-(APP-DATA-01: 193 reset-safe observations across 43 cards, minimum met), then app-side
-SLICE-11 live/plan-aware queue mode. The detailed plan is
+**Current milestone:** M5 orchestration and the advisory app integration are complete.
+SLICE-07B real per-user `fsrs_cards` calibration is complete (ADR-0037), and ANKI-03 added an
+exploratory duration model without enabling time admission. Next: app-side SLICE-11
+live/plan-aware queue mode. The detailed plan is
 [`four-policy-implementation-plan.md`](four-policy-implementation-plan.md).
 A labelled **external** behavior calibration on the user's Anki corpus is also complete
 (ANKI-01/ANKI-02, ADR-0036).
 **Active workstreams:** none.
-**Last evidence:** APP-PIN-01E
+**Latest evidence:** SLICE-07B
+([`slices/2026-11-23-SLICE-07B-real-calibration.md`](slices/2026-11-23-SLICE-07B-real-calibration.md)):
+real per-user calibration is enabled and ran read-only against the active app profile (195
+observations; test log loss 1.2373 / Brier 0.6849; ADR-0037). App evidence: APP-PIN-01E
 ([`slices/2026-11-23-APP-PIN-01E-optimizer-completion.md`](slices/2026-11-23-APP-PIN-01E-optimizer-completion.md)):
 the app is verified at `7673faf`, its optimizer pin `7373c40` is code-current and an ancestor of
 library HEAD, the lock check passes, and 25 targeted app tests pass. The pin was corrected to
@@ -45,8 +48,12 @@ loss 1.3226 / Brier 0.7075 versus 1.3678 / 0.7389 for full history. The external
 `fsrs_cards` personalization and does not fit FSRS transitions. APP-DATA-01 corrected the
 recurring "0 bytes" claim: the active backend database `apps/api/data/library.sqlite` is
 populated (193 review logs, 43 cards, 2026-11-01 → 2026-11-23); the empty file was the
-root-level `data/library.sqlite` default.
-572 non-performance tests pass.
+root-level `data/library.sqlite` default. SLICE-07B enabled and ran real per-user calibration:
+`personalized_calibration`, `personalized=true`, 195 observations (the live DB grew by two),
+test log loss 1.2373 / Brier 0.6849, with a single-user/sample-size warning (ADR-0037).
+ANKI-03 added an exploratory duration model (primary global median 24,000 ms; full history
+10,861 ms) and did not enable time admission (ADR-0015).
+592 non-performance tests pass.
 
 ## Milestones
 
@@ -84,8 +91,9 @@ root-level `data/library.sqlite` default.
 | POLICY-03 | `FSRS_PLUS_OPTIMIZED` composition: mandatory regular reviews first, residual-capacity extras; separate reserve variant | ADR-0029, REQ-POL-003 | **Complete** |
 | POLICY-04 | `FULLY_OPTIMIZED` policy adapter over the greedy engine; `compare_policies` end-to-end; edge-case tests | ADR-0029, REQ-POL-004 | **Complete** |
 | GATE-1B | Four-policy 25k/10-day benchmark with paired seeds, uncertainty, capacity allowed/used | ADR-0029, 08_VALIDATION §7 | **Passed with limitations** |
-| SLICE-07 | Grade/relearning behavior model with calibration report | REQ-BEH-001, ADR-0019 | **Ready — active profile populated (APP-DATA-01); real-source enablement pending** |
+| SLICE-07 | Grade/relearning behavior model with calibration report | REQ-BEH-001, ADR-0019/0037 | **Complete — SLICE-07A synthetic; SLICE-07B real path (ADR-0037)** |
 | SLICE-07A | Synthetic calibration pipeline validation (explicitly not personalized) | REQ-BEH-001, ADR-0019 | **Complete** |
+| SLICE-07B | Real per-user `fsrs_cards` calibration: personalized label, warnings, read-only reader/CLI | REQ-BEH-001, ADR-0019/0037 | **Complete (2026-11-23)**; 195 observations; test log loss 1.2373 / Brier 0.6849; single-user, sample-size limited |
 | SLICE-08 | Monte Carlo policy search for `FULLY_OPTIMIZED`; paired four-policy comparison | ADR-0002, ADR-0018, ADR-0029 | **Complete** |
 | SLICE-09 | Orchestration: scenarios, frontier, allocation, all per policy | REQ-API-002..004, ADR-0029 | **Complete** |
 | SLICE-10 | Rolling replanning with progress ledger | REQ-API-005, ADR-0008/0030 | **Complete** |
@@ -120,6 +128,7 @@ root-level `data/library.sqlite` default.
 | ANKI-00 | Read-only aggregate coverage of the user's Anki collection | REQ-BEH-001 | **Complete (2026-11-23)**; 9,474 usable reviews since 2025-08; coverage report |
 | ANKI-01 | Read-only revlog importer to canonical external `ReviewObservation` rows | REQ-BEH-001, ADR-0036 | **Complete (2026-11-23)**; 10,862 observations since 2025-01-01, 23,542 full history |
 | ANKI-02 | External calibration comparison and external label/source | REQ-BEH-001, ADR-0019/0036 | **Complete (2026-11-23)**; primary 2025-01-01 test log loss 1.3226 / Brier 0.7075; labelled, not personalized |
+| ANKI-03 | Exploratory per-state/rating review-duration model and aggregate Anki report | REQ-BEH-001, ADR-0015/0036 | **Complete (2026-11-23)**; primary global median 24,000 ms, full history 10,861 ms; no time admission |
 | APP-DATA-01 | Verify the active app profile instead of the empty root-level default | REQ-BEH-001, ADR-0019 | **Complete (2026-11-23)**; `apps/api/data/library.sqlite` has 193 reset-safe observations across 43 cards; SLICE-07B unblocked |
 | CI-01 | Fast GitHub Actions gate for lint, types, and non-performance tests | NFR-MAINT-001, ADR-0031 | **Complete (2026-11-23)**; green run `45293111664` |
 | CI-01A | Explicit private-sibling token preflight | NFR-MAINT-001 | **Complete**; token added, green run |
@@ -160,9 +169,9 @@ blocked on data. F-02 is resolved with `exam_revision` retirement.
     committed adapter, Gate 2 tests pass. APP-PIN-01B — **re-verified at `7ac9307`**.
     APP-PIN-01C — **pin corrected to `146c671` (ADR-0032)**. APP-PIN-01D — **pin corrected
     to `c3781ed` (ADR-0033)**; F-01 resolved app-side, 24 targeted app tests pass.
-    APP-DATA-01 confirms the active profile is populated (193 observations, 43 cards), so
-    SLICE-07B can start; SLICE-11 is app-owned and waits for the app workstream (ADR-0013/0014
-    are accepted).
+    APP-DATA-01 confirms the active profile is populated (193 observations, 43 cards), and
+    SLICE-07B is **complete** (195 observations at run time; ADR-0037). SLICE-11 is app-owned
+    and waits for the app workstream (ADR-0013/0014 are accepted).
 
 In parallel, APP-PIN-01D corrected the app pin to `c3781ed` after the reset-safe sequence fix
 landed. The detailed sequence is in
@@ -196,9 +205,10 @@ remains), ADR-0014 (cheap next-card
 shortcut plus periodic full replans), ADR-0015 (time caps unsupported; admission deferred),
 ADR-0016 (no new cards), ADR-0017 (equal weights; explicit weights future), ADR-0018
 (work-unit budget plus an optional app-configured time guard), ADR-0019 (generic uncalibrated
-fallback; per-user fitting deferred), ADR-0020 (staged validation evidence), ADR-0022
-(disclosed study-day exam-time resolution), and ADR-0036 (labelled external Anki corpus; no
-FSRS fitting, no cross-user pooling). Deferred follow-ups are tracked as future slices,
+fallback; its per-user deferral is superseded by ADR-0037), ADR-0020 (staged validation
+evidence), ADR-0022 (disclosed study-day exam-time resolution), ADR-0036 (labelled external
+Anki corpus; no FSRS fitting, no cross-user pooling), and ADR-0037 (real per-user calibration,
+single-user and sample-size limited). Deferred follow-ups are tracked as future slices,
 not open decisions. None blocks POLICY-01..04 or the read-only adapter; live SLICE-11 remains
 app-owned and gated on an app workstream. The sibling fuzz-draw request landed in
 `fsrs-full` 0.4.1 (`5e3910e`), now the pinned engine (ADR-0031).
@@ -214,7 +224,7 @@ uv run pytest tests/performance -m slow
 uv run pytest tests/performance/test_four_policy_benchmark.py -m gate1b
 ```
 
-Per-slice gate: 572 passed. Performance: 6 slow. GATE-1B: 3 passed — staggered 454.5 s,
+Per-slice gate: 592 passed. Performance: 6 slow. GATE-1B: 3 passed — staggered 454.5 s,
 legacy 190.5 s, memory proxy 55.5 MiB; five-rollout memory 61.7 MiB (instrumented).
 Historical GATE-1B timing remains 391.7 s primary / 207.6 s legacy. CI runs the fast gate on
 PRs/pushes; performance and GATE-1B remain manual release checks. Records of completed slices

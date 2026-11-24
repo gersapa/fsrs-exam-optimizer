@@ -100,6 +100,7 @@ entry point.
 | [decisions/0034-app-time-cap-boundary.md](decisions/0034-app-time-cap-boundary.md) | App planner hides review-time caps in v0 |
 | [decisions/0035-app-pin-7673faf.md](decisions/0035-app-pin-7673faf.md) | App pin corrected to `fsrs_cards` `7673faf` |
 | [decisions/0036-external-anki-corpus.md](decisions/0036-external-anki-corpus.md) | External same-user Anki corpus for behavior calibration |
+| [decisions/0037-real-profile-calibration.md](decisions/0037-real-profile-calibration.md) | Real per-user `fsrs_cards` calibration; personalized label |
 | [decisions/_source-12_ADRS_AND_OPEN_DECISIONS.md](decisions/_source-12_ADRS_AND_OPEN_DECISIONS.md) | Provenance copy of the original ADR table (delete after acceptance) |
 
 ## Tasks
@@ -176,7 +177,9 @@ entry point.
 | [tasks/slices/2026-11-23-ANKI-00-coverage.md](tasks/slices/2026-11-23-ANKI-00-coverage.md) | Aggregate Anki collection coverage |
 | [tasks/slices/2026-11-23-ANKI-01-observations.md](tasks/slices/2026-11-23-ANKI-01-observations.md) | Anki revlog importer to external observations |
 | [tasks/slices/2026-11-23-ANKI-02-external-calibration.md](tasks/slices/2026-11-23-ANKI-02-external-calibration.md) | External Anki calibration comparison and label |
+| [tasks/slices/2026-11-23-ANKI-03-duration-model.md](tasks/slices/2026-11-23-ANKI-03-duration-model.md) | Exploratory per-state/rating duration summaries; model-only, no time admission |
 | [tasks/slices/2026-11-23-APP-DATA-01-profile-verification.md](tasks/slices/2026-11-23-APP-DATA-01-profile-verification.md) | Active app profile verification; corrects the 0-byte claim |
+| [tasks/slices/2026-11-23-SLICE-07B-real-calibration.md](tasks/slices/2026-11-23-SLICE-07B-real-calibration.md) | Real per-user calibration; personalized label and aggregate metrics |
 | [tasks/slices/2026-11-23-DOC-TRUTH-PASS-02.md](tasks/slices/2026-11-23-DOC-TRUTH-PASS-02.md) | Current-state documentation reconciliation |
 | [tasks/slices/2026-11-23-ADR-0034-time-cap-boundary.md](tasks/slices/2026-11-23-ADR-0034-time-cap-boundary.md) | App time-cap boundary decision |
 | [tasks/slices/2026-11-23-CI-01-github-actions.md](tasks/slices/2026-11-23-CI-01-github-actions.md) | Fast GitHub Actions CI gate |
@@ -198,6 +201,7 @@ entry point.
 | [contracts/examples/workload_frontier.json](contracts/examples/workload_frontier.json) | Generated `WorkloadFrontier` |
 | [contracts/examples/allocation_result.json](contracts/examples/allocation_result.json) | Generated typed-unsupported `AllocationResult` |
 | [contracts/examples/calibration_report.json](contracts/examples/calibration_report.json) | Generated synthetic `CalibrationReport` |
+| [contracts/examples/duration_model_report.json](contracts/examples/duration_model_report.json) | Generated exploratory `DurationModelReport` |
 | [contracts/examples/review_observation.json](contracts/examples/review_observation.json) | Generated `ReviewObservation` |
 | [contracts/examples/simulation_result.json](contracts/examples/simulation_result.json) | Generated `SimulationResult` |
 | [contracts/examples/policy_comparison.json](contracts/examples/policy_comparison.json) | Generated four-policy comparison |
@@ -213,6 +217,7 @@ entry point.
 | [contracts/schemas/workload_frontier.schema.json](contracts/schemas/workload_frontier.schema.json) | `WorkloadFrontier` JSON Schema |
 | [contracts/schemas/allocation_result.schema.json](contracts/schemas/allocation_result.schema.json) | `AllocationResult` JSON Schema |
 | [contracts/schemas/calibration_report.schema.json](contracts/schemas/calibration_report.schema.json) | `CalibrationReport` JSON Schema |
+| [contracts/schemas/duration_model_report.schema.json](contracts/schemas/duration_model_report.schema.json) | `DurationModelReport` JSON Schema (duration `0.1.0`) |
 | [contracts/schemas/review_observation.schema.json](contracts/schemas/review_observation.schema.json) | `ReviewObservation` JSON Schema |
 | [contracts/schemas/simulation_result.schema.json](contracts/schemas/simulation_result.schema.json) | `SimulationResult` JSON Schema |
 | [contracts/schemas/policy_comparison.schema.json](contracts/schemas/policy_comparison.schema.json) | `PolicyComparison` JSON Schema |

@@ -51,6 +51,7 @@ Slice NN — <name>
 | [2026-11-23-GATE-1B-four-policy-benchmark.md](2026-11-23-GATE-1B-four-policy-benchmark.md) | Passed with limitations — paired four-policy benchmark |
 | [2026-11-23-SLICE-08-monte-carlo.md](2026-11-23-SLICE-08-monte-carlo.md) | Complete — bounded Monte Carlo Policy D |
 | [2026-11-23-SLICE-07A-synthetic-calibration.md](2026-11-23-SLICE-07A-synthetic-calibration.md) | Complete — synthetic calibration pipeline validation |
+| [2026-11-23-SLICE-07B-real-calibration.md](2026-11-23-SLICE-07B-real-calibration.md) | Complete — real per-user calibration; personalized label; 195 observations, test log loss 1.2373 / Brier 0.6849 |
 | [2026-11-23-SLICE-09-orchestration.md](2026-11-23-SLICE-09-orchestration.md) | Complete — scenario comparison, frontier, allocation refusal |
 | [2026-11-23-SLICE-10-rolling-replan.md](2026-11-23-SLICE-10-rolling-replan.md) | Complete — future-only rolling replanning with a progress ledger |
 | [2026-11-23-SLICE-10A-ledger-roundtrip.md](2026-11-23-SLICE-10A-ledger-roundtrip.md) | Complete — versioned ledger JSON round-trip |
@@ -93,6 +94,7 @@ Slice NN — <name>
 | [2026-11-23-ANKI-00-coverage.md](2026-11-23-ANKI-00-coverage.md) | Complete — aggregate Anki coverage; 23,542 usable reviews, 9,474 since 2025-08 |
 | [2026-11-23-ANKI-01-observations.md](2026-11-23-ANKI-01-observations.md) | Complete — revlog importer; 10,862 external observations since 2025-01-01 |
 | [2026-11-23-ANKI-02-external-calibration.md](2026-11-23-ANKI-02-external-calibration.md) | Complete — labelled external calibration; primary window beats full history held-out |
+| [2026-11-23-ANKI-03-duration-model.md](2026-11-23-ANKI-03-duration-model.md) | Complete — exploratory duration summaries; model-only, no time admission |
 | [2026-11-23-APP-DATA-01-profile-verification.md](2026-11-23-APP-DATA-01-profile-verification.md) | Complete — active app profile is populated; the "0 bytes" claim corrected |
 | [2026-11-23-DOC-TRUTH-PASS-02.md](2026-11-23-DOC-TRUTH-PASS-02.md) | Complete — current-state docs reconciled after ADR decisions |
 | [2026-11-23-ADR-0034-time-cap-boundary.md](2026-11-23-ADR-0034-time-cap-boundary.md) | Complete — review-time caps hidden in the app v0 |

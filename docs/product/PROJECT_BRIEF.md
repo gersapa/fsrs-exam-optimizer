@@ -96,8 +96,8 @@ and decision policy `π`:
 | ID | Gap |
 |---|---|
 | G-001 | Four policies, five comparisons, orchestration, rolling replanning, schemas, compute profiles, and the fuzz preview are implemented (2026-11-23). The app's advisory integration and explicit optimizer session are committed; live plan-aware queue mode remains app-owned. Real-data calibration remains. |
-| G-002 | Real-profile review coverage is measured read-only (APP-DATA-01: 193 reviews, 43 cards, 23 days). It meets the 50-observation minimum but is small and single-user. |
-| G-003 | Only synthetic and external-corpus calibration are validated; no real `fsrs_cards` fitted grade model yet. SLICE-07B is unblocked. Bounded Monte Carlo Policy D and the fallback grade model exist. |
+| G-002 | Real-profile review coverage is measured read-only (APP-DATA-01: 193 reviews, 43 cards, 23 days; 195 at the SLICE-07B run). It meets the 50-observation minimum but is small and single-user. |
+| G-003 | Synthetic, external-corpus, and real per-user calibration paths are implemented. The real fit is labelled `personalized_calibration` with a single-user/sample-size warning (ADR-0037); its held-out test set is only 39 observations, so no strong personal claim follows. Bounded Monte Carlo Policy D and the fallback grade model exist. |
 | G-004 | Requirement IDs were backfilled on 2026-11-22; traceability to tests is partial. |
 | G-005 | GATE-1B passed with limitations; no policy-superiority claim is established. CI covers the fast gate; no license is declared. |
 

@@ -18,6 +18,7 @@ from referencing import Registry, Resource
 
 from fsrs_exam_optimizer import (
     CALIBRATION_SCHEMA_VERSION,
+    DURATION_SCHEMA_VERSION,
     ORCHESTRATION_SCHEMA_VERSION,
     POLICY_SCHEMA_VERSION,
     SCHEMA_VERSION,
@@ -33,6 +34,7 @@ from fsrs_exam_optimizer import (
     compare_policies_fuzz_preview,
     compare_scenarios,
     find_minimum_workload,
+    fit_duration_model,
     no_extra_reviews,
     optimize_new_card_allocation,
     optimize_schedule,
@@ -66,6 +68,7 @@ EXAMPLE_SCHEMAS = (
     ("workload_frontier.json", "workload_frontier.schema.json"),
     ("allocation_result.json", "allocation_result.schema.json"),
     ("calibration_report.json", "calibration_report.schema.json"),
+    ("duration_model_report.json", "duration_model_report.schema.json"),
     ("review_observation.json", "review_observation.schema.json"),
     ("simulation_result.json", "simulation_result.schema.json"),
 )
@@ -187,6 +190,25 @@ def test_generated_payloads_validate_against_their_schemas() -> None:
     _, report = calibrate_grade_model(observations, minimum_observations=50)
     _validate("calibration_report.schema.json", report.to_dict())
 
+    duration_observations = tuple(
+        ReviewObservation(
+            card_id=f"card-{index % 5}",
+            review_time=base + timedelta(minutes=index),
+            study_day=date(2026, 8, 1),
+            rating=Rating.GOOD,
+            state_before=CardState.REVIEW,
+            state_after=CardState.REVIEW,
+            sequence=index,
+            log_id=f"duration-log-{index}",
+            duration_ms=15_000 + 250 * index,
+        )
+        for index in range(40)
+    )
+    _, duration_report = fit_duration_model(
+        duration_observations, minimum_samples=10
+    )
+    _validate("duration_model_report.schema.json", duration_report.to_dict())
+
     observation = ReviewObservation(
         card_id=SUBJECT_ID,
         review_time=datetime(2026, 11, 17, tzinfo=UTC),
@@ -239,6 +261,11 @@ def test_schema_versions_match_the_code_constants() -> None:
     assert (
         calibration_schema["properties"]["schema_version"]["const"]
         == CALIBRATION_SCHEMA_VERSION
+    )
+    duration_schema = _load(SCHEMAS / "duration_model_report.schema.json")
+    assert (
+        duration_schema["properties"]["schema_version"]["const"]
+        == DURATION_SCHEMA_VERSION
     )
     simulation_schema = _load(SCHEMAS / "simulation_result.schema.json")
     assert (

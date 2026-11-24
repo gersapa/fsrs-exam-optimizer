@@ -26,6 +26,12 @@ from .behavior import (
     sort_observations,
     split_reset_episodes,
 )
+from .behavior.duration import (
+    DURATION_MODEL_ID,
+    DURATION_MODEL_VERSION,
+    DurationModel,
+    fit_duration_model,
+)
 from .contracts import (
     ALL_POLICIES,
     CALIBRATION_SCHEMA_VERSION,
@@ -84,6 +90,13 @@ from .contracts import (
     normalize_policies,
     normalize_policy_id,
 )
+from .contracts.behavior import (
+    DURATION_SCHEMA_VERSION,
+    DurationCell,
+    DurationModelLabel,
+    DurationModelReport,
+    DurationSummary,
+)
 from .profiles import (
     BATCH_COMPUTE_PROFILE,
     INTERACTIVE_COMPUTE_PROFILE,
@@ -96,6 +109,9 @@ __all__ = [
     "BATCH_COMPUTE_PROFILE",
     "CALIBRATION_SCHEMA_VERSION",
     "COMPARISON_NAMES",
+    "DURATION_MODEL_ID",
+    "DURATION_MODEL_VERSION",
+    "DURATION_SCHEMA_VERSION",
     "INTERACTIVE_COMPUTE_PROFILE",
     "ORCHESTRATION_SCHEMA_VERSION",
     "POLICY_SCHEMA_VERSION",
@@ -110,6 +126,11 @@ __all__ = [
     "ComparisonName",
     "ComputeProfile",
     "DailyPlan",
+    "DurationCell",
+    "DurationModel",
+    "DurationModelLabel",
+    "DurationModelReport",
+    "DurationSummary",
     "ExamOptimizerError",
     "ExamScenario",
     "FittedGradeModel",
@@ -157,6 +178,7 @@ __all__ = [
     "compare_policies_fuzz_preview",
     "compare_scenarios",
     "find_minimum_workload",
+    "fit_duration_model",
     "fit_grade_model",
     "has_reset_boundary",
     "no_extra_reviews",

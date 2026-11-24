@@ -36,22 +36,24 @@ Carlo rolling-horizon policy optimizer**; it supplies Policy D.
 
 ## Status and authority
 
-- **POLICY-01–04, GATE-1B, and SLICE-07A–18 are complete (2026-11-23):** all four
-  policies and five comparisons are implemented; Policy D is bounded Monte Carlo; synthetic
-  and labelled external calibration, scenario comparison, an evaluated workload frontier,
-  future-only rolling replanning, versioned ledger persistence, twelve JSON Schemas, a full
-  `ExamScenario` round-trip, compute profiles, and a clean wheel/sdist with `py.typed` exist;
-  new-card allocation is typed unsupported. **572 per-slice/property/statistical tests and 6
-  performance tests pass**; F-11 is closed; the F-10 ordering/reset-episode guardrail and the
-  ADR-0012 fuzz preview are enforced; ruff and mypy are clean. ADR-0018's work-unit budget
-  and optional time guard are implemented with partial-result labels. CI runs the fast gate;
-  performance and GATE-1B remain explicit release checks. There is **no `fsrs_cards`
-  real-data calibration yet**, but the active app profile at `apps/api/data/library.sqlite`
-  is populated (193 reset-safe observations across 43 cards; APP-DATA-01), so SLICE-07B is
-  unblocked. The same-user Anki corpus yields a labelled external calibration only (never
-  personalized, no FSRS fitting). There is no live app mode (advisory mode and the explicit
-  optimizer session are committed at `7673faf`; SLICE-11 is not started). **No ADR decision
-  remains open.** See [`docs/tasks/slices/`](docs/tasks/slices/README.md).
+- **POLICY-01–04, GATE-1B, SLICE-07B, and SLICE-07A–18 are complete (2026-11-23):** all four
+  policies and five comparisons are implemented; Policy D is bounded Monte Carlo; synthetic,
+  labelled external, and real per-user calibration, scenario comparison, an evaluated workload
+  frontier, future-only rolling replanning, versioned ledger persistence, thirteen JSON
+  Schemas, a full `ExamScenario` round-trip, compute profiles, and a clean wheel/sdist with
+  `py.typed` exist; new-card allocation is typed unsupported. **592
+  per-slice/property/statistical tests and 6 performance tests pass**; F-11 is closed; the
+  F-10 ordering/reset-episode guardrail and the ADR-0012 fuzz preview are enforced; ruff and
+  mypy are clean. ADR-0018's work-unit budget and optional time guard are implemented with
+  partial-result labels. CI runs the fast gate; performance and GATE-1B remain explicit
+  release checks. Real per-user calibration is enabled under ADR-0037: 195 reset-safe
+  observations across 43 cards, test log loss 1.2373 / Brier 0.6849, labelled
+  `personalized_calibration` with a single-user/sample-size warning. The same-user Anki corpus
+  yields a labelled external calibration only (never personalized, no FSRS fitting), and
+  ANKI-03's duration model is exploratory with no time admission. There is no live app mode
+  (advisory mode and the explicit optimizer session are committed at `7673faf`; SLICE-11 is
+  not started). **No ADR decision remains open.** See
+  [`docs/tasks/slices/`](docs/tasks/slices/README.md).
 - **SLICE-00 interface verification is complete and re-verified (SLICE-00R, 2026-11-22)** at
   the historical pins `fsrs_cards@37ba588` and `fsrs-full@70d897e` (0.4.0); the engine was
   re-pinned to 0.4.1 on 2026-11-23 (ADR-0031) and the app pin was corrected to `7673faf`
@@ -62,8 +64,8 @@ Carlo rolling-horizon policy optimizer**; it supplies Policy D.
   exist; pure transitions and RSD exist; the conditional grade model, all-attempt simulator,
   optimizer, and rolling controller do not. The audit inspected the root-level
   `data/library.sqlite`, which was **0 bytes**; the **active** backend database is
-  `apps/api/data/library.sqlite` and is populated (APP-DATA-01, 2026-11-23). Earlier
-  sample-size and fitted-distribution claims remain unverified only until SLICE-07B runs.
+  `apps/api/data/library.sqlite` and is populated (APP-DATA-01, 2026-11-23). SLICE-07B has
+  now fitted it, but the sample remains small and single-user.
 - Audit paths are *audit-reported*, not re-verified. Reconfirm against the checked-out
   siblings before relying on them.
 - User decisions supersede incidental examples. Do not silently decide open product
@@ -104,8 +106,9 @@ seed-reproducible ADR-0012 sensitivity path; the primary comparison stays unfuzz
 `BATCH_COMPUTE_PROFILE` and `INTERACTIVE_COMPUTE_PROFILE` publish starting compute settings.
 `rolling_replan` accepts a `ProgressLedger` and returns a
 policy-aware `PolicyComparison` for the remaining horizon (ADR-0030).
-`calibrate_grade_model` supports synthetic and labelled `source="external"` calibration
-(ADR-0036); `source="real"` remains refused.
+`calibrate_grade_model` supports synthetic, labelled `source="external"` (ADR-0036), and real
+per-user `source="real"` calibration (ADR-0037). `fit_duration_model` is exploratory only
+(ANKI-03) and never enables time admission (ADR-0015).
 **Detail:** [`docs/architecture/02_CONTRACTS.md`](docs/architecture/02_CONTRACTS.md).
 
 ## Benchmark
