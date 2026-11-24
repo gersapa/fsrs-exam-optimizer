@@ -24,7 +24,7 @@ Current-state prose still cited the pre-0.2.0 app and optimizer pins:
 ## Fixed
 
 - `docs/current-state.json` is now the machine-readable source of truth:
-  - app `915acdb`, source `7673faf`, optimizer ref `8ac6ed0`, schema 52,
+  - app `8975378`, source `7673faf`, optimizer ref `8ac6ed0`, schema 52,
     Alembic `0054_exam_grade_models`;
   - library 0.2.0; `fsrs-full` repo `418708b` / engine pin `5e3910e`;
   - stale-pin list for the guard.
@@ -57,4 +57,4 @@ missed pass visible in CI.
 
 ## Status
 
-**Complete.** Current prose matches `915acdb` / `8ac6ed0` / schema 52, and drift is now guarded.
+**Complete.** Current prose matches `8975378` / `8ac6ed0` / schema 52, and drift is now guarded.

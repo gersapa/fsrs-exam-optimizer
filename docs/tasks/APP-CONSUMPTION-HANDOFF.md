@@ -9,7 +9,7 @@ date: "2026-11-24"
 
 - **Status:** Delivered (2026-11-24); retained as the original checklist.
 - **Library side:** `0.2.0` at `8ac6ed0` (`master`).
-- **App side:** `fsrs_cards` `master` @ `915acdb`; optimizer pin `8ac6ed0`; schema 52.
+- **App side:** `fsrs_cards` `master` @ `8975378`; optimizer pin `8ac6ed0`; schema 52.
   The app consumes `exam_calibration_observations/1` through app ADR 0191 and stores only
   aggregate model data; app ADR 0188/0190 added the opt-in, disclosure, and plan provenance.
 - **Remaining app items:** hosted stored models stay local-only by decision; app handoff/roadmap

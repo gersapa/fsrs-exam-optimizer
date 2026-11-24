@@ -74,7 +74,7 @@ implemented.
 > **Current pins:** ADR-0031 supersedes the `fsrs-full` pin values in ADR-0027 and the
 > dependency floor in ADR-0021/ADR-0028. ADR-0035 supersedes the app source pin in ADR-0027,
 > ADR-0031's app-pin clause, ADR-0032, and ADR-0033; ADR-0038/0040 move the app's optimizer
-> checkout ref. Use `fsrs_cards@915acdb` (source pin `7673faf`),
+> checkout ref. Use `fsrs_cards@8975378` (source pin `7673faf`),
 > `fsrs-exam-optimizer@8ac6ed0`, and `fsrs-full@5e3910e` (0.4.1). Those records remain
 > historical.
 

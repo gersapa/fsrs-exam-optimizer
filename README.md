@@ -36,7 +36,7 @@ checks, not part of the standard pull-request gate.
 
 ## Integration targets
 
-- **Application and data source:** `D:\_Projects\fsrs_cards` — `master` @ `915acdb` (source
+- **Application and data source:** `D:\_Projects\fsrs_cards` — `master` @ `8975378` (source
   pin `7673faf`, ADR-0035; optimizer ref `8ac6ed0`, ADR-0040), with the completed advisory
   optimizer integration, advisory mode, explicit optimizer session, reset-safe review
   sequences (F-01), opt-in personalized model, and persisted grade-model provenance
