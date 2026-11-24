@@ -18,7 +18,8 @@
 > of this proposal; JSON Schemas for the twelve core JSON-emitting DTOs (snapshot, scenario,
 > schedule result, baseline, policy comparison, ledger, scenario comparison, workload frontier,
 > allocation, calibration report, review observation, and simulation result) plus the
-> exploratory `DurationModelReport` exist under
+> exploratory `DurationModelReport` and the app `exam_calibration_observations/1` export
+> schema exist under
 > [`../contracts/schemas/`](../contracts/schemas/) and are
 > validated by `tests/contract/test_json_schemas.py` (SLICE-12/12A/12B/12C/12D). Policy
 > selection remains a `compare_policies` argument; `ExamScenario` retains its legacy optional

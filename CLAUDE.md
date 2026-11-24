@@ -21,14 +21,14 @@ Carlo rolling-horizon policy optimizer**; it supplies Policy D.
 
 ## Integration targets (fixed)
 
-- Application and data source: `D:\_Projects\fsrs_cards`, `master` @ `6466cd1` (app pin
-  updated 2026-11-23; source pin `7673faf` per ADR-0035, optimizer ref per ADR-0038). The
-  advisory optimizer integration, advisory mode, explicit optimizer session, reset-safe review
-  sequences (F-01), and sibling re-pin are committed (`exam_revision` retired, schema 50,
-  Alembic `0052_optimizer_session_mode`). The app depends on `fsrs-exam-optimizer` and
-  `fsrs-full>=0.4.1,<0.5`; its CI pins this library at `c4eb449`. `37ba588`/`7ac9307`/
-  `146c671`/`c3781ed`/`7673faf` and optimizer `7373c40` are historical; do not silently
-  re-pin.
+- Application and data source: `D:\_Projects\fsrs_cards`, `master` @ `9162b87` (2026-11-24;
+  source pin `7673faf` per ADR-0035; optimizer ref `c6ada86` per ADR-0040). The advisory
+  optimizer integration, advisory mode, explicit optimizer session, reset-safe sequences
+  (F-01), opt-in real model, and persisted grade-model provenance are committed
+  (`exam_revision` retired, schema 51, Alembic `0053_exam_plan_grade_model_provenance`). The
+  app depends on `fsrs-exam-optimizer` and `fsrs-full>=0.4.1,<0.5`; its CI pins this library
+  at `c6ada86`. `37ba588`/`7ac9307`/`146c671`/`c3781ed`/`7673faf` and optimizer
+  `7373c40`/`c4eb449` are historical; do not silently re-pin.
 - Authoritative FSRS-6 engine: `D:\_Projects\Kuremo\fsrs-full`, `master` @ `5e3910e`
   (version 0.4.1). The dependency floor is `fsrs-full>=0.4.1,<0.5`; ADR-0031 records the
   re-pin from 0.4.0/`70d897e` and the seedable `fuzz_draw` it provides.
@@ -41,7 +41,7 @@ Carlo rolling-horizon policy optimizer**; it supplies Policy D.
 - **POLICY-01–04, GATE-1B, SLICE-07B, and SLICE-07A–18 are complete (2026-11-23):** all four
   policies and five comparisons are implemented; Policy D is bounded Monte Carlo; synthetic,
   labelled external, and real per-user calibration, scenario comparison, an evaluated workload
-  frontier, future-only rolling replanning, versioned ledger persistence, thirteen JSON
+  frontier, future-only rolling replanning, versioned ledger persistence, fourteen JSON
   Schemas, a full `ExamScenario` round-trip, compute profiles, and a clean wheel/sdist with
   `py.typed` exist; new-card allocation is typed unsupported. **628
   per-slice/property/statistical tests and 6 performance tests pass**; F-11 is closed; the
@@ -54,8 +54,8 @@ Carlo rolling-horizon policy optimizer**; it supplies Policy D.
   fitted pilot sensitivity check exists (not a superiority claim). The same-user Anki corpus
   yields a labelled external calibration only (never personalized, no FSRS fitting), and
   ANKI-03's duration model is exploratory with no time admission. There is no live app mode
-  (advisory mode and the explicit optimizer session are committed at `7673faf`; SLICE-11 is
-  not started). **No ADR decision remains open.** See
+  (advisory mode, the explicit optimizer session, and the opt-in real model are committed
+  app-side; SLICE-11 is not started). **No ADR decision remains open.** See
   [`docs/tasks/slices/`](docs/tasks/slices/README.md).
 - **SLICE-00 interface verification is complete and re-verified (SLICE-00R, 2026-11-22)** at
   the historical pins `fsrs_cards@37ba588` and `fsrs-full@70d897e` (0.4.0); the engine was
