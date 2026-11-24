@@ -178,6 +178,7 @@ entry point.
 | [tasks/slices/2026-11-23-CI-01B-first-green-run.md](tasks/slices/2026-11-23-CI-01B-first-green-run.md) | First green CI run |
 | [tasks/slices/2026-11-23-APP-PIN-01C-pin-correction.md](tasks/slices/2026-11-23-APP-PIN-01C-pin-correction.md) | App pin corrected to `146c671` |
 | [tasks/slices/2026-11-23-APP-PIN-01D-f01-pin-correction.md](tasks/slices/2026-11-23-APP-PIN-01D-f01-pin-correction.md) | App pin corrected to `c3781ed`; F-01 resolved |
+| [tasks/slices/2026-11-23-APP-PIN-01E-optimizer-completion.md](tasks/slices/2026-11-23-APP-PIN-01E-optimizer-completion.md) | Optimizer completion verified at `7673faf`; re-pin pending |
 
 ## Contracts
 
