@@ -1,7 +1,10 @@
 """Simple state/step-stratified grade model with additive smoothing.
 
-This is a calibration-pipeline validation model, not a personalized fit. It
-uses generic priors and refuses real-history fitting until SLICE-07B gates it.
+This is a behavior-frequency model over state/learning-step buckets, not an
+FSRS transition model. It can be fitted on synthetic, labelled external, or
+the user's own reset-safe ``fsrs_cards`` history (SLICE-07B, ADR-0037). Real
+fits are single-user and sample-size limited; they are never population-level
+or FSRS transition calibration.
 """
 
 from __future__ import annotations
@@ -13,7 +16,7 @@ from hashlib import sha256
 from types import MappingProxyType
 
 from ..contracts.behavior import CalibrationLabel, ReviewObservation
-from ..contracts.errors import InsufficientBehaviorData, InvalidScenario, UnsupportedCapability
+from ..contracts.errors import InsufficientBehaviorData, InvalidScenario
 from ..contracts.models import CardMemoryState, CardState, PresetConfig, Rating
 from ..ports.memory import MemoryModel
 
@@ -199,22 +202,21 @@ def fit_grade_model(
 ) -> FittedGradeModel:
     """Fit the exploratory state/step frequency model.
 
-    Synthetic and external-corpus fitting are allowed. Real ``fsrs_cards``
-    history is refused in SLICE-07A; it requires a populated read-only database
-    and the SLICE-07B decision.
+    ``source="synthetic"`` fits synthetic observations. ``source="external"``
+    fits a labelled same-user external corpus (for example Anki history).
+    ``source="real"`` fits this user's reset-safe ``fsrs_cards`` history and is
+    labelled personalized (SLICE-07B, ADR-0037). A real fit is single-user and
+    sample-size limited; it is not a population model and not FSRS transition
+    calibration.
     """
-    if source == "real":
-        raise UnsupportedCapability(
-            "real-history fitting is gated on a populated read-only database "
-            "and the SLICE-07B decision"
-        )
-    if source not in ("synthetic", "external"):
+    if source not in ("synthetic", "external", "real"):
         raise InvalidScenario("source must be synthetic, external, or real")
-    label = (
-        CalibrationLabel.EXTERNAL
-        if source == "external"
-        else CalibrationLabel.SYNTHETIC
-    )
+    if source == "external":
+        label = CalibrationLabel.EXTERNAL
+    elif source == "real":
+        label = CalibrationLabel.PERSONALIZED
+    else:
+        label = CalibrationLabel.SYNTHETIC
     if prior_strength < 0:
         raise InvalidScenario("prior_strength must be non-negative")
     if len(observations) < minimum_observations:

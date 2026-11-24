@@ -101,8 +101,10 @@ def calibrate_grade_model(
     ``source="synthetic"`` fits synthetic observations. ``source="external"``
     fits a labelled same-user external corpus (for example Anki history) and is
     never presented as personalized ``fsrs_cards`` calibration. ``source="real"``
-    remains refused until a populated read-only database and the SLICE-07B
-    decision exist.
+    fits this user's reset-safe ``fsrs_cards`` history and is labelled
+    ``personalized_calibration`` (SLICE-07B, ADR-0037). A real fit is single-user
+    and sample-size limited; it is not a population model and not FSRS
+    transition calibration.
 
     ``exclude_post_reset`` (default) drops every observation after a detected
     reset before splitting, enforcing F-10. Set it to ``False`` only for
@@ -143,13 +145,7 @@ def calibrate_grade_model(
     )
     test_log_loss, test_brier = _log_loss_and_brier(split.test, model)
     warnings = [
-        (
-            "external_corpus: fitted on same-user external history; this model is "
-            "not personalized to fsrs_cards."
-            if source == "external"
-            else "synthetic_calibration: fitted on synthetic observations; this model "
-            "is not personalized to any user."
-        ),
+        _source_warning(source),
         "label_declared: source and label are caller-declared; the library does "
         "not verify data provenance.",
         "reliability_bins: bins describe the binary Again probability, not a "
@@ -166,13 +162,9 @@ def calibrate_grade_model(
             f"{reset_episodes} post-reset episode(s); {detail} (F-01/F-10)."
         )
     report = CalibrationReport(
-        label=(
-            CalibrationLabel.EXTERNAL
-            if source == "external"
-            else CalibrationLabel.SYNTHETIC
-        ),
+        label=_label_for_source(source),
         source=source,
-        personalized=False,
+        personalized=source == "real",
         model_id=model.model_id,
         model_version=model.model_version,
         artifact_hash=model.artifact_hash,
@@ -188,6 +180,33 @@ def calibrate_grade_model(
         warnings=tuple(warnings),
     )
     return model, report
+
+
+def _label_for_source(
+    source: Literal["synthetic", "external", "real"],
+) -> CalibrationLabel:
+    if source == "real":
+        return CalibrationLabel.PERSONALIZED
+    if source == "external":
+        return CalibrationLabel.EXTERNAL
+    return CalibrationLabel.SYNTHETIC
+
+
+def _source_warning(source: Literal["synthetic", "external", "real"]) -> str:
+    if source == "real":
+        return (
+            "real_profile_calibration: fitted on this user's reset-safe "
+            "fsrs_cards history; single-user and sample-size limited."
+        )
+    if source == "external":
+        return (
+            "external_corpus: fitted on same-user external history; this model is "
+            "not personalized to fsrs_cards."
+        )
+    return (
+        "synthetic_calibration: fitted on synthetic observations; this model "
+        "is not personalized to any user."
+    )
 
 
 def _assert_non_empty(split: ObservationSplit) -> None:

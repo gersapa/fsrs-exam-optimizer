@@ -15,7 +15,6 @@ from fsrs_exam_optimizer import (
     InvalidScenario,
     Rating,
     ReviewObservation,
-    UnsupportedCapability,
     calibrate_grade_model,
     fit_grade_model,
 )
@@ -134,9 +133,9 @@ def test_split_requires_enough_observations() -> None:
         chronological_split(_observations(2))
 
 
-def test_fit_refuses_real_history_and_small_samples() -> None:
-    with pytest.raises(UnsupportedCapability):
-        fit_grade_model(_observations(60), source="real")
+def test_fit_accepts_real_history_and_refuses_small_samples() -> None:
+    model = fit_grade_model(_observations(60), source="real")
+    assert model.label is CalibrationLabel.PERSONALIZED
     with pytest.raises(InsufficientBehaviorData):
         fit_grade_model(_observations(10), minimum_observations=50)
     with pytest.raises(InvalidScenario):
@@ -182,9 +181,15 @@ def test_calibration_labels_an_external_corpus() -> None:
     assert any("external_corpus" in warning for warning in report.warnings)
 
 
-def test_calibration_refuses_real_source() -> None:
-    with pytest.raises(UnsupportedCapability):
-        calibrate_grade_model(_observations(100), source="real")
+def test_calibration_accepts_real_source() -> None:
+    model, report = calibrate_grade_model(_observations(120), source="real")
+    assert report.label is CalibrationLabel.PERSONALIZED
+    assert report.source == "real"
+    assert report.personalized is True
+    assert model.label is CalibrationLabel.PERSONALIZED
+    assert any(
+        "real_profile_calibration" in warning for warning in report.warnings
+    )
 
 
 def test_utc_timestamp_required() -> None:
