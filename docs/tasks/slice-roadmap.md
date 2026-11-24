@@ -46,7 +46,7 @@ provenance (schema 52) are committed, and 1321 backend / 1203 workbench tests pa
 default remains the generic preset; personalized fits are explicit and sample-gated.
 Library evidence: RELEASE-0.2.0
 ([`slices/2026-11-24-RELEASE-0.2.0.md`](slices/2026-11-24-RELEASE-0.2.0.md)):
-664 fast and 6 slow tests pass; GATE-1B passes at staggered 810.1 s (< 900), legacy 282.9 s
+665 fast and 6 slow tests pass; GATE-1B passes at staggered 810.1 s (< 900), legacy 282.9 s
 (< 360), memory 56.0 MiB under ADR-0042. SLICE-17 built a clean wheel with `py.typed`,
 no tests, and complete metadata; SLICE-18 added budget property invariants. ANKI-00 added a
 read-only Anki coverage tool and measured 9,474 usable reviews since 2025-08 from the user's
@@ -70,7 +70,7 @@ on 214 observations (log loss 0.9213 → 1.1115 across prefixes; descriptive onl
 GREEDY-EXPECTED-VALUE-01 (ADR-0041) replaces the deterministic-Good greedy valuation with
 expected gain per expected attempt (`greedy_v2`), adds the optional `last_rating`, and adds
 Monte Carlo's `expected_gain` rank mode. The 25k baseline+greedy benchmark measures 108.7 s.
-664 non-performance tests pass.
+665 non-performance tests pass.
 
 ## Milestones
 
@@ -146,8 +146,8 @@ Monte Carlo's `expected_gain` rank mode. The 25k baseline+greedy benchmark measu
 | SLICE-17 | Release packaging: build, wheel contents, metadata, changelog | NFR-MAINT-001 | **Complete (2026-11-23)**; no license declared yet |
 | GATE-1B-RELEASE-RUN | Clean GATE-1B timing and five-rollout memory | ADR-0018, NFR-PERF-001 | **Complete (2026-11-23)**; all three gate tests pass |
 | SLICE-18 | Property invariants for the work-unit budget and partial results | ADR-0018, NFR-REL-001 | **Complete (2026-11-23)** |
-| GREEDY-EXPECTED-VALUE-01 | Expected-value greedy valuation, optional `last_rating`, MC `expected_gain` mode | ADR-0006/0009/0029/0041 | **Complete (2026-11-24)**; `greedy_v2`; 664 fast tests; 25k greedy 108.7 s |
-| RELEASE-0.2.0 | 0.2.0 packaging, fast gate, performance suite, GATE-1B | NFR-PERF-001, ADR-0042 | **Complete (2026-11-24)**; 664 fast, 6 slow, GATE-1B 810.1 s / 282.9 s / 56.0 MiB under the new guards; wheel built |
+| GREEDY-EXPECTED-VALUE-01 | Expected-value greedy valuation, optional `last_rating`, MC `expected_gain` mode | ADR-0006/0009/0029/0041 | **Complete (2026-11-24)**; `greedy_v2`; 665 fast tests; 25k greedy 108.7 s |
+| RELEASE-0.2.0 | 0.2.0 packaging, fast gate, performance suite, GATE-1B | NFR-PERF-001, ADR-0042 | **Complete (2026-11-24)**; 665 fast, 6 slow, GATE-1B 810.1 s / 282.9 s / 56.0 MiB under the new guards; wheel built |
 | DOCS-TRUTH-PASS-03 | Reconcile current pins and add an enforced drift guard/cadence | NFR-MAINT-001 | **Complete (2026-11-24)**; app `915acdb`, ref `8ac6ed0`, schema 52; pin test in fast gate |
 | DOC-AUDIT-01 | Documentation consistency audit after the app/CI/library changes | NFR-MAINT-001 | **Complete (2026-11-23)** |
 | ANKI-00 | Read-only aggregate coverage of the user's Anki collection | REQ-BEH-001 | **Complete (2026-11-23)**; 9,474 usable reviews since 2025-08; coverage report |
@@ -156,7 +156,7 @@ Monte Carlo's `expected_gain` rank mode. The 25k baseline+greedy benchmark measu
 | ANKI-03 | Exploratory per-state/rating review-duration model and aggregate Anki report | REQ-BEH-001, ADR-0015/0036 | **Complete (2026-11-23)**; primary global median 24,000 ms, full history 10,861 ms; no time admission |
 | APP-DATA-01 | Verify the active app profile instead of the empty root-level default | REQ-BEH-001, ADR-0019 | **Complete (2026-11-23)**; `apps/api/data/library.sqlite` has 193 reset-safe observations across 43 cards; SLICE-07B unblocked |
 | REAL-SENSITIVITY-01 | Labeled four-policy sensitivity check with the real fitted grade model vs the fallback | ADR-0029/0037 | **Complete (2026-11-23)**; pilot `E_D − E_B` +1.7995 fallback vs +0.2082 real; 176 cards, 20 rollouts; not a primary or superiority claim |
-| CI-01 | Fast GitHub Actions gate for lint, types, and non-performance tests | NFR-MAINT-001, ADR-0031 | **Complete (2026-11-23)**; green run `45293111664` |
+| CI-01 | Fast GitHub Actions gate for lint, types, and non-performance tests | NFR-MAINT-001, ADR-0031 | **Complete (2026-11-23)**; green run `45293111665` |
 | CI-01A | Explicit private-sibling token preflight | NFR-MAINT-001 | **Complete**; token added, green run |
 | CI-01B | First green Actions run | NFR-MAINT-001 | **Complete** — 1m5s, all steps passed |
 | SIBLING-FUZZ-REQUEST | Request a seedable fuzz draw from `fsrs-full` to unblock the ADR-0012 sensitivity preview | ADR-0012 | **Landed in `fsrs-full` 0.4.1 (`5e3910e`); re-pinned under ADR-0031** |
@@ -256,7 +256,7 @@ uv run pytest tests/performance -m slow
 uv run pytest tests/performance/test_four_policy_benchmark.py -m gate1b
 ```
 
-Per-slice gate: 664 passed. Performance: 6 slow; the 25k baseline+greedy guard measures
+Per-slice gate: 665 passed. Performance: 6 slow; the 25k baseline+greedy guard measures
 108.7 s after ADR-0041. GATE-1B (2026-11-24, ADR-0042): 3 passed — staggered 810.1 s
 (< 900), legacy 282.9 s (< 360), memory proxy 56.0 MiB. Historical pre-0.2.0 timing was
 454.5 s / 190.5 s; both are regression ceilings, not targets. CI runs the fast gate on

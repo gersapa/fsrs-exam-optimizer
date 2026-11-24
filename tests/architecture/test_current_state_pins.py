@@ -85,3 +85,10 @@ def test_last_truth_pass_is_recent() -> None:
 def test_next_truth_pass_is_scheduled() -> None:
     next_pass = date.fromisoformat(_STATE["next_scheduled"])
     assert next_pass > date.fromisoformat(_STATE["last_truth_pass"])
+
+
+def test_scheduled_truth_pass_is_not_overdue() -> None:
+    next_pass = date.fromisoformat(_STATE["next_scheduled"])
+    assert next_pass >= date.today(), (
+        "the scheduled docs truth pass is overdue; run docs/tasks/docs-truth-pass.md"
+    )
