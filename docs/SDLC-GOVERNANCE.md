@@ -223,8 +223,8 @@ Rules:
 ## 9. CI/CD, environments, and release management
 
 - **Environments:** Development (local, Python + editable sibling paths) and CI. There is no staging, production, or deploy target for the library.
-- **Gate (planned):** lint, type-check, unit + contract + parity tests, package build, and a reproducibility check on the benchmark scenario. Commands are recorded in `CLAUDE.md` when they exist.
-- **Sibling checkouts:** CI must check out pinned commits of `fsrs_cards` (for integration fixtures) and `fsrs-full` (for the engine), using read-only credentials.
+- **Gate (active):** `.github/workflows/ci.yml` runs lint, type-check, and the non-performance test layers with `uv sync --frozen`; performance, GATE-1B, and the package build remain manual release checks.
+- **Sibling checkouts:** CI checks out the pinned `fsrs-full` commit with read-only credentials. `fsrs_cards` fixtures are app-side or synthetic and are not checked out by this library's CI.
 - **Branch and merge:** protect the default branch; no merge with failing required checks; keep changes reviewable.
 - **Releases:** semantic versioning for the package and the DTO schema; publish a changelog with known limitations. Status vocabulary is not interchangeable: implemented, tested, integrated, release-ready, and released are distinct.
 
@@ -326,14 +326,15 @@ Review cadence: evidence per slice, an audit per milestone, and periodic depende
 |---|---|
 | A — Audit | **Complete (documentation baseline).** `docs/PROJECT-INITIALIZATION-REPORT.md` records the 2026-11-22 state. |
 | B — Structure | **Complete.** This document, the document index, ADR register, roadmap, and ownership register define the process. |
-| C — Specify | **In progress.** Contracts v0 are implemented for the FSRS adapter, simulator, all four policies, orchestration, and rolling replanning; open ADRs remain decision material. |
-| D — Plan | **Seeded.** SLICE-00 through SLICE-10D, POLICY-01..04, and GATE-1B are complete; the remaining plan is ADR resolution, optional capability slices, and SLICE-11. |
-| E — Validate | **Phase 0 verified and re-verified.** Sibling interfaces and DTO mapping confirmed 2026-11-22 at `fsrs-full` 0.4.0, re-pinned to 0.4.1 on 2026-11-23 (ADR-0031). SLICE-01–14 pass locally; there is no CI. |
-| F — Execute | **Active.** Foundations, parity, snapshot/no-write, baseline, budgets, simulator, policies, orchestration, and rolling replanning are complete. Next: owner decisions on the open ADRs, then any accepted capability slice. Do not claim policy superiority beyond GATE-1B. |
+| C — Specify | **Complete for v0.** Contracts cover the FSRS adapter, simulator, all four policies, orchestration, rolling replanning, compute budgets, and the fuzz preview; all ADRs are accepted and deferred capability work is tracked as future slices. |
+| D — Plan | **Executed through SLICE-18.** POLICY-01..04, GATE-1B, the contract schemas, F-10/F-11, compute profiles, packaging, and CI are complete; remaining work is app-side, data-gated, or a deferred product decision. |
+| E — Validate | **Phase 0 verified and re-verified.** Sibling interfaces confirmed 2026-11-22 at `fsrs-full` 0.4.0, re-pinned to 0.4.1 on 2026-11-23 (ADR-0031). SLICE-01–18 pass locally (564 non-performance tests); CI is green (run `45293111664`); performance and GATE-1B remain manual release checks. |
+| F — Execute | **Active.** The library is complete for the offline release candidate. Next: app-side SLICE-11 / direct optimizer session, real calibration when reset-safe data exists, and deferred capability decisions. No ADR decision is open. Do not claim policy superiority beyond GATE-1B. |
 
 ## Appendix A — Verification commands
 
-The package exists; there is no CI. Canonical commands:
+The package exists. CI runs the fast gate (lint, types, non-performance tests); performance and
+GATE-1B are manual release checks. Canonical commands:
 
 ```powershell
 uv sync

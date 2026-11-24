@@ -77,7 +77,7 @@ Slice NN — <name>
 | [2026-11-23-SLICE-12A-baseline-schema.md](2026-11-23-SLICE-12A-baseline-schema.md) | Complete — BaselineForecast schema completes the public result set |
 | [2026-11-23-SLICE-13-f10-observations.md](2026-11-23-SLICE-13-f10-observations.md) | Complete — F-10 canonical ordering and reset-episode segmentation |
 | [2026-11-23-SLICE-12B-ledger-schema.md](2026-11-23-SLICE-12B-ledger-schema.md) | Complete — ProgressLedger schema extends the persisted contract |
-| [2026-11-23-GATE-1B-memory.md](2026-11-23-GATE-1B-memory.md) | Complete — GATE-1B four-policy Python memory measured (55.6 MiB proxy) |
+| [2026-11-23-GATE-1B-memory.md](2026-11-23-GATE-1B-memory.md) | Complete — GATE-1B four-policy Python memory measured (55.6 MiB historical proxy; clean rerun 55.5) |
 | [2026-11-23-SLICE-12C-orchestration-schemas.md](2026-11-23-SLICE-12C-orchestration-schemas.md) | Complete — ten public payload schemas frozen |
 | [2026-11-23-SLICE-12D-observation-simulation-schemas.md](2026-11-23-SLICE-12D-observation-simulation-schemas.md) | Complete — all twelve JSON-emitting DTOs covered |
 | [2026-11-23-SLICE-13A-reset-exclusion.md](2026-11-23-SLICE-13A-reset-exclusion.md) | Complete — calibration excludes post-reset history by default |
@@ -89,10 +89,11 @@ Slice NN — <name>
 | [2026-11-23-SLICE-17-packaging.md](2026-11-23-SLICE-17-packaging.md) | Complete — wheel/sdist build, metadata, changelog |
 | [2026-11-23-GATE-1B-release-run.md](2026-11-23-GATE-1B-release-run.md) | Complete — clean GATE-1B timing and five-rollout memory |
 | [2026-11-23-SLICE-18-budget-properties.md](2026-11-23-SLICE-18-budget-properties.md) | Complete — work-unit budget property invariants |
+| [2026-11-23-DOC-AUDIT-01.md](2026-11-23-DOC-AUDIT-01.md) | Complete — documentation consistency audit |
 | [2026-11-23-DOC-TRUTH-PASS-02.md](2026-11-23-DOC-TRUTH-PASS-02.md) | Complete — current-state docs reconciled after ADR decisions |
 | [2026-11-23-ADR-0034-time-cap-boundary.md](2026-11-23-ADR-0034-time-cap-boundary.md) | Complete — review-time caps hidden in the app v0 |
-| [2026-11-23-CI-01-github-actions.md](2026-11-23-CI-01-github-actions.md) | Complete — fast GitHub Actions gate; first run pending |
-| [2026-11-23-CI-01A-private-sibling-token.md](2026-11-23-CI-01A-private-sibling-token.md) | Partial — preflight added; private sibling token still required |
+| [2026-11-23-CI-01-github-actions.md](2026-11-23-CI-01-github-actions.md) | Complete — fast GitHub Actions gate; green run in CI-01B |
+| [2026-11-23-CI-01A-private-sibling-token.md](2026-11-23-CI-01A-private-sibling-token.md) | Complete via CI-01B — token configured; green run |
 | [2026-11-23-CI-01B-first-green-run.md](2026-11-23-CI-01B-first-green-run.md) | Complete — first green Actions run (1m5s) |
 | [2026-11-23-APP-PIN-01-reverification.md](2026-11-23-APP-PIN-01-reverification.md) | Complete — app re-verified at `2e86b2c`; re-pin then pending (historical) |
 | [2026-11-23-APP-PIN-01A-adapter-reverification.md](2026-11-23-APP-PIN-01A-adapter-reverification.md) | Complete — adapter committed at `b877a99`, Gate 2 tests pass; re-pin then pending (historical) |

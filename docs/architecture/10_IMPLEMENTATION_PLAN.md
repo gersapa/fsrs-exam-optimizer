@@ -12,7 +12,7 @@
 ## Phase 1 — Independent library skeleton and adapters
 - Create pip-installable package with neutral DTOs, `ScheduleOptimizer`, `MemoryModel`, `GradeModel`, `CostModel`, schema validation and typed errors.
 - App-side batch snapshot/history extractor; hash/source watermark; no ORM leaked into library.
-- Wrap existing FSRS-6 `review`, `preview`, `retrievability_at` with app calendar, effective retention, no-fuzz deterministic convention (pending ADR).
+- Wrap existing FSRS-6 `review`, `preview`, `retrievability_at` with app calendar, effective retention, no-fuzz deterministic convention (ADR-0012; the labeled fuzz preview is a separate path).
 - Deliver: parity tests, contract tests, read-only extraction smoke test.
 - **Exit:** no DB writes and FSRS parity for all four ratings and relevant states.
 
@@ -65,9 +65,11 @@
 - `find_minimum_workload` for declared recall targets versus a named policy/delta.
 - `optimize_new_card_allocation` only if candidate pool and first-learning time/cost model exist; keep denominators comparable across policies.
 - `rolling_replan` from real progress ledger and new snapshot; choose daily vs after-each-review strategies.
-- **Status 2026-11-23:** implemented through SLICE-10. Scenario comparison and the evaluated
+- **Status 2026-11-23:** implemented through SLICE-18. Scenario comparison and the evaluated
   frontier are policy-aware; allocation is typed unsupported; rolling replanning is future-only,
-  stale-safe, and returns a `PolicyComparison` (ADR-0030).
+  stale-safe, and returns a `PolicyComparison` (ADR-0030). The twelve JSON-emitting DTOs have
+  schemas, `ExamScenario` round-trips, compute budgets and profiles exist, and the fuzz preview
+  is implemented. CI runs the fast gate.
 - Deliver: full API docs, examples, stable schema v1 candidate and comparison harness.
 - **Exit:** engine swap requires no orchestration changes; scenario queries work and errors are explicit.
 

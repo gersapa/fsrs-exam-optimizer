@@ -33,21 +33,20 @@ live/plan-aware queue mode remain.
 | SLICE-09 scenarios, evaluated frontier, typed allocation refusal | — |
 | SLICE-10 progress-ledger rolling replan | — |
 
-**Verified drift (2026-11-23):**
+**Verified drift (2026-11-23; documentation issues resolved):**
 
 - The application pin is **`c3781ed`** (ADR-0033). `exam_revision` imports, dependency, and
   `modules/planning` are gone; the advisory adapter, plan store, manual rolling replan,
   staleness, advisory mode, explicit optimizer session, and reset-safe review sequences (F-01)
   are committed. The app depends on this library and `fsrs-full>=0.4.1,<0.5`.
-- `CLAUDE.md` still says `tests/property` does not exist; it does. Only `tests/statistical` is
-  missing (fixed by this plan).
-- `docs/contracts/examples/scenario.json` now carries forward-looking `policies`; the current
-  `ExamScenario.to_dict()` does not. `policy_comparison.json` is keyed by policy, while
-  `02_CONTRACTS.md` requires canonical order. POLICY-01 must pick the contract shape.
+- `CLAUDE.md` now records both `tests/property` and `tests/statistical` as present; the earlier
+  "does not exist" text was removed.
+- `docs/contracts/examples/scenario.json` and `policy_comparison.json` are now regenerated from
+  current code and validated; the stale `policies` array and keyed comparison are gone.
 - `10_IMPLEMENTATION_PLAN.md` lists behavior models before the simulator, while SLICE-06
   delivered the simulator first with a fallback. Historical order is retained; this plan
   supersedes it for execution.
-- `README.md` repository layout omits integration/property/performance tests.
+- `README.md` now lists integration, property, performance, and statistical tests.
 
 **Simulator gaps relevant to the next slices** (source-verified):
 
@@ -260,7 +259,8 @@ uv run pytest tests/unit/test_calibration.py tests/statistical/test_calibration.
 uv run pytest tests/unit/test_monte_carlo.py tests/statistical/test_monte_carlo.py -q
 ```
 
-`tests/statistical` does not exist until POLICY-04; do not report it as passing before then.
+`tests/statistical` exists and is part of the local gate; the earlier "does not exist" note is
+historical.
 
 ## 5. Dependency and order
 
@@ -301,9 +301,10 @@ is fixed app-side).
 ## 7. Immediate next actions
 
 1. APP-PIN-01D is complete: the app pin is `c3781ed` (ADR-0033) and F-01 is resolved
-   app-side. SLICE-11 live/plan-aware queue mode still requires an app workstream and the
-   accepted ADR-0013/0014 decisions.
+   app-side. SLICE-11 live/plan-aware queue mode still requires an app workstream;
+   ADR-0013/0014 are accepted, so this is implementation sequencing, not an open decision.
 2. Keep D1-B (fuller app fidelity) and D3-B (keyed CRN) deferred as documented; revisit only on
    the triggers in §2.1.
 3. SLICE-07B real fit waits for a populated, reset-safe read-only DB.
-4. SLICE-11 remains an optional app adapter and live-mode ADR decision.
+4. SLICE-11 is live/plan-aware queue mode; the app adapter, advisory mode, and explicit
+   optimizer session are already committed app-side.
