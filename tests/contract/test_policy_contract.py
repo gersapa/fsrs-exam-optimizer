@@ -131,7 +131,7 @@ def test_scenario_contract_is_unchanged(memory_model: FsrsMemoryModel) -> None:
     result = optimize_schedule(_snapshot(), scenario, memory_model=memory_model)
     assert "policies" not in baseline.to_dict()
     assert "policies" not in result.to_dict()
-    assert result.engine_id == "greedy_v1"
+    assert result.engine_id == "greedy_v2"
 
 
 def test_public_exports_and_comparison_names() -> None:

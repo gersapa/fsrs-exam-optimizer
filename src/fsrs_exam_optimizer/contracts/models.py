@@ -1127,7 +1127,9 @@ class DailyPlan:
 class Predictions:
     """Baseline and optimized estimates with their exact denominator."""
 
-    estimate_kind: Literal["deterministic_good_proxy", "monte_carlo"]
+    estimate_kind: Literal[
+        "deterministic_good_proxy", "expected_gain_proxy", "monte_carlo"
+    ]
     baseline: Literal["no_extra_reviews"]
     denominator: Literal["all_eligible_cards"]
     no_extra_review_weighted_recall: float

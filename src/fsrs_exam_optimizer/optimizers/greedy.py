@@ -1,17 +1,21 @@
-"""Reproducible greedy marginal-gain baseline with episode-aware budgets.
+"""Reproducible expected-value greedy baseline with episode-aware budgets.
 
-The policy simulates a deterministic ``Good`` episode for every planned review:
+The policy integrates the grade model over Again/Hard/Good/Easy for every
+planned review episode:
 
-- a REVIEW card completes in one attempt;
-- a LEARNING/RELEARNING card continues through its remaining preset steps, each
-  follow-up attempt placed at the engine's own next due instant, until it
-  graduates or the horizon/calendar forbids another attempt;
-- every simulated attempt counts against the daily and total caps (ADR-0006);
-- candidates are ranked by weighted gain per attempt (objective units);
+- the candidate's value and ranking use expected terminal recall and expected
+  attempts, including modeled failure and relearning follow-ups;
+- the published day plan is the deterministic ``Good`` expansion, so every
+  planned action is an integer attempt and daily/total caps reserve exactly the
+  planned Good-path attempts (ADR-0006);
+- expected attempts are reported separately because failures can require more
+  attempts than the plan reserves;
+- candidates are ranked by expected weighted gain per expected attempt;
   zero-weight cards are outside the objective and are never scheduled.
 
-The episode is a deterministic proxy, not a calibrated forecast. Unexpected
-failures can require further attempts and may displace later planned actions.
+The expectation is exact for the retained grade branches; negligible branches
+and pathological depth/node budgets are collapsed and disclosed. No sampling or
+seed is used.
 """
 
 from __future__ import annotations
@@ -30,39 +34,46 @@ from ..contracts.models import (
     ExamScenario,
     PlannedAction,
     Predictions,
-    PresetConfig,
-    Rating,
     ScheduleResult,
     ScheduleStatus,
-    Transition,
 )
 from ..domain import (
     EXAM_TIME_DISCLOSURE,
     FUZZ_DISCLOSURE,
-    card_after,
+    EpisodeExpectation,
     card_weight,
     daily_cap,
     effective_study_days,
     eligible_cards,
+    expected_episode,
     review_instant,
     terminal_recall,
 )
 from ..ports.calendar import CalendarPort
+from ..ports.grades import GradeModel
 from ..ports.memory import MemoryModel
 from ..ports.optimizer import OptimizationContext
 from ..version import __version__
 
-ENGINE_ID = "greedy_v1"
-MAX_EPISODE_ATTEMPTS = 64
+ENGINE_ID = "greedy_v2"
 
 _PROXY_WARNING = (
-    "deterministic_good_episode: every planned attempt assumes a Good outcome; "
-    "future grades are uncertain modeled probabilities, not truth."
+    "expected_gain_valuation: ranking and predicted exam recall integrate the "
+    "grade model over Again/Hard/Good/Easy; they are modeled expectations, not "
+    "truth and not a guarantee."
 )
 _BUDGET_WARNING = (
-    "budget_accounting: daily and total caps count every planned attempt, "
-    "including deterministic Good-path learning and relearning steps. "
-    "Unexpected failures may require further attempts and are not reserved."
+    "budget_accounting: daily and total caps count every planned Good-path "
+    "attempt, including learning and relearning steps. Expected attempts may "
+    "exceed the reserved plan because failures can add follow-ups."
+)
+_EXPECTED_COST_WARNING = (
+    "expected_cost_ranking: candidates are ranked by expected gain per expected "
+    "attempt; capacity reservation still uses the integer Good-path plan."
+)
+_EXPECTATION_WARNING = (
+    "expectation_approximation: negligible grade branches were collapsed; the "
+    "reported expected values are exact for the retained probability mass."
 )
 _NEW_CARD_WARNING = (
     "new_cards: cards in NEW state contribute 0.0 to the objective and are not "
@@ -97,11 +108,34 @@ class _Episode:
 
 
 @dataclass(frozen=True, slots=True)
+class _Option:
+    plan: _Episode
+    expectation: EpisodeExpectation
+
+    @property
+    def gain(self) -> float:
+        return self.expectation.expected_gain
+
+    @property
+    def expected_attempts(self) -> float:
+        return self.expectation.expected_attempts
+
+    @property
+    def ratio(self) -> float:
+        if self.expected_attempts <= 0.0:
+            return 0.0
+        return self.gain / self.expected_attempts
+
+
+@dataclass(frozen=True, slots=True)
 class _Candidate:
     card: CardMemoryState
-    options: tuple[_Episode, ...]
-    best_gain: float
-    best_cost: int
+    options: tuple[_Option, ...]
+    best: _Option
+
+    @property
+    def ratio(self) -> float:
+        return self.best.ratio
 
 
 def _require_supported(scenario: ExamScenario) -> None:
@@ -121,72 +155,11 @@ def _require_supported(scenario: ExamScenario) -> None:
         )
 
 
-def _card_after(
-    card: CardMemoryState,
-    at: datetime,
-    transition: Transition,
-) -> CardMemoryState:
-    return card_after(card, at, transition)
-
-
-def _episode(
-    card: CardMemoryState,
-    start_at: datetime,
-    *,
-    scenario: ExamScenario,
-    preset: PresetConfig,
-    memory_model: MemoryModel,
-    calendar: CalendarPort,
-    allowed_days: set[date],
-) -> _Episode | None:
-    """Simulate the deterministic Good path from ``start_at``.
-
-    Returns ``None`` when the start instant is not a legal review instant.
-    Attempts stop at the exam, a disallowed study day, or when the card
-    graduates to REVIEW.
-    """
-    if start_at >= scenario.exam_at or calendar.study_day(start_at) not in allowed_days:
-        return None
-    if card.last_review_at is not None and start_at <= card.last_review_at:
-        return None
-
-    attempts: list[_Attempt] = []
-    current = card
-    at = start_at
-    while len(attempts) < MAX_EPISODE_ATTEMPTS:
-        if at >= scenario.exam_at:
-            break
-        day = calendar.study_day(at)
-        if day not in allowed_days:
-            break
-        if current.last_review_at is not None and at <= current.last_review_at:
-            break
-        transition = memory_model.review(current, Rating.GOOD, at, preset)
-        attempts.append(_Attempt(at=at, study_day=day))
-        current = _card_after(current, at, transition)
-        if transition.state_after is CardState.REVIEW:
-            break
-        next_at = transition.due_at
-        if next_at >= scenario.exam_at or next_at <= at:
-            break
-        at = next_at
-
-    if not attempts:
-        return None
-    final_recall = terminal_recall(current, scenario.exam_at, preset, memory_model)
-    return _Episode(
-        attempts=tuple(attempts),
-        final_recall=final_recall,
-        gain=0.0,
-    )
-
-
 def _with_gain(episode: _Episode, base_recall: float, weight: float) -> _Episode:
-    """Scale the episode gain into objective units.
+    """Scale the deterministic episode gain into objective units.
 
-    A card's objective contribution is ``weight * R``, so its marginal gain is
-    ``weight * (R_after - R_before)``. Zero-weight cards are excluded before
-    this point; they remain in the snapshot but outside the objective.
+    Retained for diagnostics and fixed-Good equivalence checks; ranking uses the
+    expected-value gain instead.
     """
     return _Episode(
         attempts=episode.attempts,
@@ -196,14 +169,21 @@ def _with_gain(episode: _Episode, base_recall: float, weight: float) -> _Episode
 
 
 class GreedyOptimizer:
-    """Deterministic gain-per-attempt baseline behind ``ScheduleOptimizer``."""
+    """Expected-value gain-per-expected-attempt baseline."""
 
     engine_id = ENGINE_ID
     engine_version = __version__
 
-    def __init__(self, memory_model: MemoryModel, calendar: CalendarPort) -> None:
+    def __init__(
+        self,
+        memory_model: MemoryModel,
+        calendar: CalendarPort,
+        *,
+        grade_model: GradeModel,
+    ) -> None:
         self._memory = memory_model
         self._calendar = calendar
+        self._grades = grade_model
 
     def optimize(self, context: OptimizationContext) -> ScheduleResult:
         scenario = context.scenario
@@ -217,11 +197,17 @@ class GreedyOptimizer:
 
         base: dict[str, float] = {}
         weights: dict[str, float] = {}
+        missing_prior_rating = 0
         for card in cards:
             base[card.card_id] = terminal_recall(
                 card, scenario.exam_at, presets[card.preset_id], self._memory
             )
             weights[card.card_id] = card_weight(card, scenario)
+            if (
+                card.state in (CardState.LEARNING, CardState.RELEARNING)
+                and card.last_rating is None
+            ):
+                missing_prior_rating += 1
 
         candidates: list[_Candidate] = []
         out_of_objective = 0
@@ -234,38 +220,53 @@ class GreedyOptimizer:
             if card.state is CardState.NEW:
                 continue
             preset = presets[card.preset_id]
-            options: list[_Episode] = []
+            options: list[_Option] = []
             for day in days:
                 at = review_instant(scenario, self._calendar, day)
-                episode = _episode(
+                expectation = expected_episode(
                     card,
                     at,
                     scenario=scenario,
                     preset=preset,
                     memory_model=self._memory,
+                    grade_model=self._grades,
                     calendar=self._calendar,
                     allowed_days=allowed_days,
+                    base_recall=base[card.card_id],
+                    weight=weight,
                 )
-                if episode is None:
+                if expectation is None or expectation.expected_gain <= 0.0:
                     continue
-                scored = _with_gain(episode, base[card.card_id], weight)
-                if scored.gain > 0.0:
-                    options.append(scored)
+                plan = _Episode(
+                    attempts=tuple(
+                        _Attempt(at=attempt_at, study_day=study_day)
+                        for attempt_at, study_day in expectation.plan_attempts
+                    ),
+                    final_recall=expectation.plan_final_recall,
+                    gain=0.0,
+                )
+                options.append(
+                    _Option(
+                        plan=_with_gain(plan, base[card.card_id], weight),
+                        expectation=expectation,
+                    )
+                )
             if not options:
                 continue
-            options.sort(key=lambda item: (-item.gain, item.cost, item.start_day))
-            candidates.append(
-                _Candidate(
-                    card=card,
-                    options=tuple(options),
-                    best_gain=options[0].gain,
-                    best_cost=options[0].cost,
+            options.sort(
+                key=lambda item: (
+                    -item.gain,
+                    item.plan.cost,
+                    item.plan.start_day,
                 )
+            )
+            candidates.append(
+                _Candidate(card=card, options=tuple(options), best=options[0])
             )
         candidates.sort(
             key=lambda item: (
-                -(item.best_gain / item.best_cost),
-                -item.best_gain,
+                -item.ratio,
+                -item.best.gain,
                 item.card.card_id,
             )
         )
@@ -274,14 +275,14 @@ class GreedyOptimizer:
             day: daily_cap(scenario, day) for day in days
         }
         total_remaining = scenario.total_attempt_cap
-        selected: dict[str, _Episode] = {}
+        selected: dict[str, _Option] = {}
 
         for candidate in candidates:
-            for episode in candidate.options:
+            for option in candidate.options:
                 counts: dict[date, int] = {}
-                for attempt in episode.attempts:
+                for attempt in option.plan.attempts:
                     counts[attempt.study_day] = counts.get(attempt.study_day, 0) + 1
-                if total_remaining is not None and episode.cost > total_remaining:
+                if total_remaining is not None and option.plan.cost > total_remaining:
                     continue
                 fits = True
                 for day, count in counts.items():
@@ -296,14 +297,18 @@ class GreedyOptimizer:
                     if cap is not None:
                         remaining_daily[day] = cap - count
                 if total_remaining is not None:
-                    total_remaining -= episode.cost
-                selected[candidate.card.card_id] = episode
+                    total_remaining -= option.plan.cost
+                selected[candidate.card.card_id] = option
                 break
 
         scheduled: dict[date, list[tuple[datetime, str, float]]] = {day: [] for day in days}
-        for card_id, episode in selected.items():
-            per_attempt_gain = episode.gain / episode.cost
-            for attempt in episode.attempts:
+        for card_id, option in selected.items():
+            per_attempt_gain = (
+                option.gain / option.expected_attempts
+                if option.expected_attempts > 0.0
+                else 0.0
+            )
+            for attempt in option.plan.attempts:
                 scheduled[attempt.study_day].append(
                     (attempt.at, card_id, per_attempt_gain)
                 )
@@ -340,8 +345,12 @@ class GreedyOptimizer:
         unlearned = 0
         for card in cards:
             before = base[card.card_id]
-            episode = selected.get(card.card_id)
-            after = before if episode is None else episode.final_recall
+            selection = selected.get(card.card_id)
+            after = (
+                before
+                if selection is None
+                else selection.expectation.expected_final_recall
+            )
             weight = weights[card.card_id]
             weighted_before += before * weight
             unweighted_before += before
@@ -352,14 +361,48 @@ class GreedyOptimizer:
         eligible = len(cards)
         delta = weighted_after - weighted_before
 
+        planned_attempts = sum(
+            option.plan.cost for option in selected.values()
+        )
+        expected_attempts = sum(
+            option.expected_attempts for option in selected.values()
+        )
+        expected_by_day: dict[str, float] = {}
+        for option in selected.values():
+            for day, value in option.expectation.expected_attempts_by_day:
+                key = day.isoformat()
+                expected_by_day[key] = expected_by_day.get(key, 0.0) + value
+        expected_by_day = dict(sorted(expected_by_day.items()))
+        expectation_nodes = sum(
+            option.expectation.node_count for option in selected.values()
+        )
+        pruned_mass = sum(
+            option.expectation.pruned_mass for option in selected.values()
+        )
+        truncated_cards = sum(
+            1 for option in selected.values() if option.expectation.truncated
+        )
+
         warnings = [
             _PROXY_WARNING,
             _BUDGET_WARNING,
+            _EXPECTED_COST_WARNING,
             _NEW_CARD_WARNING,
             _ADVISORY_WARNING,
             FUZZ_DISCLOSURE,
             EXAM_TIME_DISCLOSURE,
         ]
+        if missing_prior_rating:
+            warnings.append(
+                "prior_rating_missing: "
+                f"{missing_prior_rating} learning card(s) carry no last_rating; "
+                "the grade model used its unknown/Again-conditioned row."
+            )
+        if truncated_cards or pruned_mass > 1e-6:
+            warnings.append(
+                f"{_EXPECTATION_WARNING} Cards affected: {truncated_cards}; "
+                f"collapsed probability mass: {pruned_mass:.3g}."
+            )
         if (
             scenario.optimizer.work_unit_budget is not None
             or scenario.optimizer.deadline_seconds is not None
@@ -374,9 +417,8 @@ class GreedyOptimizer:
                 "the exam; the plan is empty."
             )
 
-        planned_attempts = sum(episode.cost for episode in selected.values())
         predictions = Predictions(
-            estimate_kind="deterministic_good_proxy",
+            estimate_kind="expected_gain_proxy",
             baseline="no_extra_reviews",
             denominator="all_eligible_cards",
             no_extra_review_weighted_recall=weighted_before,
@@ -399,6 +441,8 @@ class GreedyOptimizer:
             snapshot_fingerprint=snapshot_fingerprint,
             scenario=scenario,
             memory_model_version=self._memory.engine_version,
+            grade_model_id=self._grades.model_id,
+            grade_model_version=self._grades.model_version,
         )
         diagnostics: dict[str, object] = {
             "allowed_study_days": [day.isoformat() for day in days],
@@ -407,13 +451,21 @@ class GreedyOptimizer:
             "eligible_cards": eligible,
             "selected_cards": len(selected),
             "planned_attempts": planned_attempts,
+            "expected_attempts": expected_attempts,
+            "expected_extra_attempts": max(0.0, expected_attempts - planned_attempts),
+            "expected_attempts_by_day": expected_by_day,
+            "expectation_nodes": expectation_nodes,
+            "expectation_pruned_mass": pruned_mass,
+            "expectation_truncated_cards": truncated_cards,
+            "cards_missing_last_rating": missing_prior_rating,
             "episodes_with_followups": sum(
-                1 for episode in selected.values() if episode.cost > 1
+                1 for option in selected.values() if option.plan.cost > 1
             ),
             "preset_parameter_hashes": {
                 preset_id: presets[preset_id].parameter_hash for preset_id in used_presets
             },
-            "estimate_kind": "deterministic_good_proxy",
+            "estimate_kind": "expected_gain_proxy",
+            "valuation_method": "enumerated_grade_tree",
             "simulation_count": 0,
         }
 
@@ -436,8 +488,10 @@ class GreedyOptimizer:
                 "simulation_count": 0,
                 "deterministic_estimate": True,
                 "termination_reason": "completed",
-                "grading_model": "deterministic_good_proxy",
-                "budget_model": "good_episode_attempts",
+                "grading_model": self._grades.model_id,
+                "grading_model_version": self._grades.model_version,
+                "valuation_method": "enumerated_grade_tree",
+                "budget_model": "planned_good_episode_attempts",
             },
         )
 
@@ -447,6 +501,8 @@ def _run_id(
     snapshot_fingerprint: str,
     scenario: ExamScenario,
     memory_model_version: str,
+    grade_model_id: str,
+    grade_model_version: str,
 ) -> str:
     payload = json.dumps(
         {
@@ -454,6 +510,7 @@ def _run_id(
             "scenario": scenario.to_dict(),
             "engine": [ENGINE_ID, __version__],
             "memory": ["fsrs_core", memory_model_version],
+            "grade_model": [grade_model_id, grade_model_version],
         },
         sort_keys=True,
         separators=(",", ":"),
