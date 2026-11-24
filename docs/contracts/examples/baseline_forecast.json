@@ -10,7 +10,7 @@
   "baseline": "no_extra_reviews",
   "denominator": "all_eligible_cards",
   "engine_id": "no_extra_reviews_v1",
-  "engine_version": "0.1.0",
+  "engine_version": "0.2.0",
   "memory_model_id": "fsrs_core",
   "memory_model_version": "0.4.1",
   "parameter_hashes": {

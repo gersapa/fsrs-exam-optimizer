@@ -4,6 +4,39 @@ All notable changes to `fsrs-exam-optimizer` are recorded here. The package is p
 public contracts are versioned separately (`SCHEMA_VERSION` 0.1.0, `POLICY_SCHEMA_VERSION`
 0.2.0, orchestration/calibration 0.1.0).
 
+## [0.2.0] — 2026-11-24
+
+Greedy becomes an expected-value engine.
+
+### Engines and policies
+- The greedy engine (`greedy_v2`) now integrates the supplied grade model over
+  Again/Hard/Good/Easy for the first attempt and follows the deterministic Good continuation,
+  so failure follow-ups contribute attempts and terminal recall. Candidates rank by expected
+  gain per **expected** attempt; the integer day plan and daily/total caps reserve the
+  Good-path attempts.
+- `optimize_schedule(..., optimizer="greedy", grade_model=...)` now consumes the model instead
+  of silently ignoring it. Predictions are expectations (`estimate_kind="expected_gain_proxy"`),
+  and warnings, diagnostics, quality, and the run ID report expected attempts and the actual
+  grade-model identity.
+- `GreedyGainPolicy` gains an `expected_gain` rank mode; Monte Carlo searches it alongside
+  `gain`, `lowest_recall`, and `lowest_stability`. Monte Carlo quality no longer hard-codes
+  `fallback_profile`, and its run ID includes the grade model.
+- `CardMemoryState.last_rating` is an optional additive snapshot field used as the
+  plan-time previous rating for LEARNING/RELEARNING cards; it is omitted when absent so
+  existing snapshot fingerprints are unchanged.
+
+### Contracts
+- `deterministic_good_proxy` remains accepted in the `estimate_kind` schema enum for
+  historical payloads; new greedy results emit `expected_gain_proxy`.
+- `memory_snapshot.schema.json` gains the optional `last_rating` property. `SCHEMA_VERSION`
+  remains `0.1.0` because the change is additive.
+
+### Known limitations
+- The expectation grades the first attempt and assumes a Good continuation afterwards; later
+  failures are left to the simulator. This is disclosed in results.
+- Historical `greedy_v1` run IDs and plans are not reproducible from this version; that engine
+  identity is replaced in place.
+
 ## [0.1.0] — 2026-11-23
 
 First complete offline release candidate.
