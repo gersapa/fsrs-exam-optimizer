@@ -9,6 +9,7 @@ policy id in SLICE-08.
 from __future__ import annotations
 
 from ..contracts.models import ExamScenario, MemorySnapshot
+from ..ports.grades import GradeModel
 from ..ports.memory import MemoryModel
 from ..ports.policy import PolicyContext
 from .greedy_gain import GreedyGainConfig, GreedyGainPolicy
@@ -27,6 +28,8 @@ class FullOptimizedPolicy:
         scenario: ExamScenario,
         memory_model: MemoryModel,
         config: GreedyGainConfig | None = None,
+        *,
+        grade_model: GradeModel | None = None,
     ) -> None:
         self._greedy = GreedyGainPolicy(
             snapshot,
@@ -35,6 +38,7 @@ class FullOptimizedPolicy:
             config
             if config is not None
             else GreedyGainConfig(require_positive_gain=True),
+            grade_model=grade_model,
         )
 
     def choose(self, context: PolicyContext) -> str | None:

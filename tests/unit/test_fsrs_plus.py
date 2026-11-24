@@ -211,3 +211,61 @@ def test_policy_id_and_card_state_are_stable() -> None:
     assert extra.state is CardState.REVIEW
     assert terminal_recall(extra, PLAN_START + timedelta(days=12), PRESET, MODEL) > 0
     assert card_after(extra, PLAN_START, MODEL.review(extra, Rating.GOOD, PLAN_START, PRESET))
+
+
+class _PerCardGradeModel:
+    model_id = "per_card"
+    model_version = "1"
+
+    def __init__(self, again_by_card: dict[str, float]) -> None:
+        self._again = again_by_card
+
+    def probabilities(self, card, at, preset, memory_model, previous_rating=None):
+        again = self._again.get(card.card_id, 0.1)
+        return {
+            Rating.AGAIN: again,
+            Rating.HARD: 0.02,
+            Rating.GOOD: 1.0 - again - 0.04,
+            Rating.EASY: 0.02,
+        }
+
+
+def test_expected_gain_mode_requires_a_grade_model() -> None:
+    card = _extra_card()
+    with pytest.raises(UnsupportedCapability):
+        GreedyGainPolicy(
+            make_snapshot((card,)),
+            make_scenario(),
+            MODEL,
+            GreedyGainConfig(rank_mode="expected_gain"),
+        )
+
+
+def test_expected_gain_mode_uses_the_grade_distribution() -> None:
+    first_id = "017e121f-ef67-577e-9ed6-98c163d76c98"
+    second_id = "bec19518-6dfe-54ee-8443-34dbc27bc305"
+    first = make_review_card(
+        first_id,
+        stability=1.0,
+        difficulty=3.0,
+        last_review_at=PLAN_START - timedelta(days=3),
+    )
+    second = make_review_card(
+        second_id,
+        stability=2.0,
+        difficulty=3.0,
+        last_review_at=PLAN_START - timedelta(days=6),
+    )
+    policy = GreedyGainPolicy(
+        make_snapshot((first, second)),
+        make_scenario(),
+        MODEL,
+        GreedyGainConfig(rank_mode="expected_gain"),
+        grade_model=_PerCardGradeModel({first_id: 0.55, second_id: 0.02}),
+    )
+    context = _context(
+        (),
+        (_candidate(first), _candidate(second)),
+        {first.card_id, second.card_id},
+    )
+    assert policy.choose(context) == second_id
