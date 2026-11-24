@@ -141,7 +141,8 @@ each listed attempt consumes one unit of the budget.
 
 - `schema_version`, `run_id`, `scenario_id`, `snapshot_fingerprint`, shared-conditions
   fingerprint, seed policy (search seed and evaluation seed separately), evaluation rollout
-  count, pairing method.
+  count, pairing method. `run_id` includes the grade-model id/version as well as the memory
+  model, so a fallback-model and a fitted-model comparison are distinct records.
 - `policies`: ordered canonical list; `policy_results`: ordered tuple (serialized as a list).
 - `comparisons`: all five names, each a value or `null` when one operand was not requested.
 - `fuzz_preview` and `fuzz_seed`: identify the seedable fuzz sensitivity path. The primary

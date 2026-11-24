@@ -391,6 +391,14 @@ def _run_id(
     fuzz_seed: int | None,
 ) -> str:
     provenance = results[0].provenance if results else None
+    grade_provenance = next(
+        (
+            result.provenance
+            for result in results
+            if result.provenance.grade_model_id is not None
+        ),
+        None,
+    )
     payload: dict[str, object] = {
         "kind": "policy_comparison",
         "engine": [__version__, "policy_comparison_v1"],
@@ -401,6 +409,14 @@ def _run_id(
         "memory": (
             [provenance.memory_model_id, provenance.memory_model_version]
             if provenance is not None
+            else None
+        ),
+        "grade_model": (
+            [
+                grade_provenance.grade_model_id,
+                grade_provenance.grade_model_version,
+            ]
+            if grade_provenance is not None
             else None
         ),
     }

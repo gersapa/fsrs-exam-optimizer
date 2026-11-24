@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import math
 from collections.abc import Mapping
+from dataclasses import replace
 from statistics import stdev
 
 import pytest
@@ -59,6 +60,7 @@ def _result(
     rollouts: tuple[float, ...] | None = None,
     attempts: int = 1,
     allowed: int = 10,
+    provenance: PolicyProvenance = PROVENANCE,
 ) -> PolicyResult:
     return PolicyResult(
         policy=policy,
@@ -69,7 +71,7 @@ def _result(
         attempts_used=attempts,
         attempts_allowed=allowed,
         uncertainty=_uncertainty(rollouts),
-        provenance=PROVENANCE,
+        provenance=provenance,
         rollout_recalls=rollouts,
     )
 
@@ -84,14 +86,25 @@ class _FakeEvaluator:
         return self._results[policy]
 
 
-def _registry(values: Mapping[PolicyId, float]) -> dict:
+def _registry(
+    values: Mapping[PolicyId, float],
+    *,
+    provenance: PolicyProvenance = PROVENANCE,
+) -> dict:
     return {
-        policy: _FakeEvaluator({policy: _result(policy, recall)})
+        policy: _FakeEvaluator(
+            {policy: _result(policy, recall, provenance=provenance)}
+        )
         for policy, recall in values.items()
     }
 
 
-def _comparison(values: Mapping[PolicyId, float], **overrides: object):  # type: ignore[no-untyped-def]
+def _comparison(
+    values: Mapping[PolicyId, float],
+    *,
+    provenance: PolicyProvenance = PROVENANCE,
+    **overrides: object,
+):  # type: ignore[no-untyped-def]
     options = PolicyComparisonOptions(**overrides) if overrides else PolicyComparisonOptions()
     snapshot = make_snapshot((make_review_card(SUBJECT_ID),))
     scenario = make_scenario()
@@ -99,7 +112,7 @@ def _comparison(values: Mapping[PolicyId, float], **overrides: object):  # type:
         snapshot,
         scenario,
         tuple(values),
-        evaluators=_registry(values),
+        evaluators=_registry(values, provenance=provenance),
         options=options,
     )
 
@@ -303,6 +316,23 @@ def test_run_id_is_deterministic_and_policy_sensitive() -> None:
     assert first.run_id != changed.run_id
     assert first.shared_conditions_fingerprint == second.shared_conditions_fingerprint
     assert first.run_id.startswith("cmp-")
+
+
+def test_run_id_includes_the_grade_model() -> None:
+    values = {
+        PolicyId.NO_REVIEWS: 10.0,
+        PolicyId.REGULAR_FSRS: 12.0,
+    }
+    fallback = _comparison(values)
+    fitted = _comparison(
+        values,
+        provenance=replace(
+            PROVENANCE,
+            grade_model_id="fitted_state_rating_v1",
+            grade_model_version="0.1.0",
+        ),
+    )
+    assert fallback.run_id != fitted.run_id
 
 
 def test_result_validation() -> None:

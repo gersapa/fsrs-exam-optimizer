@@ -41,14 +41,15 @@ Carlo rolling-horizon policy optimizer**; it supplies Policy D.
   labelled external, and real per-user calibration, scenario comparison, an evaluated workload
   frontier, future-only rolling replanning, versioned ledger persistence, thirteen JSON
   Schemas, a full `ExamScenario` round-trip, compute profiles, and a clean wheel/sdist with
-  `py.typed` exist; new-card allocation is typed unsupported. **592
+  `py.typed` exist; new-card allocation is typed unsupported. **594
   per-slice/property/statistical tests and 6 performance tests pass**; F-11 is closed; the
   F-10 ordering/reset-episode guardrail and the ADR-0012 fuzz preview are enforced; ruff and
   mypy are clean. ADR-0018's work-unit budget and optional time guard are implemented with
   partial-result labels. CI runs the fast gate; performance and GATE-1B remain explicit
   release checks. Real per-user calibration is enabled under ADR-0037: 195 reset-safe
   observations across 43 cards, test log loss 1.2373 / Brier 0.6849, labelled
-  `personalized_calibration` with a single-user/sample-size warning. The same-user Anki corpus
+  `personalized_calibration` with a single-user/sample-size warning; a labelled fallback-vs-
+  fitted pilot sensitivity check exists (not a superiority claim). The same-user Anki corpus
   yields a labelled external calibration only (never personalized, no FSRS fitting), and
   ANKI-03's duration model is exploratory with no time admission. There is no live app mode
   (advisory mode and the explicit optimizer session are committed at `7673faf`; SLICE-11 is

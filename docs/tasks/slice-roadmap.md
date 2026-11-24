@@ -27,7 +27,11 @@ live/plan-aware queue mode. The detailed plan is
 A labelled **external** behavior calibration on the user's Anki corpus is also complete
 (ANKI-01/ANKI-02, ADR-0036).
 **Active workstreams:** none.
-**Latest evidence:** SLICE-07B
+**Latest evidence:** REAL-SENSITIVITY-01
+([`slices/2026-11-23-REAL-SENSITIVITY-01.md`](slices/2026-11-23-REAL-SENSITIVITY-01.md)):
+a labelled pilot comparison on the app snapshot puts `E_D − E_B` at +1.7995 under the fallback
+model and +0.2082 under the real fitted model (20 rollouts, 176 cards). It is a sensitivity
+check only, not a primary or superiority claim. SLICE-07B
 ([`slices/2026-11-23-SLICE-07B-real-calibration.md`](slices/2026-11-23-SLICE-07B-real-calibration.md)):
 real per-user calibration is enabled and ran read-only against the active app profile (195
 observations; test log loss 1.2373 / Brier 0.6849; ADR-0037). App evidence: APP-PIN-01E
@@ -53,7 +57,7 @@ root-level `data/library.sqlite` default. SLICE-07B enabled and ran real per-use
 test log loss 1.2373 / Brier 0.6849, with a single-user/sample-size warning (ADR-0037).
 ANKI-03 added an exploratory duration model (primary global median 24,000 ms; full history
 10,861 ms) and did not enable time admission (ADR-0015).
-592 non-performance tests pass.
+594 non-performance tests pass.
 
 ## Milestones
 
@@ -130,6 +134,7 @@ ANKI-03 added an exploratory duration model (primary global median 24,000 ms; fu
 | ANKI-02 | External calibration comparison and external label/source | REQ-BEH-001, ADR-0019/0036 | **Complete (2026-11-23)**; primary 2025-01-01 test log loss 1.3226 / Brier 0.7075; labelled, not personalized |
 | ANKI-03 | Exploratory per-state/rating review-duration model and aggregate Anki report | REQ-BEH-001, ADR-0015/0036 | **Complete (2026-11-23)**; primary global median 24,000 ms, full history 10,861 ms; no time admission |
 | APP-DATA-01 | Verify the active app profile instead of the empty root-level default | REQ-BEH-001, ADR-0019 | **Complete (2026-11-23)**; `apps/api/data/library.sqlite` has 193 reset-safe observations across 43 cards; SLICE-07B unblocked |
+| REAL-SENSITIVITY-01 | Labeled four-policy sensitivity check with the real fitted grade model vs the fallback | ADR-0029/0037 | **Complete (2026-11-23)**; pilot `E_D − E_B` +1.7995 fallback vs +0.2082 real; 176 cards, 20 rollouts; not a primary or superiority claim |
 | CI-01 | Fast GitHub Actions gate for lint, types, and non-performance tests | NFR-MAINT-001, ADR-0031 | **Complete (2026-11-23)**; green run `45293111664` |
 | CI-01A | Explicit private-sibling token preflight | NFR-MAINT-001 | **Complete**; token added, green run |
 | CI-01B | First green Actions run | NFR-MAINT-001 | **Complete** — 1m5s, all steps passed |
@@ -224,7 +229,7 @@ uv run pytest tests/performance -m slow
 uv run pytest tests/performance/test_four_policy_benchmark.py -m gate1b
 ```
 
-Per-slice gate: 592 passed. Performance: 6 slow. GATE-1B: 3 passed — staggered 454.5 s,
+Per-slice gate: 594 passed. Performance: 6 slow. GATE-1B: 3 passed — staggered 454.5 s,
 legacy 190.5 s, memory proxy 55.5 MiB; five-rollout memory 61.7 MiB (instrumented).
 Historical GATE-1B timing remains 391.7 s primary / 207.6 s legacy. CI runs the fast gate on
 PRs/pushes; performance and GATE-1B remain manual release checks. Records of completed slices
