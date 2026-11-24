@@ -103,6 +103,7 @@ entry point.
 | [decisions/0037-real-profile-calibration.md](decisions/0037-real-profile-calibration.md) | Real per-user `fsrs_cards` calibration; personalized label |
 | [decisions/0038-app-optimizer-pin-c4eb449.md](decisions/0038-app-optimizer-pin-c4eb449.md) | App optimizer checkout ref moved to `c4eb449` |
 | [decisions/0039-personalization-opt-in.md](decisions/0039-personalization-opt-in.md) | Fallback default; explicit personalization opt-in and sufficiency guardrail |
+| [decisions/0040-app-consumption-pin-c6ada86.md](decisions/0040-app-consumption-pin-c6ada86.md) | App consumes the opt-in; persisted provenance; optimizer ref `c6ada86` |
 | [decisions/_source-12_ADRS_AND_OPEN_DECISIONS.md](decisions/_source-12_ADRS_AND_OPEN_DECISIONS.md) | Provenance copy of the original ADR table (delete after acceptance) |
 
 ## Tasks
@@ -187,6 +188,7 @@ entry point.
 | [tasks/slices/2026-11-23-PERSONALIZATION-OPTIN-01.md](tasks/slices/2026-11-23-PERSONALIZATION-OPTIN-01.md) | Fallback default, explicit opt-in, and sufficiency guardrail; app wiring pending |
 | [tasks/slices/2026-11-23-EXPORT-LOADER-01.md](tasks/slices/2026-11-23-EXPORT-LOADER-01.md) | Loader for the app `exam_calibration_observations/1` export |
 | [tasks/slices/2026-11-23-LEARNING-CURVE-01.md](tasks/slices/2026-11-23-LEARNING-CURVE-01.md) | Growing-prefix learning curve and plateau check |
+| [tasks/slices/2026-11-24-APP-CONSUMPTION-01.md](tasks/slices/2026-11-24-APP-CONSUMPTION-01.md) | App opt-in, provenance migration, UI notice, pin `c6ada86` |
 | [tasks/APP-CONSUMPTION-HANDOFF.md](tasks/APP-CONSUMPTION-HANDOFF.md) | App workstream handoff for real model consumption and opt-in |
 | [tasks/slices/2026-11-23-DOC-TRUTH-PASS-02.md](tasks/slices/2026-11-23-DOC-TRUTH-PASS-02.md) | Current-state documentation reconciliation |
 | [tasks/slices/2026-11-23-ADR-0034-time-cap-boundary.md](tasks/slices/2026-11-23-ADR-0034-time-cap-boundary.md) | App time-cap boundary decision |

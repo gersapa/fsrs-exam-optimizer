@@ -48,3 +48,8 @@ The app's governance table now records the new SHA, and the GitHub repository va
   now part of the provenance. Stored IDs from the old pin are historical.
 - `7673faf` remains the app source pin recorded by ADR-0035; this ADR supersedes only the
   optimizer-ref clause. Do not silently re-pin either side again.
+
+## Correction (2026-11-24)
+
+The app later consumed the opt-in API and moved the optimizer ref to `c6ada86`; see
+[ADR-0040](0040-app-consumption-pin-c6ada86.md). This record's `c4eb449` pin is historical.

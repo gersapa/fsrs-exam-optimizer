@@ -57,7 +57,8 @@ current `to_dict()` output and validated against the schemas in
   result, baseline, comparison, ledger, scenario comparison, workload frontier, allocation,
   calibration report, review observation, simulation result). The exploratory
   `DurationModelReport` (ANKI-03) is an additional descriptive schema; it does not extend
-  time-budget support (ADR-0015). Additive changes are allowed by the schemas
+  time-budget support (ADR-0015). The app's `exam_calibration_observations/1` export schema is
+  an input artifact, not a result DTO. Additive changes are allowed by the schemas
   (`additionalProperties: true`); removing or retyping a field requires a new schema version and
   a contract note.
 - Changed attempt/objective semantics are still a breaking major change.
