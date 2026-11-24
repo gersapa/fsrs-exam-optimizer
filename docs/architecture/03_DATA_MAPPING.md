@@ -23,6 +23,16 @@
 | Session context | `review_session_items.source_kind` for session rows | Stream/manual provenance incomplete; mark unknown |
 | RSD | `resolve_rsd_values` with `retrievability_at` | Baseline under no intervening reviews; not a final optimized schedule evaluator |
 
+### External Anki corpus (ANKI-00, optional)
+
+A user's Anki `revlog` can serve as a **labelled external** behavior corpus when the app's own
+history is unavailable. The read-only tool `scripts/anki_coverage.py` reports aggregate coverage
+without reading note text, card content, tags, or deck names. Anki data may inform grade,
+relearning-episode, and review-duration behavior; it must **not** be used to fit FSRS
+stability/difficulty or the retention curve, and it is not personalized `fsrs_cards`
+calibration. Using it requires an owner decision on the external-corpus policy and an era
+cutoff; see [`tasks/slices/2026-11-23-ANKI-00-coverage.md`](../tasks/slices/2026-11-23-ANKI-00-coverage.md).
+
 ## Verified schema notes (2026-11-22, SLICE-00)
 
 At `fsrs_cards@37ba588` (historical) and `fsrs-full@5e3910e` (0.4.1):

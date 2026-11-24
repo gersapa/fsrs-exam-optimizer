@@ -90,6 +90,7 @@ Slice NN — <name>
 | [2026-11-23-GATE-1B-release-run.md](2026-11-23-GATE-1B-release-run.md) | Complete — clean GATE-1B timing and five-rollout memory |
 | [2026-11-23-SLICE-18-budget-properties.md](2026-11-23-SLICE-18-budget-properties.md) | Complete — work-unit budget property invariants |
 | [2026-11-23-DOC-AUDIT-01.md](2026-11-23-DOC-AUDIT-01.md) | Complete — documentation consistency audit |
+| [2026-11-23-ANKI-00-coverage.md](2026-11-23-ANKI-00-coverage.md) | Complete — aggregate Anki coverage; 23,542 usable reviews, 9,474 since 2025-08 |
 | [2026-11-23-DOC-TRUTH-PASS-02.md](2026-11-23-DOC-TRUTH-PASS-02.md) | Complete — current-state docs reconciled after ADR decisions |
 | [2026-11-23-ADR-0034-time-cap-boundary.md](2026-11-23-ADR-0034-time-cap-boundary.md) | Complete — review-time caps hidden in the app v0 |
 | [2026-11-23-CI-01-github-actions.md](2026-11-23-CI-01-github-actions.md) | Complete — fast GitHub Actions gate; green run in CI-01B |

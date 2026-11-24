@@ -172,6 +172,7 @@ entry point.
 | [tasks/slices/2026-11-23-GATE-1B-release-run.md](tasks/slices/2026-11-23-GATE-1B-release-run.md) | Clean GATE-1B timing and five-rollout memory |
 | [tasks/slices/2026-11-23-SLICE-18-budget-properties.md](tasks/slices/2026-11-23-SLICE-18-budget-properties.md) | Budget property invariants |
 | [tasks/slices/2026-11-23-DOC-AUDIT-01.md](tasks/slices/2026-11-23-DOC-AUDIT-01.md) | Documentation consistency audit |
+| [tasks/slices/2026-11-23-ANKI-00-coverage.md](tasks/slices/2026-11-23-ANKI-00-coverage.md) | Aggregate Anki collection coverage |
 | [tasks/slices/2026-11-23-DOC-TRUTH-PASS-02.md](tasks/slices/2026-11-23-DOC-TRUTH-PASS-02.md) | Current-state documentation reconciliation |
 | [tasks/slices/2026-11-23-ADR-0034-time-cap-boundary.md](tasks/slices/2026-11-23-ADR-0034-time-cap-boundary.md) | App time-cap boundary decision |
 | [tasks/slices/2026-11-23-CI-01-github-actions.md](tasks/slices/2026-11-23-CI-01-github-actions.md) | Fast GitHub Actions CI gate |
