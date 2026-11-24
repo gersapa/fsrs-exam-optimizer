@@ -21,7 +21,7 @@ Carlo rolling-horizon policy optimizer**; it supplies Policy D.
 
 ## Integration targets (fixed)
 
-- Application and data source: `D:\_Projects\fsrs_cards`, `master` @ `9162b87` (2026-11-24;
+- Application and data source: `D:\_Projects\fsrs_cards`, `master` @ `7d26e15` (2026-11-24;
   source pin `7673faf` per ADR-0035; optimizer ref `c6ada86` per ADR-0040). The advisory
   optimizer integration, advisory mode, explicit optimizer session, reset-safe sequences
   (F-01), opt-in real model, and persisted grade-model provenance are committed
@@ -43,7 +43,7 @@ Carlo rolling-horizon policy optimizer**; it supplies Policy D.
   labelled external, and real per-user calibration, scenario comparison, an evaluated workload
   frontier, future-only rolling replanning, versioned ledger persistence, fourteen JSON
   Schemas, a full `ExamScenario` round-trip, compute profiles, and a clean wheel/sdist with
-  `py.typed` exist; new-card allocation is typed unsupported. **652
+  `py.typed` exist; new-card allocation is typed unsupported. **656
   per-slice/property/statistical tests and 6 performance tests pass**; F-11 is closed; the
   F-10 ordering/reset-episode guardrail and the ADR-0012 fuzz preview are enforced; ruff and
   mypy are clean. ADR-0018's work-unit budget and optional time guard are implemented with
@@ -174,9 +174,9 @@ commands exactly as run; do not claim unexecuted or future commands as passing.
   unrelated refactors; keep app behavior unchanged behind an explicit opt-in.
 - **After edits:** run targeted unit/parity/reproducibility tests, then integration; measure
   attempts and no-write guarantees; document commands, results, files, and gaps.
-- **Context discipline:** filter large command output with `rg`/`head`/`tail`, read files with
-  targeted offsets, and do not re-read files already in context; report the relevant excerpt,
-  not the full log.
+- **Context discipline:** [`docs/CONTEXT-DISCIPLINE.md`](docs/CONTEXT-DISCIPLINE.md) — filter
+  large command output with `rg`/`head`/`tail`, use `Read` offsets, never re-read; report the
+  excerpt, not the full log.
 - **When uncertain:** label `[OPEN DECISION]` and present options.
 - **When claiming:** distinguish `AUDIT REPORTED`, `VERIFIED CURRENT CODE`,
   `DESIGN DECISION`, `UNVERIFIED`.

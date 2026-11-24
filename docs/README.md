@@ -29,6 +29,7 @@ entry point.
 | Document | Purpose |
 |---|---|
 | [SDLC-GOVERNANCE.md](SDLC-GOVERNANCE.md) | Process authority: roles, slices, gates, evidence, change control |
+| [CONTEXT-DISCIPLINE.md](CONTEXT-DISCIPLINE.md) | Keep Bash/Read/test output small; token-budget rules |
 | [PROJECT-INITIALIZATION-REPORT.md](PROJECT-INITIALIZATION-REPORT.md) | Dated baseline audit, readiness matrix, risks, gaps |
 | [testing.md](testing.md) | Test layers, local gates, coverage expectations |
 | [glossary.md](glossary.md) | Shared terminology and metric definitions |
