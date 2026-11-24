@@ -36,7 +36,7 @@
       },
       "provenance": {
         "engine_id": "no_extra_reviews_v1",
-        "engine_version": "0.1.0",
+        "engine_version": "0.2.0",
         "memory_model_id": "fsrs_core",
         "memory_model_version": "0.4.1",
         "grade_model_id": null,
@@ -108,7 +108,7 @@
       },
       "provenance": {
         "engine_id": "event_simulator_v1",
-        "engine_version": "0.1.0",
+        "engine_version": "0.2.0",
         "memory_model_id": "fsrs_core",
         "memory_model_version": "0.4.1",
         "grade_model_id": "fsrs_profile_defaults",
@@ -434,7 +434,7 @@
       },
       "provenance": {
         "engine_id": "event_simulator_v1",
-        "engine_version": "0.1.0",
+        "engine_version": "0.2.0",
         "memory_model_id": "fsrs_core",
         "memory_model_version": "0.4.1",
         "grade_model_id": "fsrs_profile_defaults",
@@ -760,7 +760,7 @@
       },
       "provenance": {
         "engine_id": "monte_carlo_v1",
-        "engine_version": "0.1.0",
+        "engine_version": "0.2.0",
         "memory_model_id": "fsrs_core",
         "memory_model_version": "0.4.1",
         "grade_model_id": "fsrs_profile_defaults",

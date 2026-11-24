@@ -105,7 +105,7 @@ def test_25k_10day_benchmark_runs_offline_with_provenance(
 
     # Provenance.
     assert result.engine_id == "greedy_v2"
-    assert result.engine_version == "0.1.0"
+    assert result.engine_version == "0.2.0"
     assert result.memory_model_id == "fsrs_core"
     assert result.memory_model_version == "0.4.1"
     assert result.seed == SEED

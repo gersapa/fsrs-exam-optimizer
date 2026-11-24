@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "fsrs-exam-optimizer"
-version = "0.1.0"
+version = "0.2.0"
 description = "Exam-oriented FSRS scheduling optimizer over fsrs-full"
 readme = "README.md"
 requires-python = ">=3.11"
