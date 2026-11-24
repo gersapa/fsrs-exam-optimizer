@@ -57,6 +57,36 @@ def test_round_trip_preserves_state_and_preset_details() -> None:
     assert preset.parameter_hash == next(iter(snapshot.presets.values())).parameter_hash
 
 
+def test_absent_last_rating_is_omitted_and_preserves_the_fingerprint() -> None:
+    snapshot = _snapshot()
+    payload = snapshot.to_dict()
+    cards = payload["cards"]
+    assert isinstance(cards, list)
+    assert all("last_rating" not in card for card in cards)
+    assert snapshot.fingerprint() == _snapshot().fingerprint()
+
+
+def test_last_rating_round_trips_and_changes_the_fingerprint() -> None:
+    from fsrs_exam_optimizer import Rating
+
+    card = make_learning_card(
+        "44444444-4444-4444-8444-444444444444", last_rating=Rating.GOOD
+    )
+    snapshot = make_snapshot((card,))
+    payload = snapshot.to_dict()
+    cards = payload["cards"]
+    assert isinstance(cards, list)
+    assert cards[0]["last_rating"] == "GOOD"
+
+    restored = MemorySnapshot.from_dict(payload)
+    assert restored == snapshot
+    assert restored.cards[0].last_rating is Rating.GOOD
+    assert restored.fingerprint() == snapshot.fingerprint()
+    assert restored.fingerprint() != make_snapshot(
+        (make_learning_card("44444444-4444-4444-8444-444444444444"),)
+    ).fingerprint()
+
+
 def test_payload_is_independent_of_the_snapshot() -> None:
     snapshot = _snapshot()
     payload = snapshot.to_dict()

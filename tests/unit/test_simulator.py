@@ -21,6 +21,7 @@ from fsrs_exam_optimizer.simulation import EventSimulator
 from tests.support import (
     ALLOWED_DATES,
     DAY_START_HOUR,
+    PLAN_START,
     SUBJECT_ID,
     TIME_ZONE,
     FixedGradeModel,
@@ -43,6 +44,37 @@ def _model() -> FsrsMemoryModel:
 
 def _simulator(grade: FixedGradeModel | ProfileGradeModel | None = None) -> EventSimulator:
     return EventSimulator(_model(), grade or FixedGradeModel(Rating.GOOD), CALENDAR)
+
+
+def test_card_after_propagates_the_last_rating() -> None:
+    card = make_learning_card(SUBJECT_ID)
+    transition = _model().review(card, Rating.EASY, PLAN_START, make_preset())
+    after = card_after(card, PLAN_START, transition)
+    assert after.last_rating is Rating.EASY
+
+
+def test_simulator_seeds_the_previous_rating_from_the_snapshot() -> None:
+    card = make_learning_card(SUBJECT_ID, last_rating=Rating.EASY)
+    snapshot = make_snapshot((card,))
+    seen: list[Rating | None] = []
+
+    class RecordingGradeModel(FixedGradeModel):
+        def probabilities(self, card, at, preset, memory_model, previous_rating=None):
+            seen.append(previous_rating)
+            return super().probabilities(
+                card, at, preset, memory_model, previous_rating
+            )
+
+    simulator = EventSimulator(
+        _model(), RecordingGradeModel(Rating.GOOD), CALENDAR
+    )
+    simulator.simulate(
+        snapshot,
+        make_scenario(daily_attempt_cap=1, total_attempt_cap=1),
+        OneShotPolicy(SUBJECT_ID),
+        seed=1,
+    )
+    assert seen[0] is Rating.EASY
 
 
 def test_no_policy_matches_the_no_extra_review_baseline() -> None:

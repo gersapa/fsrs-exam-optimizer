@@ -25,6 +25,7 @@ def card_after(
         difficulty=transition.difficulty_after,
         due_at=transition.due_at,
         last_review_at=at,
+        last_rating=transition.rating,
         reps=card.reps + 1,
         lapses=card.lapses,
         retention_override=card.retention_override,

@@ -119,6 +119,28 @@ def _text_or_none(payload: Mapping[str, object], key: str) -> str | None:
     return value
 
 
+def _rating_value(value: object, key: str) -> Rating:
+    """Parse a rating name or integer; booleans are not ratings."""
+    if isinstance(value, bool):
+        raise InvalidMemorySnapshot(f"{key} must be a rating name or integer")
+    if isinstance(value, str):
+        try:
+            return Rating[value]
+        except KeyError as exc:
+            raise InvalidMemorySnapshot(f"unknown rating: {value!r}") from exc
+    if isinstance(value, int):
+        try:
+            return Rating(value)
+        except ValueError as exc:
+            raise InvalidMemorySnapshot(f"{key} must be between 1 and 4") from exc
+    raise InvalidMemorySnapshot(f"{key} must be a rating name or integer")
+
+
+def _rating_or_none(payload: Mapping[str, object], key: str) -> Rating | None:
+    value = payload.get(key)
+    return None if value is None else _rating_value(value, key)
+
+
 def _int_value(value: object, key: str) -> int:
     if isinstance(value, bool) or not isinstance(value, int):
         raise InvalidMemorySnapshot(f"{key} must be an integer")
@@ -218,6 +240,7 @@ class CardMemoryState:
     difficulty: float | None = None
     due_at: datetime | None = None
     last_review_at: datetime | None = None
+    last_rating: Rating | None = None
     reps: int = 0
     lapses: int = 0
     retention_override: float | None = None
@@ -236,6 +259,10 @@ class CardMemoryState:
         if self.last_review_at is not None:
             object.__setattr__(
                 self, "last_review_at", _snapshot_time(self.last_review_at, "last_review_at")
+            )
+        if self.last_rating is not None:
+            object.__setattr__(
+                self, "last_rating", _rating_value(self.last_rating, "last_rating")
             )
         if self.reps < 0:
             raise InvalidMemorySnapshot("reps must be non-negative")
@@ -268,6 +295,8 @@ class CardMemoryState:
                 raise InvalidMemorySnapshot("a NEW card must not have stability or difficulty")
             if self.last_review_at is not None:
                 raise InvalidMemorySnapshot("a NEW card must not have a last review")
+            if self.last_rating is not None:
+                raise InvalidMemorySnapshot("a NEW card must not have a last rating")
             if self.reps != 0:
                 raise InvalidMemorySnapshot("a NEW card must have reps == 0")
             return
@@ -290,7 +319,7 @@ class CardMemoryState:
         return 1.0 if self.weight is None else self.weight
 
     def to_dict(self) -> dict[str, object]:
-        return {
+        payload: dict[str, object] = {
             "card_id": self.card_id,
             "preset_id": self.preset_id,
             "state": self.state.name,
@@ -310,6 +339,10 @@ class CardMemoryState:
             "suspended": self.suspended,
             "buried": self.buried,
         }
+        # Omitted when absent so legacy snapshots keep byte-identical fingerprints.
+        if self.last_rating is not None:
+            payload["last_rating"] = self.last_rating.name
+        return payload
 
     @classmethod
     def from_dict(cls, payload: Mapping[str, object]) -> CardMemoryState:
@@ -332,6 +365,7 @@ class CardMemoryState:
             difficulty=_float_or_none(payload, "difficulty"),
             due_at=_datetime_or_none(payload, "due_at"),
             last_review_at=_datetime_or_none(payload, "last_review_at"),
+            last_rating=_rating_or_none(payload, "last_rating"),
             reps=_int_or_default(payload, "reps", 0),
             lapses=_int_or_default(payload, "lapses", 0),
             retention_override=_float_or_none(payload, "retention_override"),

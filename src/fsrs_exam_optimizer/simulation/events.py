@@ -147,7 +147,11 @@ class EventSimulator:
         }
         out_of_objective = len(cards) - len(objective_ids)
         index = CandidateIndex(states, self._calendar)
-        previous: dict[str, Rating] = {}
+        previous: dict[str, Rating] = {
+            card.card_id: card.last_rating
+            for card in cards
+            if card.last_rating is not None
+        }
         grade_counts: dict[str, int] = {rating.name: 0 for rating in RATING_ORDER}
         attempts_by_day: dict[date, int] = {}
         actions_by_day: dict[date, list[str]] = {}
