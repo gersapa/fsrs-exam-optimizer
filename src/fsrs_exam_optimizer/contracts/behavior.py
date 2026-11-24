@@ -18,6 +18,7 @@ from ..contracts.errors import InvalidScenario
 from ..contracts.models import CardState, Rating
 
 CALIBRATION_SCHEMA_VERSION = "0.1.0"
+DURATION_SCHEMA_VERSION = "0.1.0"
 
 
 class CalibrationLabel(StrEnum):
@@ -25,6 +26,12 @@ class CalibrationLabel(StrEnum):
     EXTERNAL = "external_corpus_calibration"
     PERSONALIZED = "personalized_calibration"
     FALLBACK = "fallback"
+
+
+class DurationModelLabel(StrEnum):
+    """Descriptive duration summaries; never a calibrated time budget."""
+
+    EXPLORATORY = "exploratory_duration_model"
 
 
 @dataclass(frozen=True, slots=True)
@@ -228,11 +235,164 @@ class CalibrationReport:
         }
 
 
+@dataclass(frozen=True, slots=True)
+class DurationSummary:
+    """Descriptive millisecond distribution for positive duration samples.
+
+    ``mu_log``/``sigma_log`` describe ``ln(duration_ms)`` and are present only
+    when at least two positive samples exist.
+    """
+
+    count: int
+    mean_ms: float
+    median_ms: float
+    p90_ms: float
+    mu_log: float | None = None
+    sigma_log: float | None = None
+
+    def __post_init__(self) -> None:
+        if self.count < 1:
+            raise InvalidScenario("a duration summary needs at least one sample")
+        for name in ("mean_ms", "median_ms", "p90_ms"):
+            value = float(getattr(self, name))
+            if not math.isfinite(value) or value < 0:
+                raise InvalidScenario(f"{name} must be finite and non-negative")
+        if (self.mu_log is None) != (self.sigma_log is None):
+            raise InvalidScenario("mu_log and sigma_log must be set together")
+        if self.mu_log is not None and not math.isfinite(self.mu_log):
+            raise InvalidScenario("mu_log must be finite")
+        if self.sigma_log is not None and (
+            not math.isfinite(self.sigma_log) or self.sigma_log < 0
+        ):
+            raise InvalidScenario("sigma_log must be finite and non-negative")
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "count": self.count,
+            "mean_ms": self.mean_ms,
+            "median_ms": self.median_ms,
+            "p90_ms": self.p90_ms,
+            "mu_log": self.mu_log,
+            "sigma_log": self.sigma_log,
+        }
+
+
+@dataclass(frozen=True, slots=True)
+class DurationCell:
+    """One ``(state_before, rating)`` duration cell with fallback status."""
+
+    state_before: CardState
+    rating: Rating
+    sample_count: int
+    qualified: bool
+    uses_global_fallback: bool
+    summary: DurationSummary
+
+    def __post_init__(self) -> None:
+        if self.sample_count < 0:
+            raise InvalidScenario("duration cell sample_count must be non-negative")
+        if self.qualified == self.uses_global_fallback:
+            raise InvalidScenario(
+                "a qualified duration cell cannot use the global fallback"
+            )
+        if self.qualified and self.summary.count != self.sample_count:
+            raise InvalidScenario(
+                "a qualified duration cell summary must match its sample_count"
+            )
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "state_before": self.state_before.name,
+            "rating": self.rating.name,
+            "sample_count": self.sample_count,
+            "qualified": self.qualified,
+            "uses_global_fallback": self.uses_global_fallback,
+            "summary": self.summary.to_dict(),
+        }
+
+
+@dataclass(frozen=True, slots=True)
+class DurationModelReport:
+    """Aggregate-only output of the exploratory duration model (ANKI-03).
+
+    ``time_budget_supported`` is fixed to false: ADR-0015 keeps review-time
+    caps unsupported, and this report must never be read as an admission rule.
+    """
+
+    label: DurationModelLabel
+    source: Literal["synthetic", "external"]
+    personalized: bool
+    model_id: str
+    model_version: str
+    artifact_hash: str
+    observation_count: int
+    duration_count: int
+    missing_duration_count: int
+    nonpositive_duration_count: int
+    minimum_samples: int
+    global_summary: DurationSummary
+    cells: tuple[DurationCell, ...]
+    warnings: tuple[str, ...] = ()
+    time_budget_supported: bool = False
+    schema_version: str = DURATION_SCHEMA_VERSION
+
+    def __post_init__(self) -> None:
+        for name in (
+            "observation_count",
+            "duration_count",
+            "missing_duration_count",
+            "nonpositive_duration_count",
+        ):
+            if getattr(self, name) < 0:
+                raise InvalidScenario(f"{name} must be non-negative")
+        if (
+            self.duration_count
+            + self.missing_duration_count
+            + self.nonpositive_duration_count
+            != self.observation_count
+        ):
+            raise InvalidScenario("duration counts must sum to observation_count")
+        if self.minimum_samples < 1:
+            raise InvalidScenario("minimum_samples must be at least 1")
+        if self.time_budget_supported:
+            raise InvalidScenario(
+                "time admission is unsupported (ADR-0015); drop the duration "
+                "report's time_budget_supported flag"
+            )
+        object.__setattr__(self, "cells", tuple(self.cells))
+        object.__setattr__(self, "warnings", tuple(self.warnings))
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "schema_version": self.schema_version,
+            "label": self.label.value,
+            "source": self.source,
+            "personalized": self.personalized,
+            "model_id": self.model_id,
+            "model_version": self.model_version,
+            "artifact_hash": self.artifact_hash,
+            "observation_count": self.observation_count,
+            "duration_count": self.duration_count,
+            "missing_duration_count": self.missing_duration_count,
+            "nonpositive_duration_count": self.nonpositive_duration_count,
+            "minimum_samples": self.minimum_samples,
+            "global_summary": self.global_summary.to_dict(),
+            "cells": [cell.to_dict() for cell in self.cells],
+            "warnings": list(self.warnings),
+            "time_budget_supported": self.time_budget_supported,
+        }
+
+
 __all__ = [
     "CALIBRATION_SCHEMA_VERSION",
+    "DURATION_SCHEMA_VERSION",
     "CalibrationBin",
     "CalibrationLabel",
     "CalibrationReport",
+    "DurationCell",
+    "DurationModelLabel",
+    "DurationModelReport",
+    "DurationSummary",
     "ObservationEpisode",
     "ReviewObservation",
 ]

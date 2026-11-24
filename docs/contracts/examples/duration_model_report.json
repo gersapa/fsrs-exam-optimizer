@@ -1,0 +1,273 @@
+{
+  "schema_version": "0.1.0",
+  "label": "exploratory_duration_model",
+  "source": "external",
+  "personalized": false,
+  "model_id": "duration_state_rating_v1",
+  "model_version": "0.1.0",
+  "artifact_hash": "8be13cb7d26e2da6037dc2cf556eacbcdcc4c63531695a6f2c4f8d814a745b61",
+  "observation_count": 40,
+  "duration_count": 40,
+  "missing_duration_count": 0,
+  "nonpositive_duration_count": 0,
+  "minimum_samples": 10,
+  "global_summary": {
+    "count": 40,
+    "mean_ms": 10402.5,
+    "median_ms": 10850.0,
+    "p90_ms": 15000.0,
+    "mu_log": 9.167716078078474,
+    "sigma_log": 0.4231222848941491
+  },
+  "cells": [
+    {
+      "state_before": "NEW",
+      "rating": "AGAIN",
+      "sample_count": 0,
+      "qualified": false,
+      "uses_global_fallback": true,
+      "summary": {
+        "count": 40,
+        "mean_ms": 10402.5,
+        "median_ms": 10850.0,
+        "p90_ms": 15000.0,
+        "mu_log": 9.167716078078474,
+        "sigma_log": 0.4231222848941491
+      }
+    },
+    {
+      "state_before": "NEW",
+      "rating": "HARD",
+      "sample_count": 0,
+      "qualified": false,
+      "uses_global_fallback": true,
+      "summary": {
+        "count": 40,
+        "mean_ms": 10402.5,
+        "median_ms": 10850.0,
+        "p90_ms": 15000.0,
+        "mu_log": 9.167716078078474,
+        "sigma_log": 0.4231222848941491
+      }
+    },
+    {
+      "state_before": "NEW",
+      "rating": "GOOD",
+      "sample_count": 0,
+      "qualified": false,
+      "uses_global_fallback": true,
+      "summary": {
+        "count": 40,
+        "mean_ms": 10402.5,
+        "median_ms": 10850.0,
+        "p90_ms": 15000.0,
+        "mu_log": 9.167716078078474,
+        "sigma_log": 0.4231222848941491
+      }
+    },
+    {
+      "state_before": "NEW",
+      "rating": "EASY",
+      "sample_count": 0,
+      "qualified": false,
+      "uses_global_fallback": true,
+      "summary": {
+        "count": 40,
+        "mean_ms": 10402.5,
+        "median_ms": 10850.0,
+        "p90_ms": 15000.0,
+        "mu_log": 9.167716078078474,
+        "sigma_log": 0.4231222848941491
+      }
+    },
+    {
+      "state_before": "LEARNING",
+      "rating": "AGAIN",
+      "sample_count": 12,
+      "qualified": true,
+      "uses_global_fallback": false,
+      "summary": {
+        "count": 12,
+        "mean_ms": 5275.0,
+        "median_ms": 5275.0,
+        "p90_ms": 5500.0,
+        "mu_log": 8.570198118651,
+        "sigma_log": 0.03274516678089171
+      }
+    },
+    {
+      "state_before": "LEARNING",
+      "rating": "HARD",
+      "sample_count": 0,
+      "qualified": false,
+      "uses_global_fallback": true,
+      "summary": {
+        "count": 40,
+        "mean_ms": 10402.5,
+        "median_ms": 10850.0,
+        "p90_ms": 15000.0,
+        "mu_log": 9.167716078078474,
+        "sigma_log": 0.4231222848941491
+      }
+    },
+    {
+      "state_before": "LEARNING",
+      "rating": "GOOD",
+      "sample_count": 0,
+      "qualified": false,
+      "uses_global_fallback": true,
+      "summary": {
+        "count": 40,
+        "mean_ms": 10402.5,
+        "median_ms": 10850.0,
+        "p90_ms": 15000.0,
+        "mu_log": 9.167716078078474,
+        "sigma_log": 0.4231222848941491
+      }
+    },
+    {
+      "state_before": "LEARNING",
+      "rating": "EASY",
+      "sample_count": 0,
+      "qualified": false,
+      "uses_global_fallback": true,
+      "summary": {
+        "count": 40,
+        "mean_ms": 10402.5,
+        "median_ms": 10850.0,
+        "p90_ms": 15000.0,
+        "mu_log": 9.167716078078474,
+        "sigma_log": 0.4231222848941491
+      }
+    },
+    {
+      "state_before": "REVIEW",
+      "rating": "AGAIN",
+      "sample_count": 0,
+      "qualified": false,
+      "uses_global_fallback": true,
+      "summary": {
+        "count": 40,
+        "mean_ms": 10402.5,
+        "median_ms": 10850.0,
+        "p90_ms": 15000.0,
+        "mu_log": 9.167716078078474,
+        "sigma_log": 0.4231222848941491
+      }
+    },
+    {
+      "state_before": "REVIEW",
+      "rating": "HARD",
+      "sample_count": 8,
+      "qualified": false,
+      "uses_global_fallback": true,
+      "summary": {
+        "count": 40,
+        "mean_ms": 10402.5,
+        "median_ms": 10850.0,
+        "p90_ms": 15000.0,
+        "mu_log": 9.167716078078474,
+        "sigma_log": 0.4231222848941491
+      }
+    },
+    {
+      "state_before": "REVIEW",
+      "rating": "GOOD",
+      "sample_count": 20,
+      "qualified": true,
+      "uses_global_fallback": false,
+      "summary": {
+        "count": 20,
+        "mean_ms": 13900.0,
+        "median_ms": 13900.0,
+        "p90_ms": 15400.0,
+        "mu_log": 9.536180806026556,
+        "sigma_log": 0.08337021493670238
+      }
+    },
+    {
+      "state_before": "REVIEW",
+      "rating": "EASY",
+      "sample_count": 0,
+      "qualified": false,
+      "uses_global_fallback": true,
+      "summary": {
+        "count": 40,
+        "mean_ms": 10402.5,
+        "median_ms": 10850.0,
+        "p90_ms": 15000.0,
+        "mu_log": 9.167716078078474,
+        "sigma_log": 0.4231222848941491
+      }
+    },
+    {
+      "state_before": "RELEARNING",
+      "rating": "AGAIN",
+      "sample_count": 0,
+      "qualified": false,
+      "uses_global_fallback": true,
+      "summary": {
+        "count": 40,
+        "mean_ms": 10402.5,
+        "median_ms": 10850.0,
+        "p90_ms": 15000.0,
+        "mu_log": 9.167716078078474,
+        "sigma_log": 0.4231222848941491
+      }
+    },
+    {
+      "state_before": "RELEARNING",
+      "rating": "HARD",
+      "sample_count": 0,
+      "qualified": false,
+      "uses_global_fallback": true,
+      "summary": {
+        "count": 40,
+        "mean_ms": 10402.5,
+        "median_ms": 10850.0,
+        "p90_ms": 15000.0,
+        "mu_log": 9.167716078078474,
+        "sigma_log": 0.4231222848941491
+      }
+    },
+    {
+      "state_before": "RELEARNING",
+      "rating": "GOOD",
+      "sample_count": 0,
+      "qualified": false,
+      "uses_global_fallback": true,
+      "summary": {
+        "count": 40,
+        "mean_ms": 10402.5,
+        "median_ms": 10850.0,
+        "p90_ms": 15000.0,
+        "mu_log": 9.167716078078474,
+        "sigma_log": 0.4231222848941491
+      }
+    },
+    {
+      "state_before": "RELEARNING",
+      "rating": "EASY",
+      "sample_count": 0,
+      "qualified": false,
+      "uses_global_fallback": true,
+      "summary": {
+        "count": 40,
+        "mean_ms": 10402.5,
+        "median_ms": 10850.0,
+        "p90_ms": 15000.0,
+        "mu_log": 9.167716078078474,
+        "sigma_log": 0.4231222848941491
+      }
+    }
+  ],
+  "warnings": [
+    "exploratory_duration_model: observed per-attempt durations are descriptive, not a calibrated study-time budget.",
+    "time_budget_unsupported: ADR-0015 keeps review-time caps unsupported; this model does not enable time admission or change scheduling or selection.",
+    "duration_is_self_timed: duration_ms is a self-timed review value and may exclude reading, encoding, interruptions, and abandoned attempts.",
+    "duration_quality: ignored 0 missing and 0 non-positive duration value(s); 40 positive duration(s) used.",
+    "label_declared: source and label are caller-declared; the library does not verify data provenance.",
+    "sparse_cells: 14 of 16 state/rating cells use the global fallback (minimum_samples=10)."
+  ],
+  "time_budget_supported": false
+}
