@@ -13,13 +13,14 @@ date: "2026-11-22"
 
 Use this as the initial task for SLICE-00. The integration targets are fixed:
 
-- `D:\_Projects\fsrs_cards` — application and data source, `master` @ `37ba588`.
+- `D:\_Projects\fsrs_cards` — application and data source, `master` @ `c3781ed` (current pin,
+  ADR-0033; the original SLICE-00 handoff used `37ba588`, historical).
 - `D:\_Projects\Kuremo\fsrs-full` — authoritative FSRS-6 engine, `master` @ `5e3910e` (0.4.1).
 - `exam_revision` is out of scope and superseded (ADR-0023).
 
 > You are the implementing agent for the standalone FSRS Exam Optimization Library. First read
 > `CLAUDE.md` and every linked design document, especially the audit traceability note and the
-> open ADRs. This first task is **read-only**. Do not implement optimizers, modify sibling
+> open ADRs. (All ADRs are now accepted; this handoff remains historical.) This first task is **read-only**. Do not implement optimizers, modify sibling
 > repositories, add migrations, or change existing review modes.
 >
 > 1. Inspect `fsrs_cards` and `fsrs-full` at the commits above and verify the audited

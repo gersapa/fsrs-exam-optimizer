@@ -41,3 +41,6 @@ run passes.
 ## Status
 
 **Partial** — workflow config complete; repository secret required before the first green run.
+
+**Correction (2026-11-23):** the secret was configured and the first green run landed in
+[`CI-01B`](2026-11-23-CI-01B-first-green-run.md).

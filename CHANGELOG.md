@@ -23,7 +23,8 @@ First complete offline release candidate.
   (ADR-0016/ADR-0015).
 
 ### Evidence and correctness
-- GATE-1B four-policy 25k benchmark; 55.6 MiB one-rollout Python memory proxy.
+- GATE-1B four-policy 25k benchmark; clean release run passed staggered 454.5 s and legacy
+  190.5 s, with 55.5 MiB (one-rollout proxy) and 61.7 MiB (five-rollout) Python memory.
 - Deterministic work-unit budget and optional wall-clock guard with partial-result labels
   (ADR-0018); published batch/interactive starting profiles.
 - Fuzz sensitivity preview with a seedable draw, separate from the primary comparison
@@ -37,5 +38,6 @@ First complete offline release candidate.
 - No app adapter in this repository. CI is a fast gate; performance and GATE-1B remain manual
   release checks.
 - Fuzz preview requires `fsrs-full>=0.4.1,<0.5`.
-- GATE-1B timing is environment-sensitive; use a clean machine for release evidence.
+- GATE-1B timing is environment-sensitive; the clean release run passed, but re-measure on
+  release hardware.
 - No license file is declared yet.

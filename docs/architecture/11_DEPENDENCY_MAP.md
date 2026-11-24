@@ -232,15 +232,15 @@ Replacement plan (app-owned work, not this library):
 
 Do not make the optimizer depend on `exam_revision` at any point.
 
-## 12. Open decisions
+## 12. Dependency decisions
 
-| Decision | Options | Recommendation |
-|---|---|---|
-| Optimizer adapter location | app module vs separate package | App module `infrastructure/exam_optimizer/` |
-| `fsrs-full` upper bound | `<0.5`, `~=0.4.x`, exact pin | `>=0.4.1,<0.5`; exact pin in release |
-| Engine injection | shared app engine vs optimizer-owned | Shared app engine; default adapter for standalone |
-| Plan tables | reuse `revision_*` vs new schema | App ADR; do not couple the library to either |
-| Public DTO types | neutral only vs expose `fsrs_core` types | Neutral only |
+| Decision | Chosen |
+|---|---|
+| Optimizer adapter location | App module `infrastructure/exam_optimizer/` (committed app-side) |
+| `fsrs-full` range | `>=0.4.1,<0.5`; exact pin in release (ADR-0031) |
+| Engine injection | Shared app engine; default adapter for standalone |
+| Plan tables | App-owned; the library is not coupled to either schema |
+| Public DTO types | Neutral only; no `fsrs_core` types cross the public API |
 
 ## 13. Verification basis
 

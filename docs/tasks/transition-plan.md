@@ -13,8 +13,9 @@ This plan assumes the verified state of 2026-11-23:
   with `exam_revision` and `modules/planning` retired and the advisory integration, advisory
   mode, explicit optimizer session, and reset-safe review sequences committed (APP-PIN-01D).
   `fsrs-full@5e3910e` (0.4.1; re-pinned 2026-11-23, ADR-0031).
-- The optimizer library implements SLICE-01–10D: package, contracts, adapter, all four policies,
-  bounded Monte Carlo, orchestration, and rolling replanning.
+- The optimizer library implements SLICE-01–18: package, contracts, adapter, all four policies,
+  bounded Monte Carlo, orchestration, rolling replanning, compute budgets/profiles, full
+  DTO schemas and scenario round-trip, and the fuzz sensitivity preview.
 - The app has the read-only adapter, advisory plan store, manual rolling replan, and staleness
   committed; live/plan-aware queue mode (SLICE-11) is not started.
 - F-01 (reset/sequence) is resolved app-side at `c3781ed` (app ADR 0180); real-history fitting
@@ -86,10 +87,11 @@ Execution detail: [`four-policy-implementation-plan.md`](four-policy-implementat
 | POLICY-04 | `FULLY_OPTIMIZED` greedy adapter + end-to-end `compare_policies` | All four same snapshot; five deltas |
 | GATE-1B | 25k/10-day four-policy benchmark, paired seeds, uncertainty | Capacity allowed/used reported; D may lose |
 
-**Status 2026-11-23:** POLICY-01..04, GATE-1B, SLICE-08, SLICE-07A, SLICE-09, and SLICE-10
-complete. All four policies and five comparisons are implemented; Policy D is bounded Monte
-Carlo; synthetic calibration, scenario comparison, an evaluated workload frontier, and
-future-only rolling replanning exist. Real calibration and app integration remain.
+**Status 2026-11-23:** POLICY-01..04, GATE-1B, SLICE-07A–18 complete. All four policies and
+five comparisons are implemented; Policy D is bounded Monte Carlo; synthetic calibration,
+scenario comparison, an evaluated workload frontier, and future-only rolling replanning exist.
+The app read-only adapter, advisory mode, and explicit optimizer session are committed at
+`c3781ed` (ADR-0033). Real calibration and app-side live/plan-aware queue mode remain.
 
 Commands (once the package exists):
 
@@ -217,8 +219,9 @@ library's contracts. Use the ownership register.
 9. Start shadow mode only after Gate 2 and GATE-1B pass. **Ready technically** (Gate 2 is
    satisfied in substance and the app pin is corrected under ADR-0033); requires an app
    workstream and a feature flag.
-10. Resolve the open ADRs (0012–0022) one at a time. The 2026-11-23 proposals are decision
-    material; ADR-0017 now has one too. No status changes without the owner's choice.
+10. ~~Resolve the open ADRs (0012–0022) one at a time.~~ **Complete:** all decisions are
+    accepted and recorded in the ADR register; deferred capability work is tracked in the
+    roadmap.
 
 ## What not to do
 

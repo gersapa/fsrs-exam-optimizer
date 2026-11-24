@@ -79,7 +79,7 @@ tests pass.
 | SLICE-10B | `py.typed` marker in source and wheel | NFR-MAINT-001 | **Complete** |
 | SLICE-10C | Version/dependency/docs-index invariants | NFR-MAINT-001 | **Complete** |
 | SLICE-10D | Explicit `replan_at` future-only guard | REQ-API-005, ADR-0008/0030 | **Complete** |
-| SLICE-11 | Optional application adapter and live-mode ADR | ADR-0013 | Future |
+| SLICE-11 | Live/plan-aware queue mode (adapter, advisory mode, and explicit session already committed app-side) | ADR-0013/0014 | App-owned; not started in this repo |
 | ADR-DECISIONS-01 | Reconcile stale status lines, add the ADR-0017 proposal, and enforce weighted objective selection | ADR-0017, REQ-OBJ-001 | **Complete (2026-11-23)** |
 | ADR-DECISIONS-02 | Record ADR-0012/0017/0022 decisions and add the implied modeling disclosures | ADR-0012/0017/0022, REQ-REP-001 | **Complete (2026-11-23)** |
 | ADR-DECISIONS-03 | Record ADR-0015/0016/0019 decisions and cover the facade-level refusals | ADR-0015/0016/0019, REQ-BUD-001 | **Complete (2026-11-23)** |
@@ -90,7 +90,7 @@ tests pass.
 | SLICE-12A | Add the `BaselineForecast` schema and example; complete the public result schemas | NFR-MAINT-001, 02_CONTRACTS | **Complete (2026-11-23)** |
 | SLICE-13 | Canonical observation ordering and reset-episode segmentation (F-10 guardrail) | F-10, ADR-0003, REQ-BEH-001 | **Complete (2026-11-23)**; app-side F-01 resolved at `c3781ed` |
 | SLICE-12B | Add the `ProgressLedger` schema and example; cover the persisted orchestration contract | NFR-MAINT-001, ADR-0030 | **Complete (2026-11-23)** |
-| GATE-1B-MEMORY | Measure the GATE-1B four-policy Python memory envelope | ADR-0018, NFR-PERF-001 | **Complete (2026-11-23)**; 55.6 MiB one-rollout proxy |
+| GATE-1B-MEMORY | Measure the GATE-1B four-policy Python memory envelope | ADR-0018, NFR-PERF-001 | **Complete (2026-11-23)**; 55.6 MiB historical proxy; clean rerun 55.5 MiB |
 | SLICE-12C | Schemas for scenario comparison, workload frontier, allocation, and calibration report | NFR-MAINT-001, ADR-0029 | **Complete (2026-11-23)**; ten public payloads covered |
 | SLICE-12D | Schemas for the training observation and the one-rollout simulation result | NFR-MAINT-001, REQ-BEH-001 | **Complete (2026-11-23)**; all twelve JSON-emitting DTOs covered |
 | SLICE-13A | Enforce reset-episode exclusion in calibration by default | F-10, REQ-BEH-001 | **Complete (2026-11-23)**; exploratory opt-out retained |
@@ -102,6 +102,7 @@ tests pass.
 | SLICE-17 | Release packaging: build, wheel contents, metadata, changelog | NFR-MAINT-001 | **Complete (2026-11-23)**; no license declared yet |
 | GATE-1B-RELEASE-RUN | Clean GATE-1B timing and five-rollout memory | ADR-0018, NFR-PERF-001 | **Complete (2026-11-23)**; all three gate tests pass |
 | SLICE-18 | Property invariants for the work-unit budget and partial results | ADR-0018, NFR-REL-001 | **Complete (2026-11-23)** |
+| DOC-AUDIT-01 | Documentation consistency audit after the app/CI/library changes | NFR-MAINT-001 | **Complete (2026-11-23)** |
 | CI-01 | Fast GitHub Actions gate for lint, types, and non-performance tests | NFR-MAINT-001, ADR-0031 | **Complete (2026-11-23)**; green run `45293111664` |
 | CI-01A | Explicit private-sibling token preflight | NFR-MAINT-001 | **Complete**; token added, green run |
 | CI-01B | First green Actions run | NFR-MAINT-001 | **Complete** — 1m5s, all steps passed |
@@ -170,7 +171,8 @@ contracts remain reset-safe if the adapter follows the guardrail above.
 **No ADR decision is open as of 2026-11-23.** ADR-0011 is superseded by ADR-0029. Accepted:
 ADR-0012 (deterministic fuzz-off; the labeled sensitivity preview is implemented in SLICE-14
 against `fsrs-full` 0.4.1), ADR-0013
-(advisory first; a direct optimizer session is required later), ADR-0014 (cheap next-card
+(advisory mode and explicit optimizer session committed app-side; live/plan-aware queue mode
+remains), ADR-0014 (cheap next-card
 shortcut plus periodic full replans), ADR-0015 (time caps unsupported; admission deferred),
 ADR-0016 (no new cards), ADR-0017 (equal weights; explicit weights future), ADR-0018
 (work-unit budget plus an optional app-configured time guard), ADR-0019 (generic uncalibrated

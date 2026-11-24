@@ -36,7 +36,7 @@ Carlo rolling-horizon policy optimizer**; it supplies Policy D.
 
 ## Status and authority
 
-- **POLICY-01–04, GATE-1B, SLICE-08, SLICE-07A, SLICE-09, and SLICE-10 are complete
+- **POLICY-01–04, GATE-1B, and SLICE-07A–18 are complete
   (2026-11-23):** all four policies and five comparisons are implemented; Policy D is bounded
   Monte Carlo; synthetic calibration, scenario comparison, an evaluated workload frontier, and
   future-only rolling replanning and versioned ledger persistence exist; new-card allocation
@@ -61,7 +61,7 @@ Carlo rolling-horizon policy optimizer**; it supplies Policy D.
   advisory mode, and explicit optimizer session are committed at `c3781ed`; SLICE-11 is not
   started). **All previously open ADRs are now accepted; no decision
   remains open.** Deferred follow-ups (time admission, per-user
-  calibration, a direct optimizer session) are tracked in the roadmap. See
+  calibration) are tracked in the roadmap. See
   [`docs/tasks/slices/`](docs/tasks/slices/README.md).
 - **SLICE-00 interface verification is complete and re-verified (SLICE-00R, 2026-11-22)** at
   the historical pins `fsrs_cards@37ba588` and `fsrs-full@70d897e` (0.4.0); the engine was
@@ -122,9 +122,10 @@ policy-aware `PolicyComparison` for the remaining horizon (ADR-0030).
 500 actual attempts/day, no new cards, equal weights, one shared grade model. Compare
 `NO_REVIEWS`, `REGULAR_FSRS`, `FSRS_PLUS_OPTIMIZED`, `FULLY_OPTIMIZED`, plus lowest-RSD and
 greedy heuristics where useful. Report all five differences; primary `E_D − E_B`.
-**Status 2026-11-22:** Gate 1 passed only for `NO_REVIEWS` vs the greedy Policy-D prototype.
-That is insufficient under ADR-0029; `GATE-1B` (four policies, paired seeds) is required before
-any cross-policy claim.
+**Status 2026-11-23:** GATE-1B passed with limitations — four policies, paired seeds, five
+rollouts; `E_D − E_B = +391.83` on synthetic data. A clean release run passed the timing guards
+(staggered 454.5 s, legacy 190.5 s). No policy-superiority claim is established beyond this
+synthetic evidence; real-data validation remains.
 **Detail:** [`docs/architecture/07_SCENARIOS_AND_EXAMPLES.md`](docs/architecture/07_SCENARIOS_AND_EXAMPLES.md),
 [`docs/decisions/0029-four-policy-evaluation.md`](docs/decisions/0029-four-policy-evaluation.md).
 
@@ -153,7 +154,9 @@ any cross-policy claim.
 
 ## Commands
 
-The package exists; there is no CI. Run the local gate from this directory:
+The package exists. CI (`.github/workflows/ci.yml`) runs the fast gate for lint, types, and
+non-performance tests; performance and GATE-1B remain manual release checks. Run the full local
+gate from this directory:
 
 ```powershell
 uv sync

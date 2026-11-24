@@ -46,3 +46,6 @@ date: "2026-11-23"
 ## Status
 
 **Complete**, pending the first GitHub Actions run.
+
+**Correction (2026-11-23):** the first green run landed in
+[`CI-01B`](2026-11-23-CI-01B-first-green-run.md) (run `45293111664`, 1m5s).
