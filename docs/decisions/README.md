@@ -31,6 +31,7 @@ only as provenance.
 | [ADR-0019](0019-model-pooling-calibration.md) | Generic uncalibrated fallback now; per-user fitting deferred | Accepted (2026-11-23) | No reset-safe populated history; no personal claim |
 | [ADR-0020](0020-validation-strategy.md) | Staged evidence: offline, shadow, then optional randomized comparison | Accepted (2026-11-23) | Never overclaim from simulation |
 | [ADR-0022](0022-exam-time-resolution.md) | Study-day resolution at the exam instant, disclosed in warnings | Accepted (2026-11-23) | Matches the authoritative engine; exact-time work deferred |
+| [ADR-0036](0036-external-anki-corpus.md) | Same-user Anki history may calibrate the behavior model as a labelled external corpus | Accepted (2026-11-23) | App data is empty; external results stay labelled and exclude FSRS fitting |
 
 ## Open decisions to resolve before freezing API v1
 

@@ -40,14 +40,15 @@ Carlo rolling-horizon policy optimizer**; it supplies Policy D.
   (2026-11-23):** all four policies and five comparisons are implemented; Policy D is bounded
   Monte Carlo; synthetic calibration, scenario comparison, an evaluated workload frontier, and
   future-only rolling replanning and versioned ledger persistence exist; new-card allocation
-  is typed unsupported. **568 per-slice/property/statistical tests and 6 performance tests
+  is typed unsupported. **572 per-slice/property/statistical tests and 6 performance tests
   pass**; F-11 is closed, the Gate-1 25k workload measured 113.4 MiB and the GATE-1B
   four-policy one-rollout proxy measured 55.5 MiB peak Python allocation (five-rollout
   profile 61.7 MiB),
   JSON Schemas for all twelve JSON-emitting DTOs are active, `ExamScenario` has a full JSON
   round-trip, batch/interactive compute profiles are published, a clean wheel/sdist builds
-  with `py.typed` and complete metadata, and a read-only Anki coverage tool exists for an
-  external behavior corpus,
+  with `py.typed` and complete metadata, and the read-only Anki tooling covers an external
+  behavior corpus: coverage, revlog import, and a labelled external calibration (ANKI-01/02,
+  ADR-0036; 10,862 observations since 2025-01-01, 23,542 full history),
   the F-10 canonical observation
   ordering/reset-episode guardrail is enforced in calibration, and the ADR-0012 fuzz
   sensitivity preview is implemented (verified against `fsrs-full` 0.4.1);
@@ -58,7 +59,9 @@ Carlo rolling-horizon policy optimizer**; it supplies Policy D.
   ADR-0018's deterministic work-unit budget and optional app-configured time guard are
   implemented with partial-result labels. CI runs the fast gate (ruff, mypy, non-performance
   tests); performance and GATE-1B remain explicit release checks. There
-  is **no real-data calibration** and no live app mode (the app's read-only adapter,
+  is **no `fsrs_cards` real-data calibration**; a same-user Anki corpus yields a labelled
+  external behavior calibration only (never personalized, no FSRS fitting). There is no live
+  app mode (the app's read-only adapter,
   advisory mode, and explicit optimizer session are committed at `7673faf`; SLICE-11 is not
   started). **All previously open ADRs are now accepted; no decision
   remains open.** Deferred follow-ups (time admission, per-user
@@ -114,7 +117,8 @@ seed-reproducible ADR-0012 sensitivity path; the primary comparison stays unfuzz
 `BATCH_COMPUTE_PROFILE` and `INTERACTIVE_COMPUTE_PROFILE` publish starting compute settings.
 `rolling_replan` accepts a `ProgressLedger` and returns a
 policy-aware `PolicyComparison` for the remaining horizon (ADR-0030).
-`calibrate_grade_model` is available for synthetic validation only.
+`calibrate_grade_model` supports synthetic and labelled `source="external"` calibration
+(ADR-0036); `source="real"` remains refused.
 **Detail:** [`docs/architecture/02_CONTRACTS.md`](docs/architecture/02_CONTRACTS.md).
 
 ## Benchmark

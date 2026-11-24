@@ -171,6 +171,17 @@ def test_calibration_report_shape() -> None:
     assert any("not personalized" in warning for warning in report.warnings)
 
 
+def test_calibration_labels_an_external_corpus() -> None:
+    model, report = calibrate_grade_model(
+        _observations(120), source="external"
+    )
+    assert report.label is CalibrationLabel.EXTERNAL
+    assert report.source == "external"
+    assert report.personalized is False
+    assert model.label is CalibrationLabel.EXTERNAL
+    assert any("external_corpus" in warning for warning in report.warnings)
+
+
 def test_calibration_refuses_real_source() -> None:
     with pytest.raises(UnsupportedCapability):
         calibrate_grade_model(_observations(100), source="real")

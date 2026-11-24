@@ -29,11 +29,12 @@
     "label": {
       "enum": [
         "synthetic_calibration",
+        "external_corpus_calibration",
         "personalized_calibration",
         "fallback"
       ]
     },
-    "source": { "enum": ["synthetic", "real"] },
+    "source": { "enum": ["synthetic", "real", "external"] },
     "personalized": { "type": "boolean" },
     "model_id": { "type": "string", "minLength": 1 },
     "model_version": { "type": "string", "minLength": 1 },

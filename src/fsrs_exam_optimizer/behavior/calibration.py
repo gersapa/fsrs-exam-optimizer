@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Sequence
+from typing import Literal
 
 from ..contracts.behavior import (
     CalibrationBin,
@@ -11,7 +12,7 @@ from ..contracts.behavior import (
     CalibrationReport,
     ReviewObservation,
 )
-from ..contracts.errors import InsufficientBehaviorData
+from ..contracts.errors import InsufficientBehaviorData, InvalidScenario
 from ..contracts.models import Rating
 from .model import FittedGradeModel, fit_grade_model
 from .observations import split_reset_episodes
@@ -87,7 +88,7 @@ def _coverage(observations: Sequence[ReviewObservation]) -> dict[str, int]:
 def calibrate_grade_model(
     observations: Sequence[ReviewObservation],
     *,
-    source: str = "synthetic",
+    source: Literal["synthetic", "external", "real"] = "synthetic",
     train_fraction: float = 0.6,
     validation_fraction: float = 0.2,
     prior_strength: float = 5.0,
@@ -97,13 +98,18 @@ def calibrate_grade_model(
 ) -> tuple[FittedGradeModel, CalibrationReport]:
     """Fit on the chronological train split and report held-out calibration.
 
-    The returned label is always synthetic in SLICE-07A; the fitter refuses
-    ``source="real"`` until the SLICE-07B gate.
+    ``source="synthetic"`` fits synthetic observations. ``source="external"``
+    fits a labelled same-user external corpus (for example Anki history) and is
+    never presented as personalized ``fsrs_cards`` calibration. ``source="real"``
+    remains refused until a populated read-only database and the SLICE-07B
+    decision exist.
 
     ``exclude_post_reset`` (default) drops every observation after a detected
     reset before splitting, enforcing F-10. Set it to ``False`` only for
     exploratory analysis; the report still warns about the boundaries.
     """
+    if source not in ("synthetic", "external", "real"):
+        raise InvalidScenario("source must be synthetic, external, or real")
     episodes = split_reset_episodes(observations)
     reset_episodes = sum(1 for episode in episodes if episode.starts_at_reset)
     excluded = 0
@@ -137,8 +143,13 @@ def calibrate_grade_model(
     )
     test_log_loss, test_brier = _log_loss_and_brier(split.test, model)
     warnings = [
-        "synthetic_calibration: fitted on synthetic observations; this model "
-        "is not personalized to any user.",
+        (
+            "external_corpus: fitted on same-user external history; this model is "
+            "not personalized to fsrs_cards."
+            if source == "external"
+            else "synthetic_calibration: fitted on synthetic observations; this model "
+            "is not personalized to any user."
+        ),
         "label_declared: source and label are caller-declared; the library does "
         "not verify data provenance.",
         "reliability_bins: bins describe the binary Again probability, not a "
@@ -155,8 +166,12 @@ def calibrate_grade_model(
             f"{reset_episodes} post-reset episode(s); {detail} (F-01/F-10)."
         )
     report = CalibrationReport(
-        label=CalibrationLabel.SYNTHETIC,
-        source="synthetic",
+        label=(
+            CalibrationLabel.EXTERNAL
+            if source == "external"
+            else CalibrationLabel.SYNTHETIC
+        ),
+        source=source,
         personalized=False,
         model_id=model.model_id,
         model_version=model.model_version,

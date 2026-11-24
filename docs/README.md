@@ -99,6 +99,7 @@ entry point.
 | [decisions/0033-app-pin-c3781ed.md](decisions/0033-app-pin-c3781ed.md) | App pin corrected to `fsrs_cards` `c3781ed` (F-01) |
 | [decisions/0034-app-time-cap-boundary.md](decisions/0034-app-time-cap-boundary.md) | App planner hides review-time caps in v0 |
 | [decisions/0035-app-pin-7673faf.md](decisions/0035-app-pin-7673faf.md) | App pin corrected to `fsrs_cards` `7673faf` |
+| [decisions/0036-external-anki-corpus.md](decisions/0036-external-anki-corpus.md) | External same-user Anki corpus for behavior calibration |
 | [decisions/_source-12_ADRS_AND_OPEN_DECISIONS.md](decisions/_source-12_ADRS_AND_OPEN_DECISIONS.md) | Provenance copy of the original ADR table (delete after acceptance) |
 
 ## Tasks
@@ -173,6 +174,8 @@ entry point.
 | [tasks/slices/2026-11-23-SLICE-18-budget-properties.md](tasks/slices/2026-11-23-SLICE-18-budget-properties.md) | Budget property invariants |
 | [tasks/slices/2026-11-23-DOC-AUDIT-01.md](tasks/slices/2026-11-23-DOC-AUDIT-01.md) | Documentation consistency audit |
 | [tasks/slices/2026-11-23-ANKI-00-coverage.md](tasks/slices/2026-11-23-ANKI-00-coverage.md) | Aggregate Anki collection coverage |
+| [tasks/slices/2026-11-23-ANKI-01-observations.md](tasks/slices/2026-11-23-ANKI-01-observations.md) | Anki revlog importer to external observations |
+| [tasks/slices/2026-11-23-ANKI-02-external-calibration.md](tasks/slices/2026-11-23-ANKI-02-external-calibration.md) | External Anki calibration comparison and label |
 | [tasks/slices/2026-11-23-DOC-TRUTH-PASS-02.md](tasks/slices/2026-11-23-DOC-TRUTH-PASS-02.md) | Current-state documentation reconciliation |
 | [tasks/slices/2026-11-23-ADR-0034-time-cap-boundary.md](tasks/slices/2026-11-23-ADR-0034-time-cap-boundary.md) | App time-cap boundary decision |
 | [tasks/slices/2026-11-23-CI-01-github-actions.md](tasks/slices/2026-11-23-CI-01-github-actions.md) | Fast GitHub Actions CI gate |
