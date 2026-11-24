@@ -67,7 +67,7 @@ generic preset the explicit default (`CalibrationLabel.FALLBACK`) and adds
 `small_sample_opt_in` warning; app wiring is pending (ADR-0039). EXPORT-LOADER-01 parses the
 app's `exam_calibration_observations/1` artifact, and LEARNING-CURVE-01 shows no plateau yet
 on 214 observations (log loss 0.9213 → 1.1115 across prefixes; descriptive only).
-628 non-performance tests pass.
+652 non-performance tests pass.
 
 ## Milestones
 
@@ -244,7 +244,7 @@ uv run pytest tests/performance -m slow
 uv run pytest tests/performance/test_four_policy_benchmark.py -m gate1b
 ```
 
-Per-slice gate: 628 passed. Performance: 6 slow. GATE-1B: 3 passed — staggered 454.5 s,
+Per-slice gate: 652 passed. Performance: 6 slow. GATE-1B: 3 passed — staggered 454.5 s,
 legacy 190.5 s, memory proxy 55.5 MiB; five-rollout memory 61.7 MiB (instrumented).
 Historical GATE-1B timing remains 391.7 s primary / 207.6 s legacy. CI runs the fast gate on
 PRs/pushes; performance and GATE-1B remain manual release checks. Records of completed slices
