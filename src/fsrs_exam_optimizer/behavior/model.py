@@ -199,16 +199,22 @@ def fit_grade_model(
 ) -> FittedGradeModel:
     """Fit the exploratory state/step frequency model.
 
-    Real-history fitting is refused in SLICE-07A; it requires F-01 to be fixed,
-    a populated read-only database, and the SLICE-07B ADR update.
+    Synthetic and external-corpus fitting are allowed. Real ``fsrs_cards``
+    history is refused in SLICE-07A; it requires a populated read-only database
+    and the SLICE-07B decision.
     """
     if source == "real":
         raise UnsupportedCapability(
-            "real-history fitting is gated on F-01, a populated read-only database, "
+            "real-history fitting is gated on a populated read-only database "
             "and the SLICE-07B decision"
         )
-    if source != "synthetic":
-        raise InvalidScenario("source must be synthetic or real")
+    if source not in ("synthetic", "external"):
+        raise InvalidScenario("source must be synthetic, external, or real")
+    label = (
+        CalibrationLabel.EXTERNAL
+        if source == "external"
+        else CalibrationLabel.SYNTHETIC
+    )
     if prior_strength < 0:
         raise InvalidScenario("prior_strength must be non-negative")
     if len(observations) < minimum_observations:
@@ -258,7 +264,7 @@ def fit_grade_model(
         by_state=by_state,
         global_probabilities=global_prob,
         counts=counts,
-        label=CalibrationLabel.SYNTHETIC,
+        label=label,
         prior_strength=prior_strength,
         train_count=len(observations),
     )

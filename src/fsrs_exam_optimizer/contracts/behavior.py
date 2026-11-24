@@ -22,6 +22,7 @@ CALIBRATION_SCHEMA_VERSION = "0.1.0"
 
 class CalibrationLabel(StrEnum):
     SYNTHETIC = "synthetic_calibration"
+    EXTERNAL = "external_corpus_calibration"
     PERSONALIZED = "personalized_calibration"
     FALLBACK = "fallback"
 
@@ -175,7 +176,7 @@ class CalibrationReport:
     """Held-out calibration metrics for a fitted grade model."""
 
     label: CalibrationLabel
-    source: Literal["synthetic", "real"]
+    source: Literal["synthetic", "real", "external"]
     personalized: bool
     model_id: str
     model_version: str

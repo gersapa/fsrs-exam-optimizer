@@ -23,15 +23,25 @@
 | Session context | `review_session_items.source_kind` for session rows | Stream/manual provenance incomplete; mark unknown |
 | RSD | `resolve_rsd_values` with `retrievability_at` | Baseline under no intervening reviews; not a final optimized schedule evaluator |
 
-### External Anki corpus (ANKI-00, optional)
+### External Anki corpus (ANKI-00–02, ADR-0036)
 
-A user's Anki `revlog` can serve as a **labelled external** behavior corpus when the app's own
-history is unavailable. The read-only tool `scripts/anki_coverage.py` reports aggregate coverage
-without reading note text, card content, tags, or deck names. Anki data may inform grade,
-relearning-episode, and review-duration behavior; it must **not** be used to fit FSRS
-stability/difficulty or the retention curve, and it is not personalized `fsrs_cards`
-calibration. Using it requires an owner decision on the external-corpus policy and an era
-cutoff; see [`tasks/slices/2026-11-23-ANKI-00-coverage.md`](../tasks/slices/2026-11-23-ANKI-00-coverage.md).
+A user's Anki `revlog` may serve as a **labelled external** behavior corpus when the app's own
+history is unavailable. ADR-0036 accepts this for the same user only, with no cross-user
+pooling, no FSRS stability/difficulty or retention fitting, and no `fsrs_cards` personalization
+claim.
+
+- `scripts/anki_coverage.py` — read-only aggregate coverage; never reads note text, card
+  content, tags, or deck names.
+- `scripts/anki_observations_lib.py` — maps usable revlog rows (types 0/1/2, ratings 1–4) to
+  canonical `ReviewObservation` rows with `source_kind="anki_external"`.
+- `scripts/anki_calibrate.py` — runs `calibrate_grade_model(..., source="external")` for the
+  primary 2025-01-01 window and a full-history sensitivity.
+
+The primary window reported 10,862 observations (test log loss 1.3226, Brier 0.7075); full
+history reported 23,542 (1.3678, 0.7389), so era mixing is reported separately rather than
+silently merged. Results carry the `external_corpus_calibration` label and
+`personalized=false`. See
+[`tasks/slices/2026-11-23-ANKI-02-external-calibration.md`](../tasks/slices/2026-11-23-ANKI-02-external-calibration.md).
 
 ## Verified schema notes (2026-11-22, SLICE-00)
 

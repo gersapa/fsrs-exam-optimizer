@@ -23,7 +23,9 @@ verified against it. Both siblings are `master`. See
 app-side SLICE-11 live/plan-aware queue mode (gated on an app workstream). The
 detailed plan is
 [`four-policy-implementation-plan.md`](four-policy-implementation-plan.md).
-Real calibration (SLICE-07B) remains blocked on a populated reset-safe database.
+Real `fsrs_cards` calibration (SLICE-07B) remains blocked on a populated reset-safe
+database; a labelled **external** behavior calibration on the user's Anki corpus is complete
+(ANKI-01/ANKI-02, ADR-0036).
 **Active workstreams:** none.
 **Last evidence:** APP-PIN-01E
 ([`slices/2026-11-23-APP-PIN-01E-optimizer-completion.md`](slices/2026-11-23-APP-PIN-01E-optimizer-completion.md)):
@@ -36,8 +38,12 @@ all three GATE-1B tests pass (staggered 454.5 s, legacy 190.5 s, memory proxy 55
 the five-rollout memory profile is 61.7 MiB. SLICE-17 built a clean wheel with `py.typed`,
 no tests, and complete metadata; SLICE-18 added budget property invariants. ANKI-00 added a
 read-only Anki coverage tool and measured 9,474 usable reviews since 2025-08 from the user's
-collection; an external-corpus decision and era cutoff are still needed.
-568 non-performance tests pass.
+collection. ANKI-01 added the revlog importer (10,862 observations since 2025-01-01; 23,542
+full history), and ANKI-02 added the labelled external calibration path
+(`external_corpus_calibration`, `personalized=false`): the 2025-01-01 window scored test log
+loss 1.3226 / Brier 0.7075 versus 1.3678 / 0.7389 for full history. The external corpus is not
+`fsrs_cards` personalization and does not fit FSRS transitions.
+572 non-performance tests pass.
 
 ## Milestones
 
@@ -108,7 +114,9 @@ collection; an external-corpus decision and era cutoff are still needed.
 | GATE-1B-RELEASE-RUN | Clean GATE-1B timing and five-rollout memory | ADR-0018, NFR-PERF-001 | **Complete (2026-11-23)**; all three gate tests pass |
 | SLICE-18 | Property invariants for the work-unit budget and partial results | ADR-0018, NFR-REL-001 | **Complete (2026-11-23)** |
 | DOC-AUDIT-01 | Documentation consistency audit after the app/CI/library changes | NFR-MAINT-001 | **Complete (2026-11-23)** |
-| ANKI-00 | Read-only aggregate coverage of the user's Anki collection | REQ-BEH-001 | **Complete (2026-11-23)**; 9,474 usable reviews since 2025-08; era/cutoff decision pending |
+| ANKI-00 | Read-only aggregate coverage of the user's Anki collection | REQ-BEH-001 | **Complete (2026-11-23)**; 9,474 usable reviews since 2025-08; coverage report |
+| ANKI-01 | Read-only revlog importer to canonical external `ReviewObservation` rows | REQ-BEH-001, ADR-0036 | **Complete (2026-11-23)**; 10,862 observations since 2025-01-01, 23,542 full history |
+| ANKI-02 | External calibration comparison and external label/source | REQ-BEH-001, ADR-0019/0036 | **Complete (2026-11-23)**; primary 2025-01-01 test log loss 1.3226 / Brier 0.7075; labelled, not personalized |
 | CI-01 | Fast GitHub Actions gate for lint, types, and non-performance tests | NFR-MAINT-001, ADR-0031 | **Complete (2026-11-23)**; green run `45293111664` |
 | CI-01A | Explicit private-sibling token preflight | NFR-MAINT-001 | **Complete**; token added, green run |
 | CI-01B | First green Actions run | NFR-MAINT-001 | **Complete** — 1m5s, all steps passed |
@@ -182,8 +190,9 @@ remains), ADR-0014 (cheap next-card
 shortcut plus periodic full replans), ADR-0015 (time caps unsupported; admission deferred),
 ADR-0016 (no new cards), ADR-0017 (equal weights; explicit weights future), ADR-0018
 (work-unit budget plus an optional app-configured time guard), ADR-0019 (generic uncalibrated
-fallback; per-user fitting deferred), ADR-0020 (staged validation evidence), and ADR-0022
-(disclosed study-day exam-time resolution). Deferred follow-ups are tracked as future slices,
+fallback; per-user fitting deferred), ADR-0020 (staged validation evidence), ADR-0022
+(disclosed study-day exam-time resolution), and ADR-0036 (labelled external Anki corpus; no
+FSRS fitting, no cross-user pooling). Deferred follow-ups are tracked as future slices,
 not open decisions. None blocks POLICY-01..04 or the read-only adapter; live SLICE-11 remains
 app-owned and gated on an app workstream. The sibling fuzz-draw request landed in
 `fsrs-full` 0.4.1 (`5e3910e`), now the pinned engine (ADR-0031).
@@ -199,7 +208,7 @@ uv run pytest tests/performance -m slow
 uv run pytest tests/performance/test_four_policy_benchmark.py -m gate1b
 ```
 
-Per-slice gate: 568 passed. Performance: 6 slow. GATE-1B: 3 passed — staggered 454.5 s,
+Per-slice gate: 572 passed. Performance: 6 slow. GATE-1B: 3 passed — staggered 454.5 s,
 legacy 190.5 s, memory proxy 55.5 MiB; five-rollout memory 61.7 MiB (instrumented).
 Historical GATE-1B timing remains 391.7 s primary / 207.6 s legacy. CI runs the fast gate on
 PRs/pushes; performance and GATE-1B remain manual release checks. Records of completed slices

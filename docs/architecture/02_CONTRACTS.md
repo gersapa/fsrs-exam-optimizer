@@ -11,8 +11,8 @@
 > (SLICE-04). `SimulationResult` and the `GradeModel`/`Policy` ports are implemented for
 > simulation (SLICE-06). **POLICY-01–04, GATE-1B, SLICE-08, SLICE-07A, SLICE-09, and SLICE-10
 > (2026-11-23)** implement policy identity/comparison, all four policies, bounded Monte Carlo
-> Policy D, synthetic calibration DTOs, scenario comparison, and an evaluated workload
-> frontier. The default `compare_policies` returns all four results and five comparisons;
+> Policy D, synthetic and labelled external calibration DTOs (ANKI-02, ADR-0036), scenario
+> comparison, and an evaluated workload frontier. The default `compare_policies` returns all four results and five comparisons;
 > `optimize_new_card_allocation` is typed unsupported. `POLICY_SCHEMA_VERSION` is `0.2.0`.
 > `rolling_replan` returns a policy-aware `PolicyComparison` under ADR-0030. Field names in code are additive-safe versions
 > of this proposal; JSON Schemas for all twelve JSON-emitting DTOs (snapshot, scenario, schedule
