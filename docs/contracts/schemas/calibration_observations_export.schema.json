@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fsrs-exam-optimizer/contracts/calibration_observations_export.schema.json",
+  "title": "CalibrationObservationsExport",
+  "description": "Portable local-only artifact emitted by the fsrs_cards app as exam_calibration_observations/1 (app ADR 0187). Additive fields are allowed by consumers.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "schema",
+    "generated_at",
+    "source",
+    "personalized",
+    "user_id",
+    "window",
+    "include_post_reset",
+    "count",
+    "eligible_count",
+    "total_count",
+    "excluded_post_reset",
+    "minimum_data",
+    "observations",
+    "reset_boundaries",
+    "real_fitting",
+    "warnings"
+  ],
+  "properties": {
+    "schema": { "const": "exam_calibration_observations/1" },
+    "generated_at": { "type": "string", "format": "date-time" },
+    "source": { "const": "real" },
+    "personalized": { "const": false },
+    "user_id": { "type": "string", "minLength": 1 },
+    "window": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["since", "until"],
+      "properties": {
+        "since": {
+          "type": ["string", "null"],
+          "format": "date-time"
+        },
+        "until": {
+          "type": ["string", "null"],
+          "format": "date-time"
+        }
+      }
+    },
+    "include_post_reset": { "type": "boolean" },
+    "count": { "type": "integer", "minimum": 0 },
+    "eligible_count": { "type": "integer", "minimum": 0 },
+    "total_count": { "type": "integer", "minimum": 0 },
+    "excluded_post_reset": { "type": "integer", "minimum": 0 },
+    "minimum_data": { "$ref": "#/$defs/minimumData" },
+    "observations": {
+      "type": "array",
+      "items": {
+        "$ref": "https://fsrs-exam-optimizer/contracts/review_observation.schema.json"
+      }
+    },
+    "reset_boundaries": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/resetBoundary" }
+    },
+    "real_fitting": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["gated", "statement"],
+      "properties": {
+        "gated": { "const": true },
+        "statement": { "type": "string" }
+      }
+    },
+    "warnings": { "type": "array", "items": { "type": "string" } }
+  },
+  "$defs": {
+    "minimumData": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "minimum_observations",
+        "eligible_observations",
+        "meets_minimum"
+      ],
+      "properties": {
+        "minimum_observations": { "type": "integer", "minimum": 0 },
+        "eligible_observations": { "type": "integer", "minimum": 0 },
+        "meets_minimum": { "type": "boolean" }
+      }
+    },
+    "resetBoundary": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "card_id",
+        "episode_index",
+        "starts_at",
+        "observation_count",
+        "preceding_observation_at"
+      ],
+      "properties": {
+        "card_id": { "type": "string", "minLength": 1 },
+        "episode_index": { "type": "integer", "minimum": 0 },
+        "starts_at": { "type": "string", "format": "date-time" },
+        "observation_count": { "type": "integer", "minimum": 0 },
+        "preceding_observation_at": {
+          "type": ["string", "null"],
+          "format": "date-time"
+        }
+      }
+    }
+  }
+}

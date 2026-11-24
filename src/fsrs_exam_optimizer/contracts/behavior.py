@@ -10,15 +10,121 @@ import math
 from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import date, datetime
-from enum import StrEnum
+from enum import IntEnum, StrEnum
 from types import MappingProxyType
-from typing import Literal
+from typing import Literal, TypeVar
 
 from ..contracts.errors import InvalidScenario
 from ..contracts.models import CardState, Rating
 
 CALIBRATION_SCHEMA_VERSION = "0.1.0"
 DURATION_SCHEMA_VERSION = "0.1.0"
+
+_EnumT = TypeVar("_EnumT", bound=IntEnum)
+
+
+def _payload_required(payload: Mapping[str, object], key: str) -> object:
+    if key not in payload:
+        raise InvalidScenario(f"observation is missing required field {key!r}")
+    return payload[key]
+
+
+def _payload_str(payload: Mapping[str, object], key: str) -> str:
+    value = _payload_required(payload, key)
+    if not isinstance(value, str):
+        raise InvalidScenario(f"observation field {key!r} must be a string")
+    return value
+
+
+def _payload_optional_str(payload: Mapping[str, object], key: str) -> str | None:
+    value = payload.get(key)
+    if value is None:
+        return None
+    if not isinstance(value, str):
+        raise InvalidScenario(f"observation field {key!r} must be a string or null")
+    return value
+
+
+def _payload_optional_int(payload: Mapping[str, object], key: str) -> int | None:
+    value = payload.get(key)
+    if value is None:
+        return None
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise InvalidScenario(f"observation field {key!r} must be an integer or null")
+    return value
+
+
+def _payload_int_or_default(
+    payload: Mapping[str, object], key: str, default: int
+) -> int:
+    value = payload.get(key)
+    if value is None:
+        return default
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise InvalidScenario(f"observation field {key!r} must be an integer")
+    return value
+
+
+def _payload_optional_float(payload: Mapping[str, object], key: str) -> float | None:
+    value = payload.get(key)
+    if value is None:
+        return None
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise InvalidScenario(f"observation field {key!r} must be a number or null")
+    return float(value)
+
+
+def _payload_datetime(payload: Mapping[str, object], key: str) -> datetime:
+    value = _payload_required(payload, key)
+    if isinstance(value, datetime):
+        return value
+    if isinstance(value, str):
+        try:
+            return datetime.fromisoformat(value)
+        except ValueError as exc:
+            raise InvalidScenario(
+                f"observation field {key!r} must be an ISO-8601 timestamp"
+            ) from exc
+    raise InvalidScenario(f"observation field {key!r} must be an ISO-8601 timestamp")
+
+
+def _payload_date(payload: Mapping[str, object], key: str) -> date:
+    value = _payload_required(payload, key)
+    if isinstance(value, datetime):
+        return value.date()
+    if isinstance(value, date):
+        return value
+    if isinstance(value, str):
+        try:
+            return date.fromisoformat(value)
+        except ValueError as exc:
+            raise InvalidScenario(
+                f"observation field {key!r} must be an ISO-8601 date"
+            ) from exc
+    raise InvalidScenario(f"observation field {key!r} must be an ISO-8601 date")
+
+
+def _payload_enum(
+    enum_type: type[_EnumT], payload: Mapping[str, object], key: str
+) -> _EnumT:
+    value = _payload_required(payload, key)
+    if isinstance(value, str):
+        try:
+            return enum_type.__members__[value]
+        except KeyError as exc:
+            raise InvalidScenario(
+                f"observation field {key!r} must be a {enum_type.__name__} name"
+            ) from exc
+    if isinstance(value, int) and not isinstance(value, bool):
+        try:
+            return enum_type(value)
+        except ValueError as exc:
+            raise InvalidScenario(
+                f"observation field {key!r} must be a valid {enum_type.__name__}"
+            ) from exc
+    raise InvalidScenario(
+        f"observation field {key!r} must be a {enum_type.__name__} name or value"
+    )
 
 
 class CalibrationLabel(StrEnum):
@@ -119,6 +225,54 @@ class ReviewObservation:
             "day_start_hour": self.day_start_hour,
             "source_kind": self.source_kind,
         }
+
+    @classmethod
+    def from_dict(cls, payload: Mapping[str, object]) -> ReviewObservation:
+        """Rebuild an observation from the exact :meth:`to_dict` JSON shape.
+
+        Enum fields accept their names (``"GOOD"``) or integer values. Unknown
+        additive keys are ignored; ``__post_init__`` performs the invariant
+        checks, including that ``review_time`` is timezone-aware.
+        """
+        if not isinstance(payload, Mapping):
+            raise InvalidScenario("observation payload must be a mapping")
+        return cls(
+            card_id=_payload_str(payload, "card_id"),
+            review_time=_payload_datetime(payload, "review_time"),
+            study_day=_payload_date(payload, "study_day"),
+            rating=_payload_enum(Rating, payload, "rating"),
+            state_before=_payload_enum(CardState, payload, "state_before"),
+            state_after=_payload_enum(CardState, payload, "state_after"),
+            sequence=_payload_optional_int(payload, "sequence"),
+            log_id=_payload_optional_str(payload, "log_id"),
+            step_before=_payload_optional_int(payload, "step_before"),
+            step_after=_payload_optional_int(payload, "step_after"),
+            stability_before=_payload_optional_float(payload, "stability_before"),
+            stability_after=_payload_optional_float(payload, "stability_after"),
+            difficulty_before=_payload_optional_float(payload, "difficulty_before"),
+            difficulty_after=_payload_optional_float(payload, "difficulty_after"),
+            elapsed_study_days=_payload_int_or_default(
+                payload, "elapsed_study_days", 0
+            ),
+            elapsed_engine_days=_payload_int_or_default(
+                payload, "elapsed_engine_days", 0
+            ),
+            scheduled_interval_days=_payload_optional_int(
+                payload, "scheduled_interval_days"
+            ),
+            scheduled_interval_seconds=_payload_optional_int(
+                payload, "scheduled_interval_seconds"
+            ),
+            duration_ms=_payload_optional_int(payload, "duration_ms"),
+            preset_version=_payload_optional_int(payload, "preset_version"),
+            parameters_hash=_payload_optional_str(payload, "parameters_hash"),
+            effective_desired_retention=_payload_optional_float(
+                payload, "effective_desired_retention"
+            ),
+            timezone=_payload_optional_str(payload, "timezone"),
+            day_start_hour=_payload_optional_int(payload, "day_start_hour"),
+            source_kind=_payload_optional_str(payload, "source_kind"),
+        )
 
 
 @dataclass(frozen=True, slots=True)

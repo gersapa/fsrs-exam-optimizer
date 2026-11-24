@@ -19,6 +19,7 @@ contract description is [`../architecture/02_CONTRACTS.md`](../architecture/02_C
 | [`examples/allocation_result.json`](examples/allocation_result.json) | `AllocationResult` payload | Generated; typed unsupported result |
 | [`examples/calibration_report.json`](examples/calibration_report.json) | `CalibrationReport` payload | Generated from synthetic calibration; validated |
 | [`examples/duration_model_report.json`](examples/duration_model_report.json) | `DurationModelReport` payload | Generated from synthetic durations; validated |
+| [`examples/calibration_observations_export.json`](examples/calibration_observations_export.json) | Synthetic app `exam_calibration_observations/1` export | Generated/illustrative; validated |
 | [`examples/review_observation.json`](examples/review_observation.json) | `ReviewObservation` payload | Generated training-input example; validated |
 | [`examples/simulation_result.json`](examples/simulation_result.json) | `SimulationResult` payload | Generated one-rollout simulation; validated |
 | [`examples/policy_comparison.json`](examples/policy_comparison.json) | `PolicyComparison` payload | Generated from current code; validated against the schema |
@@ -35,6 +36,7 @@ contract description is [`../architecture/02_CONTRACTS.md`](../architecture/02_C
 | [`schemas/allocation_result.schema.json`](schemas/allocation_result.schema.json) | JSON Schema for `AllocationResult.to_dict()` (orchestration `0.1.0`) | Active |
 | [`schemas/calibration_report.schema.json`](schemas/calibration_report.schema.json) | JSON Schema for `CalibrationReport.to_dict()` (calibration `0.1.0`) | Active |
 | [`schemas/duration_model_report.schema.json`](schemas/duration_model_report.schema.json) | JSON Schema for `DurationModelReport.to_dict()` (duration `0.1.0`; exploratory, no time admission) | Active |
+| [`schemas/calibration_observations_export.schema.json`](schemas/calibration_observations_export.schema.json) | JSON Schema for the app `exam_calibration_observations/1` artifact | Active |
 | [`schemas/review_observation.schema.json`](schemas/review_observation.schema.json) | JSON Schema for `ReviewObservation.to_dict()` (training input) | Active |
 | [`schemas/simulation_result.schema.json`](schemas/simulation_result.schema.json) | JSON Schema for `SimulationResult.to_dict()` (schema `0.1.0`) | Active |
 | [`schemas/policy_comparison.schema.json`](schemas/policy_comparison.schema.json) | JSON Schema for `PolicyComparison.to_dict()` (schema `0.2.0`) | Active |
