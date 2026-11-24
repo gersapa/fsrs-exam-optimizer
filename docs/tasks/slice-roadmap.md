@@ -20,11 +20,11 @@ verified against it. Both siblings are `master`. See
 [`slices/2026-11-23-APP-PIN-01E-optimizer-completion.md`](slices/2026-11-23-APP-PIN-01E-optimizer-completion.md).
 
 **Current milestone:** M5 orchestration and the advisory app integration are complete. Next:
-app-side SLICE-11 live/plan-aware queue mode (gated on an app workstream). The
-detailed plan is
+SLICE-07B real `fsrs_cards` calibration, now unblocked by the populated active profile
+(APP-DATA-01: 193 reset-safe observations across 43 cards, minimum met), then app-side
+SLICE-11 live/plan-aware queue mode. The detailed plan is
 [`four-policy-implementation-plan.md`](four-policy-implementation-plan.md).
-Real `fsrs_cards` calibration (SLICE-07B) remains blocked on a populated reset-safe
-database; a labelled **external** behavior calibration on the user's Anki corpus is complete
+A labelled **external** behavior calibration on the user's Anki corpus is also complete
 (ANKI-01/ANKI-02, ADR-0036).
 **Active workstreams:** none.
 **Last evidence:** APP-PIN-01E
@@ -42,7 +42,10 @@ collection. ANKI-01 added the revlog importer (10,862 observations since 2025-01
 full history), and ANKI-02 added the labelled external calibration path
 (`external_corpus_calibration`, `personalized=false`): the 2025-01-01 window scored test log
 loss 1.3226 / Brier 0.7075 versus 1.3678 / 0.7389 for full history. The external corpus is not
-`fsrs_cards` personalization and does not fit FSRS transitions.
+`fsrs_cards` personalization and does not fit FSRS transitions. APP-DATA-01 corrected the
+recurring "0 bytes" claim: the active backend database `apps/api/data/library.sqlite` is
+populated (193 review logs, 43 cards, 2026-11-01 → 2026-11-23); the empty file was the
+root-level `data/library.sqlite` default.
 572 non-performance tests pass.
 
 ## Milestones
@@ -81,7 +84,7 @@ loss 1.3226 / Brier 0.7075 versus 1.3678 / 0.7389 for full history. The external
 | POLICY-03 | `FSRS_PLUS_OPTIMIZED` composition: mandatory regular reviews first, residual-capacity extras; separate reserve variant | ADR-0029, REQ-POL-003 | **Complete** |
 | POLICY-04 | `FULLY_OPTIMIZED` policy adapter over the greedy engine; `compare_policies` end-to-end; edge-case tests | ADR-0029, REQ-POL-004 | **Complete** |
 | GATE-1B | Four-policy 25k/10-day benchmark with paired seeds, uncertainty, capacity allowed/used | ADR-0029, 08_VALIDATION §7 | **Passed with limitations** |
-| SLICE-07 | Grade/relearning behavior model with calibration report | REQ-BEH-001, ADR-0019 | **Blocked — needs reset-safe history or an explicit synthetic-calibration decision** |
+| SLICE-07 | Grade/relearning behavior model with calibration report | REQ-BEH-001, ADR-0019 | **Ready — active profile populated (APP-DATA-01); real-source enablement pending** |
 | SLICE-07A | Synthetic calibration pipeline validation (explicitly not personalized) | REQ-BEH-001, ADR-0019 | **Complete** |
 | SLICE-08 | Monte Carlo policy search for `FULLY_OPTIMIZED`; paired four-policy comparison | ADR-0002, ADR-0018, ADR-0029 | **Complete** |
 | SLICE-09 | Orchestration: scenarios, frontier, allocation, all per policy | REQ-API-002..004, ADR-0029 | **Complete** |
@@ -117,6 +120,7 @@ loss 1.3226 / Brier 0.7075 versus 1.3678 / 0.7389 for full history. The external
 | ANKI-00 | Read-only aggregate coverage of the user's Anki collection | REQ-BEH-001 | **Complete (2026-11-23)**; 9,474 usable reviews since 2025-08; coverage report |
 | ANKI-01 | Read-only revlog importer to canonical external `ReviewObservation` rows | REQ-BEH-001, ADR-0036 | **Complete (2026-11-23)**; 10,862 observations since 2025-01-01, 23,542 full history |
 | ANKI-02 | External calibration comparison and external label/source | REQ-BEH-001, ADR-0019/0036 | **Complete (2026-11-23)**; primary 2025-01-01 test log loss 1.3226 / Brier 0.7075; labelled, not personalized |
+| APP-DATA-01 | Verify the active app profile instead of the empty root-level default | REQ-BEH-001, ADR-0019 | **Complete (2026-11-23)**; `apps/api/data/library.sqlite` has 193 reset-safe observations across 43 cards; SLICE-07B unblocked |
 | CI-01 | Fast GitHub Actions gate for lint, types, and non-performance tests | NFR-MAINT-001, ADR-0031 | **Complete (2026-11-23)**; green run `45293111664` |
 | CI-01A | Explicit private-sibling token preflight | NFR-MAINT-001 | **Complete**; token added, green run |
 | CI-01B | First green Actions run | NFR-MAINT-001 | **Complete** — 1m5s, all steps passed |
@@ -129,8 +133,9 @@ The app-side migration from `exam_revision` is sequenced in
 advisory preview → live cutover → cleanup. Phase 0 and the original Gate 1 passed; under
 ADR-0029 the old Gate 1 (A vs greedy D) is insufficient, and GATE-1B is required before any
 cross-policy claim. Phase 2 (the app read-only adapter) may start in parallel with POLICY-01;
-it does not change review behavior. F-01 is fixed app-side at `c3781ed`; real-history fitting
-now waits on a populated reset-safe database. F-02 is resolved with `exam_revision` retirement.
+it does not change review behavior. F-01 is fixed app-side at `c3781ed`; the active app
+database is populated and reset-safe (APP-DATA-01), so real-history fitting is no longer
+blocked on data. F-02 is resolved with `exam_revision` retirement.
 
 ## Handoff order
 
@@ -154,9 +159,10 @@ now waits on a populated reset-safe database. F-02 is resolved with `exam_revisi
 16. APP-PIN-01 — **re-verified at `2e86b2c`**. APP-PIN-01A — **re-verified at `b877a99`**;
     committed adapter, Gate 2 tests pass. APP-PIN-01B — **re-verified at `7ac9307`**.
     APP-PIN-01C — **pin corrected to `146c671` (ADR-0032)**. APP-PIN-01D — **pin corrected
-    to `c3781ed` (ADR-0033)**; F-01 resolved app-side, 24 targeted app tests pass. SLICE-07B
-    waits for a populated database; SLICE-11 is app-owned and waits for the app workstream
-    (ADR-0013/0014 are accepted).
+    to `c3781ed` (ADR-0033)**; F-01 resolved app-side, 24 targeted app tests pass.
+    APP-DATA-01 confirms the active profile is populated (193 observations, 43 cards), so
+    SLICE-07B can start; SLICE-11 is app-owned and waits for the app workstream (ADR-0013/0014
+    are accepted).
 
 In parallel, APP-PIN-01D corrected the app pin to `c3781ed` after the reset-safe sequence fix
 landed. The detailed sequence is in
@@ -173,7 +179,7 @@ and F-02 was retired with `exam_revision`. They were sequenced as follows:
 
 | Finding | Blocks | Not blocked | Required guardrail |
 |---|---|---|---|
-| F-01 reset/sequence collision | **Resolved app-side at `c3781ed` (app ADR 0180).** No longer blocks SLICE-07B; a populated read-only database is still required. | SLICE-01 package, contracts, FSRS adapter, no-review evaluator, greedy baseline | Keep the SLICE-13 guardrails for historical observations: treat a reset (`state=NEW`, `reps=0`, prior logs exist) as an episode boundary; never assume `sequence` is monotonic or unique; order logs by `(review_time, sequence, log_id)`. `sort_observations` and `split_reset_episodes` are implemented. |
+| F-01 reset/sequence collision | **Resolved app-side at `c3781ed` (app ADR 0180).** No longer blocks SLICE-07B; the active read-only database is now populated (APP-DATA-01). | SLICE-01 package, contracts, FSRS adapter, no-review evaluator, greedy baseline | Keep the SLICE-13 guardrails for historical observations: treat a reset (`state=NEW`, `reps=0`, prior logs exist) as an episode boundary; never assume `sequence` is monotonic or unique; order logs by `(review_time, sequence, log_id)`. `sort_observations` and `split_reset_episodes` are implemented. |
 | F-02 app `planning` module imports `exam_revision` | **Resolved:** retired at the app pin. | All offline library work | Do not import or depend on `exam_revision` in this library. |
 | F-03 terminal R for NEW cards | SLICE-01 terminal objective | Nothing else | Adopt a default now: NEW cards contribute `0.0` and are reported separately; LEARNING/RELEARNING use the engine `retrievability` from S/D; REVIEW use RSD. See ADR-0026. |
 

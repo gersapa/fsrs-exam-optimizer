@@ -36,37 +36,22 @@ Carlo rolling-horizon policy optimizer**; it supplies Policy D.
 
 ## Status and authority
 
-- **POLICY-01–04, GATE-1B, and SLICE-07A–18 are complete
-  (2026-11-23):** all four policies and five comparisons are implemented; Policy D is bounded
-  Monte Carlo; synthetic calibration, scenario comparison, an evaluated workload frontier, and
-  future-only rolling replanning and versioned ledger persistence exist; new-card allocation
-  is typed unsupported. **572 per-slice/property/statistical tests and 6 performance tests
-  pass**; F-11 is closed, the Gate-1 25k workload measured 113.4 MiB and the GATE-1B
-  four-policy one-rollout proxy measured 55.5 MiB peak Python allocation (five-rollout
-  profile 61.7 MiB),
-  JSON Schemas for all twelve JSON-emitting DTOs are active, `ExamScenario` has a full JSON
-  round-trip, batch/interactive compute profiles are published, a clean wheel/sdist builds
-  with `py.typed` and complete metadata, and the read-only Anki tooling covers an external
-  behavior corpus: coverage, revlog import, and a labelled external calibration (ANKI-01/02,
-  ADR-0036; 10,862 observations since 2025-01-01, 23,542 full history),
-  the F-10 canonical observation
-  ordering/reset-episode guardrail is enforced in calibration, and the ADR-0012 fuzz
-  sensitivity preview is implemented (verified against `fsrs-full` 0.4.1);
-  a clean GATE-1B run passed staggered 454.5 s (< 600), legacy 190.5 s (< 240), the
-  one-rollout memory proxy at 55.5 MiB, and the five-rollout memory profile at 61.7 MiB,
-  with policy numbers identical to earlier runs;
-  ruff and mypy are clean.
-  ADR-0018's deterministic work-unit budget and optional app-configured time guard are
-  implemented with partial-result labels. CI runs the fast gate (ruff, mypy, non-performance
-  tests); performance and GATE-1B remain explicit release checks. There
-  is **no `fsrs_cards` real-data calibration**; a same-user Anki corpus yields a labelled
-  external behavior calibration only (never personalized, no FSRS fitting). There is no live
-  app mode (the app's read-only adapter,
-  advisory mode, and explicit optimizer session are committed at `7673faf`; SLICE-11 is not
-  started). **All previously open ADRs are now accepted; no decision
-  remains open.** Deferred follow-ups (time admission, per-user
-  calibration) are tracked in the roadmap. See
-  [`docs/tasks/slices/`](docs/tasks/slices/README.md).
+- **POLICY-01–04, GATE-1B, and SLICE-07A–18 are complete (2026-11-23):** all four
+  policies and five comparisons are implemented; Policy D is bounded Monte Carlo; synthetic
+  and labelled external calibration, scenario comparison, an evaluated workload frontier,
+  future-only rolling replanning, versioned ledger persistence, twelve JSON Schemas, a full
+  `ExamScenario` round-trip, compute profiles, and a clean wheel/sdist with `py.typed` exist;
+  new-card allocation is typed unsupported. **572 per-slice/property/statistical tests and 6
+  performance tests pass**; F-11 is closed; the F-10 ordering/reset-episode guardrail and the
+  ADR-0012 fuzz preview are enforced; ruff and mypy are clean. ADR-0018's work-unit budget
+  and optional time guard are implemented with partial-result labels. CI runs the fast gate;
+  performance and GATE-1B remain explicit release checks. There is **no `fsrs_cards`
+  real-data calibration yet**, but the active app profile at `apps/api/data/library.sqlite`
+  is populated (193 reset-safe observations across 43 cards; APP-DATA-01), so SLICE-07B is
+  unblocked. The same-user Anki corpus yields a labelled external calibration only (never
+  personalized, no FSRS fitting). There is no live app mode (advisory mode and the explicit
+  optimizer session are committed at `7673faf`; SLICE-11 is not started). **No ADR decision
+  remains open.** See [`docs/tasks/slices/`](docs/tasks/slices/README.md).
 - **SLICE-00 interface verification is complete and re-verified (SLICE-00R, 2026-11-22)** at
   the historical pins `fsrs_cards@37ba588` and `fsrs-full@70d897e` (0.4.0); the engine was
   re-pinned to 0.4.1 on 2026-11-23 (ADR-0031) and the app pin was corrected to `7673faf`
@@ -75,8 +60,10 @@ Carlo rolling-horizon policy optimizer**; it supplies Policy D.
   and [`docs/tasks/slices/2026-11-22-SLICE-00R-reverification.md`](docs/tasks/slices/2026-11-22-SLICE-00R-reverification.md).
 - The 22 Nov 2026 audit reports **READY WITH LIMITATIONS**: FSRS-6 state and detailed logs
   exist; pure transitions and RSD exist; the conditional grade model, all-attempt simulator,
-  optimizer, and rolling controller do not. The audited SQLite file was **0 bytes**, so
-  personal sample sizes and fitted distributions are **unverified**.
+  optimizer, and rolling controller do not. The audit inspected the root-level
+  `data/library.sqlite`, which was **0 bytes**; the **active** backend database is
+  `apps/api/data/library.sqlite` and is populated (APP-DATA-01, 2026-11-23). Earlier
+  sample-size and fitted-distribution claims remain unverified only until SLICE-07B runs.
 - Audit paths are *audit-reported*, not re-verified. Reconfirm against the checked-out
   siblings before relying on them.
 - User decisions supersede incidental examples. Do not silently decide open product

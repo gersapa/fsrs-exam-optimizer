@@ -18,9 +18,11 @@ This plan assumes the verified state of 2026-11-23:
   DTO schemas and scenario round-trip, and the fuzz sensitivity preview.
 - The app has the read-only adapter, advisory plan store, manual rolling replan, and staleness
   committed; live/plan-aware queue mode (SLICE-11) is not started.
-- F-01 (reset/sequence) is resolved app-side at `c3781ed` (app ADR 0180); real-history fitting
-  now waits on a populated reset-safe database.
-- The application database is 0 bytes, so real-data validation is not yet possible.
+- F-01 (reset/sequence) is resolved app-side at `c3781ed` (app ADR 0180); the active app
+  database is populated and reset-safe (APP-DATA-01), so real-history fitting is unblocked.
+- Correction (APP-DATA-01): the active backend database is `apps/api/data/library.sqlite`
+  (populated); the empty file previously cited was the root-level `data/library.sqlite`
+  default. Real-data validation is now possible, pending SLICE-07B enablement.
 
 The rule for the whole transition: **the library becomes usable standalone before the app
 depends on it; the app gains a read-only adapter before any behavior changes; the user sees a
@@ -213,7 +215,8 @@ library's contracts. Use the ownership register.
 6. ~~In parallel, add the app adapter behind a flag; do not change the review path.~~ Done at
    `c3781ed`; APP-PIN-01A/01B re-verified it and APP-PIN-01C/01D corrected the pin (ADR-0033).
 7. ~~Fix or characterize F-01 before any real-history behavior fit.~~ **Resolved app-side** at
-   `c3781ed` (app ADR 0180); real-history fitting now waits on a populated reset-safe database.
+   `c3781ed` (app ADR 0180); the active profile is populated and reset-safe (APP-DATA-01), so
+   SLICE-07B is unblocked.
 8. ~~Build a synthetic 25k snapshot fixture shared by both repositories.~~ The 25k benchmark
    fixture exists in this repository; the app-side share remains app-owned.
 9. Start shadow mode only after Gate 2 and GATE-1B pass. **Ready technically** (Gate 2 is

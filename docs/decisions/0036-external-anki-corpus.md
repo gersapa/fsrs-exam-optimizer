@@ -60,3 +60,13 @@ Allow the same user's Anki history as a **labelled external behavior corpus**.
 
 - [`../tasks/slices/2026-11-23-ANKI-00-coverage.md`](../tasks/slices/2026-11-23-ANKI-00-coverage.md)
 - ANKI-01/ANKI-02 records for the importer and calibration comparison.
+
+## Correction (2026-11-23)
+
+The context statement that the application database is effectively empty was wrong: the audit
+inspected the root-level `data/library.sqlite`. The active backend database is
+`apps/api/data/library.sqlite` and is populated with reset-safe `fsrs_cards` history (see
+[APP-DATA-01](../tasks/slices/2026-11-23-APP-DATA-01-profile-verification.md)). This decision
+stands on its own: the external corpus remains a labelled, same-user evidence source, and no
+FSRS fitting or cross-user pooling is permitted. Real `fsrs_cards` calibration is a separate
+SLICE-07B track.

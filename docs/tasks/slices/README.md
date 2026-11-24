@@ -93,6 +93,7 @@ Slice NN — <name>
 | [2026-11-23-ANKI-00-coverage.md](2026-11-23-ANKI-00-coverage.md) | Complete — aggregate Anki coverage; 23,542 usable reviews, 9,474 since 2025-08 |
 | [2026-11-23-ANKI-01-observations.md](2026-11-23-ANKI-01-observations.md) | Complete — revlog importer; 10,862 external observations since 2025-01-01 |
 | [2026-11-23-ANKI-02-external-calibration.md](2026-11-23-ANKI-02-external-calibration.md) | Complete — labelled external calibration; primary window beats full history held-out |
+| [2026-11-23-APP-DATA-01-profile-verification.md](2026-11-23-APP-DATA-01-profile-verification.md) | Complete — active app profile is populated; the "0 bytes" claim corrected |
 | [2026-11-23-DOC-TRUTH-PASS-02.md](2026-11-23-DOC-TRUTH-PASS-02.md) | Complete — current-state docs reconciled after ADR decisions |
 | [2026-11-23-ADR-0034-time-cap-boundary.md](2026-11-23-ADR-0034-time-cap-boundary.md) | Complete — review-time caps hidden in the app v0 |
 | [2026-11-23-CI-01-github-actions.md](2026-11-23-CI-01-github-actions.md) | Complete — fast GitHub Actions gate; green run in CI-01B |
