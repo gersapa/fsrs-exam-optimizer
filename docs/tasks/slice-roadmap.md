@@ -7,17 +7,17 @@ date: "2026-11-22"
 
 # Slice roadmap
 
-**Baseline:** repository after APP-PIN-01E, GATE-1B-RELEASE-RUN, SLICE-17, and SLICE-18
-(2026-11-23).
-`fsrs_cards` is pinned at `master` @ `7673faf` (ADR-0035; clean source except one untracked
-workspace file), with the advisory optimizer integration, advisory mode, explicit optimizer
-session, reset-safe review sequences (F-01), and the optimizer completion committed. The app
-depends on `fsrs-exam-optimizer` (pinned at library `7373c40`) and
+**Baseline:** repository after APP-OPTIMIZER-PIN-C4EB449, REAL-SENSITIVITY-01, SLICE-07B,
+ANKI-03, GATE-1B-RELEASE-RUN, SLICE-17, and SLICE-18 (2026-11-23).
+`fsrs_cards` `master` is at `6466cd1`: source pin `7673faf` (ADR-0035) and optimizer checkout
+ref `c4eb449` (ADR-0038), with the advisory optimizer integration, advisory mode, explicit
+optimizer session, reset-safe review sequences (F-01), and the optimizer completion committed.
+The app depends on `fsrs-exam-optimizer` (pinned at library `c4eb449`) and
 `fsrs-full>=0.4.1,<0.5`. **`fsrs-full` is pinned at `5e3910e`
 (0.4.1)** under ADR-0031; the dependency floor is `>=0.4.1,<0.5`, and the fuzz preview is
 verified against it. Both siblings are `master`. See
 [`../PROJECT-INITIALIZATION-REPORT.md`](../PROJECT-INITIALIZATION-REPORT.md) and
-[`slices/2026-11-23-APP-PIN-01E-optimizer-completion.md`](slices/2026-11-23-APP-PIN-01E-optimizer-completion.md).
+[`slices/2026-11-23-APP-OPTIMIZER-PIN-C4EB449.md`](slices/2026-11-23-APP-OPTIMIZER-PIN-C4EB449.md).
 
 **Current milestone:** M5 orchestration and the advisory app integration are complete.
 SLICE-07B real per-user `fsrs_cards` calibration is complete (ADR-0037), and ANKI-03 added an
@@ -34,11 +34,12 @@ model and +0.2082 under the real fitted model (20 rollouts, 176 cards). It is a 
 check only, not a primary or superiority claim. SLICE-07B
 ([`slices/2026-11-23-SLICE-07B-real-calibration.md`](slices/2026-11-23-SLICE-07B-real-calibration.md)):
 real per-user calibration is enabled and ran read-only against the active app profile (195
-observations; test log loss 1.2373 / Brier 0.6849; ADR-0037). App evidence: APP-PIN-01E
-([`slices/2026-11-23-APP-PIN-01E-optimizer-completion.md`](slices/2026-11-23-APP-PIN-01E-optimizer-completion.md)):
-the app is verified at `7673faf`, its optimizer pin `7373c40` is code-current and an ancestor of
-library HEAD, the lock check passes, and 25 targeted app tests pass. The pin was corrected to
-`7673faf` under ADR-0035.
+observations; test log loss 1.2373 / Brier 0.6849; ADR-0037). App evidence:
+APP-OPTIMIZER-PIN-C4EB449
+([`slices/2026-11-23-APP-OPTIMIZER-PIN-C4EB449.md`](slices/2026-11-23-APP-OPTIMIZER-PIN-C4EB449.md)):
+the app CI ref is `c4eb449`, 37 targeted app tests pass, and the default grade model is still
+the generic preset. APP-PIN-01E verified source pin `7673faf` (ADR-0035); the optimizer-ref
+clause is superseded by ADR-0038.
 Library evidence: GATE-1B-RELEASE-RUN
 ([`slices/2026-11-23-GATE-1B-release-run.md`](slices/2026-11-23-GATE-1B-release-run.md)):
 all three GATE-1B tests pass (staggered 454.5 s, legacy 190.5 s, memory proxy 55.5 MiB);
@@ -84,6 +85,7 @@ ANKI-03 added an exploratory duration model (primary global median 24,000 ms; fu
 | APP-PIN-01C | Correct the stale app pin after the app adopted the optimizer and re-pinned siblings | ADR-0027/0031/0032 | **Complete — pin corrected to `146c671` (ADR-0032); historical** |
 | APP-PIN-01D | Correct the pin and F-01 status after the reset-safe sequence fix landed | ADR-0032/0033 | **Complete — pin corrected to `c3781ed` (ADR-0033); F-01 resolved app-side; 24 targeted tests pass** |
 | APP-PIN-01E | Re-verify the completed optimizer integration at the new app HEAD | ADR-0035 | **Complete — verified at `7673faf`; 25 targeted tests pass; pin corrected to `7673faf`** |
+| APP-OPTIMIZER-PIN-C4EB449 | Move the app optimizer checkout ref after SLICE-07B/ANKI-03 | ADR-0038 | **Complete (2026-11-23)**; `FSRS_EXAM_OPTIMIZER_REF=c4eb449`; 37 app tests pass; default model unchanged |
 | SLICE-01 | Read-only vertical slice: package skeleton (`fsrs-full>=0.4.0,<0.5`), DTOs, ports, typed errors, FSRS adapter, no-review evaluator, greedy baseline | REQ-API-001, REQ-MEM-001, REQ-SIM-001, REQ-OBJ-001, ADR-0001/0003/0005/0021/0024/0025/0026/0028 | **Complete** |
 | SLICE-02 | Parity hardening: every state/rating, calendar/DST, empty step lists, maximum interval, and adversarial configs against 0.4.0 | REQ-MEM-001, ADR-0003/0027 | **Complete** |
 | SLICE-03 | Snapshot contract round-trip and the no-write integration test (adapter-level import path) | REQ-SIM-001, NFR-DATA-001 | **Complete** |

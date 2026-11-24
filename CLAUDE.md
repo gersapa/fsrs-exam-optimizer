@@ -21,12 +21,14 @@ Carlo rolling-horizon policy optimizer**; it supplies Policy D.
 
 ## Integration targets (fixed)
 
-- Application and data source: `D:\_Projects\fsrs_cards`, `master` @ `7673faf` (verified
-  2026-11-23, ADR-0035). The advisory optimizer integration, advisory mode, explicit optimizer
-  session, reset-safe review sequences (F-01), and sibling re-pin are committed
-  (`exam_revision` retired, schema 50, Alembic `0052_optimizer_session_mode`). The app depends
-  on `fsrs-exam-optimizer` and `fsrs-full>=0.4.1,<0.5`; its CI pins this library at `7373c40`.
-  `37ba588`/`7ac9307`/`146c671`/`c3781ed` are historical; do not silently re-pin.
+- Application and data source: `D:\_Projects\fsrs_cards`, `master` @ `6466cd1` (app pin
+  updated 2026-11-23; source pin `7673faf` per ADR-0035, optimizer ref per ADR-0038). The
+  advisory optimizer integration, advisory mode, explicit optimizer session, reset-safe review
+  sequences (F-01), and sibling re-pin are committed (`exam_revision` retired, schema 50,
+  Alembic `0052_optimizer_session_mode`). The app depends on `fsrs-exam-optimizer` and
+  `fsrs-full>=0.4.1,<0.5`; its CI pins this library at `c4eb449`. `37ba588`/`7ac9307`/
+  `146c671`/`c3781ed`/`7673faf` and optimizer `7373c40` are historical; do not silently
+  re-pin.
 - Authoritative FSRS-6 engine: `D:\_Projects\Kuremo\fsrs-full`, `master` @ `5e3910e`
   (version 0.4.1). The dependency floor is `fsrs-full>=0.4.1,<0.5`; ADR-0031 records the
   re-pin from 0.4.0/`70d897e` and the seedable `fuzz_draw` it provides.
@@ -57,10 +59,8 @@ Carlo rolling-horizon policy optimizer**; it supplies Policy D.
   [`docs/tasks/slices/`](docs/tasks/slices/README.md).
 - **SLICE-00 interface verification is complete and re-verified (SLICE-00R, 2026-11-22)** at
   the historical pins `fsrs_cards@37ba588` and `fsrs-full@70d897e` (0.4.0); the engine was
-  re-pinned to 0.4.1 on 2026-11-23 (ADR-0031) and the app pin was corrected to `7673faf`
-  (ADR-0035; after ADR-0032's `146c671` and ADR-0033's `c3781ed`). See
-  [`docs/tasks/slices/2026-11-22-SLICE-00-verification.md`](docs/tasks/slices/2026-11-22-SLICE-00-verification.md)
-  and [`docs/tasks/slices/2026-11-22-SLICE-00R-reverification.md`](docs/tasks/slices/2026-11-22-SLICE-00R-reverification.md).
+  re-pinned to 0.4.1 (ADR-0031) and the app source pin is `7673faf` (ADR-0035). See
+  [`docs/tasks/slices/`](docs/tasks/slices/README.md).
 - The 22 Nov 2026 audit reports **READY WITH LIMITATIONS**: FSRS-6 state and detailed logs
   exist; pure transitions and RSD exist; the conditional grade model, all-attempt simulator,
   optimizer, and rolling controller do not. The audit inspected the root-level
