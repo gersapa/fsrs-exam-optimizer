@@ -57,6 +57,13 @@ loss 1.2373 / Brier 0.6849. This is a behavior-model fit for this user only — 
 population model, cross-user pooling, or FSRS transition calibration. See
 [`tasks/slices/2026-11-23-SLICE-07B-real-calibration.md`](../tasks/slices/2026-11-23-SLICE-07B-real-calibration.md).
 
+`scripts/real_model_sensitivity.py` runs the four-policy comparison twice on an exported app
+snapshot/scenario — once with the fallback model, once with the real fitted model — and emits a
+labelled `personalized_model_sensitivity` aggregate. It is a pilot sensitivity check, never the
+primary `E_D − E_B` or a policy-superiority claim; `PolicyComparison.run_id` now includes the
+grade-model identity so the two runs are distinct. See
+[`tasks/slices/2026-11-23-REAL-SENSITIVITY-01.md`](../tasks/slices/2026-11-23-REAL-SENSITIVITY-01.md).
+
 ## Verified schema notes (2026-11-22, SLICE-00)
 
 At `fsrs_cards@37ba588` (historical) and `fsrs-full@5e3910e` (0.4.1):

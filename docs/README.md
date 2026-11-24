@@ -180,6 +180,7 @@ entry point.
 | [tasks/slices/2026-11-23-ANKI-03-duration-model.md](tasks/slices/2026-11-23-ANKI-03-duration-model.md) | Exploratory per-state/rating duration summaries; model-only, no time admission |
 | [tasks/slices/2026-11-23-APP-DATA-01-profile-verification.md](tasks/slices/2026-11-23-APP-DATA-01-profile-verification.md) | Active app profile verification; corrects the 0-byte claim |
 | [tasks/slices/2026-11-23-SLICE-07B-real-calibration.md](tasks/slices/2026-11-23-SLICE-07B-real-calibration.md) | Real per-user calibration; personalized label and aggregate metrics |
+| [tasks/slices/2026-11-23-REAL-SENSITIVITY-01.md](tasks/slices/2026-11-23-REAL-SENSITIVITY-01.md) | Fallback versus real fitted model sensitivity check |
 | [tasks/slices/2026-11-23-DOC-TRUTH-PASS-02.md](tasks/slices/2026-11-23-DOC-TRUTH-PASS-02.md) | Current-state documentation reconciliation |
 | [tasks/slices/2026-11-23-ADR-0034-time-cap-boundary.md](tasks/slices/2026-11-23-ADR-0034-time-cap-boundary.md) | App time-cap boundary decision |
 | [tasks/slices/2026-11-23-CI-01-github-actions.md](tasks/slices/2026-11-23-CI-01-github-actions.md) | Fast GitHub Actions CI gate |
