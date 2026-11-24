@@ -94,6 +94,13 @@ With 25k cards, 10 days, and 500 attempts/day, exhaustive action-tree search is 
 `Efficiency_i(t) = MG_i(t) / E[attempts consumed]` if denominators > 0.
 These exclude many downstream opportunity costs unless rolled out. Use for candidate ordering, not as definitive global optimality proof.
 
+**Implemented (ADR-0041):** the greedy engine (`greedy_v2`) integrates the first attempt over
+the grade model and follows the deterministic `Good` continuation from each outcome, so failure
+follow-ups contribute expected attempts and terminal recall. Candidates rank by expected gain
+per **expected** attempt; the integer day plan and caps reserve the Good-path attempts. Monte
+Carlo's `expected_gain` rank mode uses the one-step `MG` form for online selection. Neither
+branches later failures again; results disclose that limitation.
+
 ## Fair policy comparisons
 - Simulate policies from the **same input snapshot**, model version, available dates, budgets and weights.
 - Required set: `NO_REVIEWS`, `REGULAR_FSRS`, `FSRS_PLUS_OPTIMIZED`, `FULLY_OPTIMIZED`; lowest-RSD and greedy heuristics are additional diagnostics. Report all five comparisons and the primary `E_D − E_B`.

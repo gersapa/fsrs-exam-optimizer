@@ -30,7 +30,7 @@ The authoritative topology, version policy, and import rules are in
 2. **Library core** knows DTOs, protocols, scenarios, orchestration, metrics and errors. It must import neither the app nor an ORM.
 3. **Memory-model port** defines pure `review`, `preview`, `retrievability_at`, elapsed/day rules and config; implementation wraps the existing Rust/Python `fsrs_core` or supplied pure functions. The library does not copy FSRS formulas.
 4. **Behavior-model port** estimates grade probabilities (state-aware), relearning response probabilities, and optional duration distribution from serialized fitted artifacts.
-5. **Scheduling-engine interface** receives immutable context, constraints and model ports and returns a solution. MC search, greedy heuristic, DP or learned policy can be swapped.
+5. **Scheduling-engine interface** receives immutable context, constraints and model ports and returns a solution. MC search, expected-value greedy, DP or learned policy can be swapped.
 6. **Orchestrator** calls the selected engine for one schedule, many scenarios, inverse workload, new-card allocation, and rolling replanning.
 7. **Main app** owns user auth, card content, DB, real review submission, plan persistence if desired, and interactive presentation of **exactly one active card**.
 8. **Engine** (`fsrs-full`) is upstream of both the app and the optimizer. The app imports it directly for review submission, RSD, and forecasting; the optimizer imports it through adapters. Neither reimplements it.
@@ -45,7 +45,7 @@ second FSRS implementation.
 | `NO_REVIEWS` (A) | Deterministic terminal projection from the current snapshot; no simulator |
 | `REGULAR_FSRS` (B) | Due/backlog selection adapter driven through the event simulator |
 | `FSRS_PLUS_OPTIMIZED` (C) | Composite policy: mandatory B reviews first, optimizer extras from residual capacity |
-| `FULLY_OPTIMIZED` (D) | Replaceable optimizer engine; a bounded Monte Carlo search over finite ranking variants replaces the greedy prototype in SLICE-08 |
+| `FULLY_OPTIMIZED` (D) | Replaceable optimizer engine; a bounded Monte Carlo search over finite ranking variants (`gain`, `expected_gain`, `lowest_recall`, `lowest_stability`) replaces the greedy prototype in SLICE-08 |
 
 `compare_policies` orchestrates all four from one immutable snapshot, scenario, grade model,
 and seed policy, and reports `policy_results` plus the five differences. The primary metric is
@@ -65,7 +65,7 @@ fsrs_exam_optimizer/
   behavior/              # fitting and calibrated model artifacts
   simulation/            # pure event loop, sampling, terminal reward
   optimizers/
-    greedy.py            # reproducible Policy-D prototype
+    greedy.py            # reproducible expected-value Policy-D baseline
     monte_carlo.py       # v1 policy search
   orchestration/
     planning.py

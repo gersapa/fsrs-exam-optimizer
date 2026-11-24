@@ -63,9 +63,9 @@ In `factory.py`:
   `grade_model=selection.model` to `compare_policies`, append `selection.warnings` to the
   result warnings, and attach `selection.to_dict()` to the returned view.
 - `evaluate_policy_for_user(...)`: same for the chosen policy comparison.
-- `optimize_for_user(...)`: pass `grade_model=selection.model` for `monte_carlo`; greedy does
-  not use a grade model. If the user opted in on greedy, add a warning that the option only
-  affects stochastic policies.
+- `optimize_for_user(...)`: pass `grade_model=selection.model` for **both** `greedy` and
+  `monte_carlo`. Since ADR-0041 the greedy engine (`greedy_v2`) consumes the model; the old
+  "greedy does not use a grade model" warning must be removed.
 
 ### 3. Response/provenance
 
@@ -124,3 +124,21 @@ Do not move the pin before the app consumes the new API.
 - Cross-user pooling, FSRS transition fitting, and population claims.
 - Time admission (ADR-0015), new-card allocation (ADR-0016).
 - Changing the library’s default; it stays fallback.
+
+## Amendment 2026-11-24 — greedy now consumes the grade model (ADR-0041)
+
+The library replaced the deterministic-Good greedy engine in place with `greedy_v2`:
+
+- `optimize_schedule(..., optimizer="greedy", grade_model=...)` now uses the model.
+  Pass `selection.model` for both optimizers, and remove the old warning that greedy ignores
+  personalization.
+- New greedy results report `engine_id="greedy_v2"`,
+  `estimate_kind="expected_gain_proxy"`, expected attempts in diagnostics, and the actual
+  grade-model identity in `quality`/`run_id`.
+- `CardMemoryState.last_rating` is an optional additive field. Populate it from the latest
+  `review_logs.rating` for LEARNING/RELEARNING cards when available (latest `review_time` /
+  `sequence`). Omission stays compatible; the library warns with the affected count and uses
+  the grade model's Again-conditioned row.
+- Re-pin only after the app passes the selection model to both engines and accepts the changed
+  plan numbers. Historical `greedy_v1` plans and run IDs are not reproducible from this
+  release.

@@ -30,7 +30,7 @@
   limits are not the global budget.
 - Implement `FSRS_PLUS_OPTIMIZED` as mandatory regular reviews first, optimizer extras only
   from residual capacity; reserving capacity is a separate named variant.
-- Wire the greedy engine as an initial `FULLY_OPTIMIZED` policy; Monte Carlo replaces it later.
+- Wire the expected-value greedy engine as an initial `FULLY_OPTIMIZED` policy; Monte Carlo policy search remains the bounded alternative (ADR-0041).
 - Run `GATE-1B`: the 25k/10-day four-policy benchmark with paired seeds, uncertainty, and
   capacity allowed versus used.
 - **Exit:** all four policies start from one snapshot under identical conditions; all five
@@ -52,7 +52,7 @@
 - **Exit:** all event invariants pass; no persistence, no over-budget paths.
 
 ## Phase 5 — Replaceable scheduling optimizer
-- Implement greedy gain-per-attempt engine as an initial `FULLY_OPTIMIZED` policy using the same public interface.
+- Implement expected-value greedy gain-per-expected-attempt as an initial `FULLY_OPTIMIZED` policy using the same public interface (ADR-0041).
 - Implement Monte Carlo policy search (candidate shortlist + rollouts/lookahead/search, held-out policy evaluation) for `FULLY_OPTIMIZED`.
 - Compare B, C, and D (plus heuristics) under paired/common models and separate search/eval seeds; report all five differences, primary `E_D − E_B`.
 - Deliver: policy comparison table with statistical intervals and compute profiling.
@@ -91,7 +91,7 @@
 3. Implement explicit policy framework and `NO_REVIEWS`/`REGULAR_FSRS` evaluators.
 4. Fit behavior profiles from read-only logs (or label the fallback).
 5. Build strict event simulator.
-6. Implement `FSRS_PLUS_OPTIMIZED` composition and the greedy `FULLY_OPTIMIZED` engine.
+6. Implement `FSRS_PLUS_OPTIMIZED` composition and the expected-value greedy `FULLY_OPTIMIZED` engine.
 7. Build MC policy search and held-out four-policy evaluator.
 8. Add orchestration and rolling replanning.
 9. Integrate app only after explicit design decisions.
