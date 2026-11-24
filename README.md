@@ -4,7 +4,7 @@
 bounded Monte Carlo Policy D, orchestration, rolling replanning, JSON Schemas, the fuzz
 preview, compute profiles, the work-unit budget, real per-user calibration with an explicit
 opt-in, the external-corpus path, and the calibration export loader are implemented. All
-optimizer ADRs are accepted. **664 non-performance tests and 6 performance tests pass.**
+optimizer ADRs are accepted. **665 non-performance tests and 6 performance tests pass.**
 New-card allocation and review-time budgets remain typed unsupported by decision. The app has
 the advisory integration, explicit optimizer session, opt-in personalized model, and persisted
 grade-model provenance; live plan-aware queue mode (SLICE-11) is app-owned and not started in
