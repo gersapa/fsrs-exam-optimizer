@@ -4,6 +4,13 @@ The planner and the online greedy selector share these helpers: the archived
 heuristic is the immediate marginal gain over the grade distribution
 (``docs/architecture/05_MONTE_CARLO_ENGINE.md``), not a single ``Good`` branch.
 Everything here integrates probabilities exactly; no sampling or seed is used.
+
+A full branching tree over every later failure would grow exponentially for
+relearning loops. The episode valuation therefore grades the first attempt
+exactly and follows the deterministic ``Good`` continuation from each outcome:
+the first failure's probability and its follow-up workload are counted, while
+later failures are left to the simulator and disclosed. This keeps a 25k-card
+plan tractable and deterministic.
 """
 
 from __future__ import annotations
@@ -32,9 +39,7 @@ RATING_ORDER: tuple[Rating, ...] = (
     Rating.GOOD,
     Rating.EASY,
 )
-EXPECTATION_MASS_TOLERANCE = 1e-9
 MAX_EXPECTATION_ATTEMPTS = 64
-MAX_EXPECTATION_NODES = 256
 
 
 @dataclass(frozen=True, slots=True)
@@ -48,15 +53,8 @@ class EpisodeExpectation:
     pruned_mass: float
     node_count: int
     truncated: bool
-
-
-@dataclass(frozen=True, slots=True)
-class _Node:
-    card: CardMemoryState
-    at: datetime
-    previous_rating: Rating | None
-    mass: float
-    depth: int
+    plan_attempts: tuple[tuple[datetime, date], ...]
+    plan_final_recall: float
 
 
 def previous_rating_for(card: CardMemoryState) -> Rating | None:
@@ -124,6 +122,42 @@ def follow_up_instant_legal(
     )
 
 
+def _good_continuation(
+    card: CardMemoryState,
+    at: datetime,
+    *,
+    scenario: ExamScenario,
+    preset: PresetConfig,
+    memory_model: MemoryModel,
+    calendar: CalendarPort,
+    allowed_days: set[date],
+) -> tuple[float, tuple[tuple[datetime, date], ...], bool]:
+    """Follow the deterministic Good path from an already-attempted state.
+
+    Returns the terminal recall, the attempt instants and study days, and
+    whether the attempt cap stopped the continuation. The first follow-up due
+    instant must already be supplied; illegal instants end the continuation.
+    """
+    current = card
+    attempts: list[tuple[datetime, date]] = []
+    while len(attempts) < MAX_EXPECTATION_ATTEMPTS:
+        if at >= scenario.exam_at or calendar.study_day(at) not in allowed_days:
+            break
+        if current.last_review_at is not None and at <= current.last_review_at:
+            break
+        transition = memory_model.review(current, Rating.GOOD, at, preset)
+        attempts.append((at, calendar.study_day(at)))
+        current = card_after(current, at, transition)
+        if transition.state_after is CardState.REVIEW:
+            break
+        at = transition.due_at
+    return (
+        terminal_recall(current, scenario.exam_at, preset, memory_model),
+        tuple(attempts),
+        len(attempts) >= MAX_EXPECTATION_ATTEMPTS,
+    )
+
+
 def expected_episode(
     card: CardMemoryState,
     start_at: datetime,
@@ -137,13 +171,13 @@ def expected_episode(
     base_recall: float,
     weight: float,
 ) -> EpisodeExpectation | None:
-    """Integrate one planned episode over the four grade outcomes.
+    """Value one planned episode over the first graded attempt.
 
-    Returns ``None`` when ``start_at`` is not a legal review instant, matching
-    the deterministic Good-path planner. Every retained branch is expanded with
-    the authoritative memory model; branches below the mass tolerance, episodes
-    that reach a terminal condition, and nodes left after the node cap contribute
-    their current terminal recall.
+    The root outcome is integrated over Again/Hard/Good/Easy. Each branch then
+    follows the deterministic Good path for its follow-up workload and terminal
+    recall, so an Again outcome costs its relearning attempts and is not
+    credited as a best-case success. Returns ``None`` when ``start_at`` is not a
+    legal review instant, matching the deterministic Good-path planner.
     """
     if card.state is CardState.NEW:
         return None
@@ -152,101 +186,83 @@ def expected_episode(
     ):
         return None
 
-    stack: list[_Node] = [
-        _Node(
-            card=card,
-            at=start_at,
-            previous_rating=previous_rating_for(card),
-            mass=1.0,
-            depth=0,
-        )
-    ]
-    expected_attempts = 0.0
-    expected_recall = 0.0
-    pruned_mass = 0.0
-    attempts_by_day: dict[date, float] = {}
-    node_count = 0
+    root_day = calendar.study_day(start_at)
+    distribution = normalized_grade_distribution(
+        card,
+        start_at,
+        preset,
+        memory_model,
+        grade_model,
+        previous_rating_for(card),
+    )
+    # The published plan is the deterministic Good path; compute it once and
+    # reuse the Good branch inside the expectation loop.
     truncated = False
-
-    while stack and node_count < MAX_EXPECTATION_NODES:
-        node = stack.pop()
-        node_count += 1
-        if node.depth >= MAX_EXPECTATION_ATTEMPTS:
-            expected_recall += node.mass * terminal_recall(
-                node.card, scenario.exam_at, preset, memory_model
-            )
-            truncated = True
-            continue
-
-        expected_attempts += node.mass
-        day = calendar.study_day(node.at)
-        attempts_by_day[day] = attempts_by_day.get(day, 0.0) + node.mass
-
-        distribution = normalized_grade_distribution(
-            node.card,
-            node.at,
-            preset,
-            memory_model,
-            grade_model,
-            node.previous_rating,
+    good_transition = memory_model.review(card, Rating.GOOD, start_at, preset)
+    good_child = card_after(card, start_at, good_transition)
+    if good_transition.state_after is CardState.REVIEW:
+        good_attempts: tuple[tuple[datetime, date], ...] = ()
+        good_final_recall = terminal_recall(
+            good_child, scenario.exam_at, preset, memory_model
         )
-        children: list[_Node] = []
-        for rating, probability in distribution:
-            if probability <= 0.0:
-                continue
-            child_mass = node.mass * probability
-            transition = memory_model.review(node.card, rating, node.at, preset)
-            child = card_after(node.card, node.at, transition)
-            if child_mass < EXPECTATION_MASS_TOLERANCE:
-                expected_recall += child_mass * terminal_recall(
-                    child, scenario.exam_at, preset, memory_model
-                )
-                pruned_mass += child_mass
-                continue
-            if transition.state_after is CardState.REVIEW:
-                expected_recall += child_mass * terminal_recall(
-                    child, scenario.exam_at, preset, memory_model
-                )
-                continue
-            if not follow_up_instant_legal(
-                transition.due_at,
-                node.at,
-                scenario.exam_at,
-                calendar,
-                allowed_days,
-            ):
-                expected_recall += child_mass * terminal_recall(
-                    child, scenario.exam_at, preset, memory_model
-                )
-                continue
-            children.append(
-                _Node(
-                    card=child,
-                    at=transition.due_at,
-                    previous_rating=rating,
-                    mass=child_mass,
-                    depth=node.depth + 1,
-                )
-            )
-        # LIFO pops in canonical RATING_ORDER for reproducible accumulation.
-        stack.extend(reversed(children))
+    else:
+        good_final_recall, good_attempts, stopped = _good_continuation(
+            good_child,
+            good_transition.due_at,
+            scenario=scenario,
+            preset=preset,
+            memory_model=memory_model,
+            calendar=calendar,
+            allowed_days=allowed_days,
+        )
+        truncated = stopped
+    plan_attempts = ((start_at, root_day),) + good_attempts
 
-    if stack:
-        truncated = True
-        for node in stack:
-            expected_recall += node.mass * terminal_recall(
-                node.card, scenario.exam_at, preset, memory_model
-            )
-            pruned_mass += node.mass
+    expected_recall = 0.0
+    expected_attempts = 0.0
+    attempts_by_day: dict[date, float] = {}
+    for rating, probability in distribution:
+        if probability <= 0.0:
+            continue
+        if rating is Rating.GOOD:
+            transition = good_transition
+            final_recall = good_final_recall
+            continuation = good_attempts
+        else:
+            transition = memory_model.review(card, rating, start_at, preset)
+            child = card_after(card, start_at, transition)
+            if transition.state_after is CardState.REVIEW:
+                final_recall = terminal_recall(
+                    child, scenario.exam_at, preset, memory_model
+                )
+                continuation = ()
+            else:
+                final_recall, continuation, stopped = _good_continuation(
+                    child,
+                    transition.due_at,
+                    scenario=scenario,
+                    preset=preset,
+                    memory_model=memory_model,
+                    calendar=calendar,
+                    allowed_days=allowed_days,
+                )
+                truncated = truncated or stopped
+        expected_recall += probability * final_recall
+        expected_attempts += probability * (1 + len(continuation))
+        attempts_by_day[root_day] = attempts_by_day.get(root_day, 0.0) + probability
+        for _, day in continuation:
+            attempts_by_day[day] = attempts_by_day.get(day, 0.0) + probability
 
     return EpisodeExpectation(
         expected_attempts=expected_attempts,
         expected_final_recall=expected_recall,
         expected_gain=(expected_recall - base_recall) * weight,
         expected_attempts_by_day=tuple(sorted(attempts_by_day.items())),
-        pruned_mass=pruned_mass,
-        node_count=node_count,
+        pruned_mass=0.0,
+        node_count=1 + len(distribution),
         truncated=truncated,
+        plan_attempts=plan_attempts,
+        plan_final_recall=good_final_recall,
     )
 
 
@@ -293,9 +309,7 @@ def one_step_expected_gain(
 
 
 __all__ = [
-    "EXPECTATION_MASS_TOLERANCE",
     "MAX_EXPECTATION_ATTEMPTS",
-    "MAX_EXPECTATION_NODES",
     "EpisodeExpectation",
     "attempt_instant_legal",
     "expected_episode",

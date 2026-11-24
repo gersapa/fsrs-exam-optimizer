@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from datetime import timedelta
 
 import pytest
 
@@ -18,13 +19,16 @@ from fsrs_exam_optimizer import (
     optimize_schedule,
 )
 from fsrs_exam_optimizer.adapters.fsrs import FsrsCalendar, FsrsMemoryModel
+from fsrs_exam_optimizer.adapters.grade_model import ProfileGradeModel
 from fsrs_exam_optimizer.evaluation import evaluate_no_extra_reviews
 from tests.support import (
     ALLOWED_DATES,
     BLACKOUT_DATES,
     DAY_START_HOUR,
+    PLAN_START,
     SUBJECT_ID,
     TIME_ZONE,
+    FixedGradeModel,
     make_learning_card,
     make_new_card,
     make_preset,
@@ -59,6 +63,7 @@ def _card_after_for_test(
         difficulty=transition.difficulty_after,
         due_at=transition.due_at,
         last_review_at=at,
+        last_rating=transition.rating,
         reps=card.reps + 1,
         lapses=card.lapses,
         retention_override=card.retention_override,
@@ -239,7 +244,12 @@ def test_episode_can_cross_into_the_next_study_day(
         daily_attempt_cap=1,
         total_attempt_cap=2,
     )
-    result = optimize_schedule(snapshot, scenario, memory_model=memory_model)
+    result = optimize_schedule(
+        snapshot,
+        scenario,
+        memory_model=memory_model,
+        grade_model=FixedGradeModel(Rating.GOOD),
+    )
     assert len(result.daily_plan) == 2
     assert [day.expected_attempts for day in result.daily_plan] == [1, 1]
     assert result.diagnostics["planned_attempts"] == 2
@@ -257,7 +267,12 @@ def test_episode_stops_at_a_blackout(
         daily_attempt_cap=5,
         total_attempt_cap=5,
     )
-    result = optimize_schedule(snapshot, scenario, memory_model=memory_model)
+    result = optimize_schedule(
+        snapshot,
+        scenario,
+        memory_model=memory_model,
+        grade_model=FixedGradeModel(Rating.GOOD),
+    )
     assert [day.study_date for day in result.daily_plan] == [ALLOWED_DATES[0]]
     assert result.daily_plan[0].expected_attempts == 1
     assert result.diagnostics["planned_attempts"] == 1
@@ -273,8 +288,12 @@ def test_episode_final_recall_drives_the_prediction(
     preset = make_preset()
     snapshot = make_snapshot((card,), preset=preset)
     scenario = make_scenario(daily_attempt_cap=2, total_attempt_cap=2)
-    result = optimize_schedule(snapshot, scenario, memory_model=memory_model)
-
+    result = optimize_schedule(
+        snapshot,
+        scenario,
+        memory_model=memory_model,
+        grade_model=FixedGradeModel(Rating.GOOD),
+    )
     day = result.daily_plan[0].study_date
     calendar = FsrsCalendar(scenario.time_zone, scenario.day_start_hour)
     at = review_instant(scenario, calendar, day)
@@ -362,13 +381,113 @@ def test_scope_limits_the_plan(memory_model: FsrsMemoryModel) -> None:
 
 def test_provenance_is_present(memory_model: FsrsMemoryModel) -> None:
     result = optimize_schedule(_mixed_snapshot(), make_scenario(), memory_model=memory_model)
-    assert result.engine_id == "greedy_v1"
+    assert result.engine_id == "greedy_v2"
     assert result.engine_version
     assert result.memory_model_id == "fsrs_core"
     assert result.memory_model_version == "0.4.1"
     assert result.snapshot_fingerprint
     assert result.diagnostics["preset_parameter_hashes"]
-    assert result.predictions.estimate_kind == "deterministic_good_proxy"
+    assert result.predictions.estimate_kind == "expected_gain_proxy"
+    assert result.quality["grading_model"] == "fsrs_profile_defaults"
+
+
+class _PerCardGradeModel:
+    model_id = "per_card"
+    model_version = "1"
+
+    def __init__(self, again_by_card: dict[str, float]) -> None:
+        self._again = again_by_card
+
+    def probabilities(self, card, at, preset, memory_model, previous_rating=None):
+        again = self._again.get(card.card_id, 0.1)
+        return {
+            Rating.AGAIN: again,
+            Rating.HARD: 0.02,
+            Rating.GOOD: 1.0 - again - 0.04,
+            Rating.EASY: 0.02,
+        }
+
+
+def test_expected_ranking_can_reverse_the_good_only_order(
+    memory_model: FsrsMemoryModel,
+) -> None:
+    # The first card has the larger Good-branch gain but a high Again
+    # probability; the second wins once the grade distribution is integrated.
+    first_id = "017e121f-ef67-577e-9ed6-98c163d76c98"
+    second_id = "bec19518-6dfe-54ee-8443-34dbc27bc305"
+    first = make_review_card(
+        first_id,
+        stability=1.0,
+        difficulty=3.0,
+        last_review_at=PLAN_START - timedelta(days=3),
+    )
+    second = make_review_card(
+        second_id,
+        stability=2.0,
+        difficulty=3.0,
+        last_review_at=PLAN_START - timedelta(days=6),
+    )
+    result = optimize_schedule(
+        make_snapshot((first, second)),
+        make_scenario(daily_attempt_cap=1, total_attempt_cap=1),
+        memory_model=memory_model,
+        grade_model=_PerCardGradeModel({first_id: 0.55, second_id: 0.02}),
+    )
+    scheduled = [
+        action.card_id for day in result.daily_plan for action in day.planned_actions
+    ]
+    assert scheduled == [second_id]
+
+
+def test_grade_model_changes_the_plan_and_run_id(
+    memory_model: FsrsMemoryModel,
+) -> None:
+    snapshot = make_snapshot((make_review_card(SUBJECT_ID),))
+    scenario = make_scenario()
+    profile = optimize_schedule(
+        snapshot,
+        scenario,
+        memory_model=memory_model,
+        grade_model=ProfileGradeModel(),
+    )
+    good = optimize_schedule(
+        snapshot,
+        scenario,
+        memory_model=memory_model,
+        grade_model=FixedGradeModel(Rating.GOOD),
+    )
+    assert profile.run_id != good.run_id
+    assert (
+        profile.predictions.optimized_weighted_recall
+        != good.predictions.optimized_weighted_recall
+    )
+
+
+def test_missing_last_rating_is_disclosed(memory_model: FsrsMemoryModel) -> None:
+    result = optimize_schedule(
+        make_snapshot((make_learning_card(SUBJECT_ID),)),
+        make_scenario(),
+        memory_model=memory_model,
+    )
+    assert result.diagnostics["cards_missing_last_rating"] == 1
+    assert any(
+        warning.startswith("prior_rating_missing") for warning in result.warnings
+    )
+
+
+def test_expected_attempts_are_reported_separately(
+    memory_model: FsrsMemoryModel,
+) -> None:
+    result = optimize_schedule(
+        make_snapshot((make_review_card(SUBJECT_ID),)),
+        make_scenario(daily_attempt_cap=1, total_attempt_cap=1),
+        memory_model=memory_model,
+    )
+    assert result.diagnostics["planned_attempts"] == 1
+    assert result.diagnostics["expected_attempts"] >= 1.0
+    assert any(
+        warning.startswith("expected_cost_ranking") for warning in result.warnings
+    )
 
 
 def test_new_card_policy_is_refused(memory_model: FsrsMemoryModel) -> None:
@@ -419,9 +538,9 @@ def test_greedy_engine_is_usable_directly(memory_model: FsrsMemoryModel) -> None
     calendar = FsrsCalendar(TIME_ZONE, DAY_START_HOUR)
     snapshot = _mixed_snapshot()
     scenario = make_scenario()
-    direct = GreedyOptimizer(memory_model, calendar).optimize(
-        OptimizationContext(snapshot=snapshot, scenario=scenario)
-    )
+    direct = GreedyOptimizer(
+        memory_model, calendar, grade_model=ProfileGradeModel()
+    ).optimize(OptimizationContext(snapshot=snapshot, scenario=scenario))
     via_facade = optimize_schedule(snapshot, scenario, memory_model=memory_model)
     assert direct.to_dict() == via_facade.to_dict()
 

@@ -88,8 +88,9 @@ def optimize_schedule(
     """Optimize one static plan for ``scenario``.
 
     ``memory_model`` and ``calendar`` are injection points for tests and for the
-    application's existing engine instance. When a custom memory model is
-    supplied, pair it with the calendar it was built with.
+    application's existing engine instance. Both engines consume ``grade_model``;
+    when omitted they use the generic profile fallback. When a custom memory
+    model is supplied, pair it with the calendar it was built with.
     """
     if optimizer not in _SUPPORTED_OPTIMIZERS:
         supported = ", ".join(sorted(_SUPPORTED_OPTIMIZERS))
@@ -99,14 +100,15 @@ def optimize_schedule(
     resolved_memory, resolved_calendar = _resolve_ports(
         snapshot, scenario, memory_model, calendar
     )
+    resolved_grade = grade_model if grade_model is not None else ProfileGradeModel()
     if optimizer == "greedy":
         engine: GreedyOptimizer | MonteCarloOptimizer = GreedyOptimizer(
-            resolved_memory, resolved_calendar
+            resolved_memory, resolved_calendar, grade_model=resolved_grade
         )
     else:
         engine = MonteCarloOptimizer(
             resolved_memory,
-            grade_model if grade_model is not None else ProfileGradeModel(),
+            resolved_grade,
             resolved_calendar,
         )
     return engine.optimize(OptimizationContext(snapshot=snapshot, scenario=scenario))

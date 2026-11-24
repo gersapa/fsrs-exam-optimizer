@@ -105,7 +105,11 @@
       ],
       "properties": {
         "estimate_kind": {
-          "enum": ["deterministic_good_proxy", "monte_carlo"]
+          "enum": [
+            "deterministic_good_proxy",
+            "expected_gain_proxy",
+            "monte_carlo"
+          ]
         },
         "baseline": { "const": "no_extra_reviews" },
         "denominator": { "const": "all_eligible_cards" },

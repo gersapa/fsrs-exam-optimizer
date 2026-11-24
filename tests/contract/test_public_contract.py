@@ -105,7 +105,7 @@ def test_predictions_name_their_baseline_and_denominator(
     payload = result.predictions.to_dict()
     assert payload["baseline"] == "no_extra_reviews"
     assert payload["denominator"] == "all_eligible_cards"
-    assert payload["estimate_kind"] == "deterministic_good_proxy"
+    assert payload["estimate_kind"] == "expected_gain_proxy"
 
 
 def test_capability_error_is_typed_and_explicit() -> None:
