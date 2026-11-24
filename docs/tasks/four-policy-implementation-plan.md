@@ -82,7 +82,7 @@ live/plan-aware queue mode remain.
 | D1 | `REGULAR_FSRS` fidelity | **A accepted**: learning-first, due-first, randomization off, no new, no pre-due, global scenario caps; deviations documented. B deferred. | POLICY-02 |
 | D2 | Matched-workload basis | Equal allowed capacity, report used; label any matched-used variant | GATE-1B |
 | D3 | Paired randomness | **A accepted**: paired by rollout index with shared evaluation seed; also unpaired SE. B future. | POLICY-04/GATE-1B |
-| D4 | Calibration path | SLICE-07A synthetic pipeline validation; real fit gated on a populated reset-safe database | SLICE-07 |
+| D4 | Calibration path | SLICE-07A synthetic pipeline validation; SLICE-07B real per-user fit enabled (ADR-0037) | SLICE-07 |
 | D5 | Schema/selection location | **A accepted**: separate `POLICY_SCHEMA_VERSION = "0.2.0"`; snapshot stays `0.1.0`; policies are a `compare_policies` argument; comparison run ID includes the policy list | POLICY-01 |
 | D6 | Benchmark fixture | Staggered-due 25k primary, legacy all-due fixture for comparability | GATE-1B |
 | D7 | App pin | **Corrected by ADR-0035**: pin `7673faf`; `37ba588`/`7ac9307`/`146c671`/`c3781ed` historical; no silent re-pin | APP-PIN-01E |
@@ -201,7 +201,8 @@ Implemented 2026-11-23; evidence in
 [`slices/2026-11-23-SLICE-07A-synthetic-calibration.md`](slices/2026-11-23-SLICE-07A-synthetic-calibration.md).
 It adds `ReviewObservation`, chronological splits, a smoothed state/step grade fit, held-out
 log-loss/Brier/reliability metrics, artifact round-trip, and explicit synthetic-only labelling.
-`source="real"` is refused until SLICE-07B.
+`source="real"` was enabled by SLICE-07B (ADR-0037) after the active profile was verified as
+populated and reset-safe.
 
 ### SLICE-08 — Monte Carlo policy search for `FULLY_OPTIMIZED` (COMPLETE)
 
@@ -308,6 +309,7 @@ is fixed app-side).
    ADR-0013/0014 are accepted, so this is implementation sequencing, not an open decision.
 2. Keep D1-B (fuller app fidelity) and D3-B (keyed CRN) deferred as documented; revisit only on
    the triggers in §2.1.
-3. SLICE-07B real fit waits for a populated, reset-safe read-only DB.
+3. SLICE-07B real fit is **complete** (195 observations; test log loss 1.2373 / Brier 0.6849;
+   ADR-0037).
 4. SLICE-11 is live/plan-aware queue mode; the app adapter, advisory mode, and explicit
    optimizer session are already committed app-side.

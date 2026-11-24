@@ -123,3 +123,9 @@ comparison values and their uncertainty. Names are reconciled into the versioned
 - Compare at equal *card count* instead of equal workload: rejected; it would hide the
   workload cost that the user controls.
 - Declare the optimizer superior by construction: rejected; D may lose to B or C.
+
+## Correction (2026-11-23)
+
+The "remains blocked by reset-safe data" clause is historical. The active profile is populated
+and reset-safe, and **ADR-0037** enables real per-user calibration (SLICE-07B). GATE-1B and
+all policy results remain synthetic; no policy-superiority claim follows from the calibration.

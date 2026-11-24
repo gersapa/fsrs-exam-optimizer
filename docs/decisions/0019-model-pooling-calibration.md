@@ -115,3 +115,11 @@ the same model for every policy.
 
 Real personalized claims remain unavailable; synthetic and fallback results must be labeled
 accordingly.
+
+## Correction (2026-11-23)
+
+The deferral conditions are gone: F-01 is fixed app-side, and the active app profile is
+populated and reset-safe (APP-DATA-01). **ADR-0037** adopts Option 2 for this user (per-user,
+reset-safe, minimum sample) and enables `source="real"` with the `personalized_calibration`
+label. Pooling (Options 3 and 4) remains rejected. This record stays historical; ADR-0037 is
+the current authority for per-user fitting.

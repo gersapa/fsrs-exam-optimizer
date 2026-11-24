@@ -42,6 +42,20 @@ history reported 23,542 (1.3678, 0.7389), so era mixing is reported separately r
 silently merged. Results carry the `external_corpus_calibration` label and
 `personalized=false`. See
 [`tasks/slices/2026-11-23-ANKI-02-external-calibration.md`](../tasks/slices/2026-11-23-ANKI-02-external-calibration.md).
+ANKI-03 adds `scripts/anki_duration.py` and `fit_duration_model` for exploratory
+per-state/rating duration summaries. It is descriptive only: no time admission, no scheduling
+change, and its p90 values are capped by the recording ceiling.
+
+### Real per-user app history (SLICE-07B, ADR-0037)
+
+`scripts/app_observations_lib.py` reads the active app database (`review_logs`) with `mode=ro`
+and maps rows to canonical `ReviewObservation` values; `scripts/app_calibrate.py` fits
+`calibrate_grade_model(..., source="real")`. The report is labelled
+`personalized_calibration`, `personalized=true`, and carries a single-user/sample-size
+warning. At the SLICE-07B run: 195 observations across 43 cards, 0 reset episodes, test log
+loss 1.2373 / Brier 0.6849. This is a behavior-model fit for this user only — never a
+population model, cross-user pooling, or FSRS transition calibration. See
+[`tasks/slices/2026-11-23-SLICE-07B-real-calibration.md`](../tasks/slices/2026-11-23-SLICE-07B-real-calibration.md).
 
 ## Verified schema notes (2026-11-22, SLICE-00)
 
