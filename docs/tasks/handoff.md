@@ -13,8 +13,9 @@ date: "2026-11-22"
 
 Use this as the initial task for SLICE-00. The integration targets are fixed:
 
-- `D:\_Projects\fsrs_cards` — application and data source, `master` @ `7673faf` (current pin,
-  ADR-0035; the original SLICE-00 handoff used `37ba588`, historical).
+- `D:\_Projects\fsrs_cards` — application and data source, `master` @ `6466cd1` (source pin
+  `7673faf`, ADR-0035; optimizer ref `c4eb449`, ADR-0038; the original SLICE-00 handoff used
+  `37ba588`, historical).
 - `D:\_Projects\Kuremo\fsrs-full` — authoritative FSRS-6 engine, `master` @ `5e3910e` (0.4.1).
 - `exam_revision` is out of scope and superseded (ADR-0023).
 

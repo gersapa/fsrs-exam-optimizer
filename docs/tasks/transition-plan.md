@@ -9,7 +9,8 @@ date: "2026-11-22"
 
 This plan assumes the verified state of 2026-11-23:
 
-- `fsrs_cards@7673faf` is the app pin (ADR-0035; historically `37ba588`/`7ac9307`/`146c671`/`c3781ed`),
+- `fsrs_cards@6466cd1` is the app `master` (source pin `7673faf`, ADR-0035; optimizer ref
+  `c4eb449`, ADR-0038; historically `37ba588`/`7ac9307`/`146c671`/`c3781ed`/`7373c40`),
   with `exam_revision` and `modules/planning` retired and the advisory integration, advisory
   mode, explicit optimizer session, and reset-safe review sequences committed (APP-PIN-01D).
   `fsrs-full@5e3910e` (0.4.1; re-pinned 2026-11-23, ADR-0031).

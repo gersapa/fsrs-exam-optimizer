@@ -101,6 +101,7 @@ entry point.
 | [decisions/0035-app-pin-7673faf.md](decisions/0035-app-pin-7673faf.md) | App pin corrected to `fsrs_cards` `7673faf` |
 | [decisions/0036-external-anki-corpus.md](decisions/0036-external-anki-corpus.md) | External same-user Anki corpus for behavior calibration |
 | [decisions/0037-real-profile-calibration.md](decisions/0037-real-profile-calibration.md) | Real per-user `fsrs_cards` calibration; personalized label |
+| [decisions/0038-app-optimizer-pin-c4eb449.md](decisions/0038-app-optimizer-pin-c4eb449.md) | App optimizer checkout ref moved to `c4eb449` |
 | [decisions/_source-12_ADRS_AND_OPEN_DECISIONS.md](decisions/_source-12_ADRS_AND_OPEN_DECISIONS.md) | Provenance copy of the original ADR table (delete after acceptance) |
 
 ## Tasks
@@ -181,6 +182,7 @@ entry point.
 | [tasks/slices/2026-11-23-APP-DATA-01-profile-verification.md](tasks/slices/2026-11-23-APP-DATA-01-profile-verification.md) | Active app profile verification; corrects the 0-byte claim |
 | [tasks/slices/2026-11-23-SLICE-07B-real-calibration.md](tasks/slices/2026-11-23-SLICE-07B-real-calibration.md) | Real per-user calibration; personalized label and aggregate metrics |
 | [tasks/slices/2026-11-23-REAL-SENSITIVITY-01.md](tasks/slices/2026-11-23-REAL-SENSITIVITY-01.md) | Fallback versus real fitted model sensitivity check |
+| [tasks/slices/2026-11-23-APP-OPTIMIZER-PIN-C4EB449.md](tasks/slices/2026-11-23-APP-OPTIMIZER-PIN-C4EB449.md) | App optimizer ref moved to `c4eb449`; 37 app tests pass |
 | [tasks/slices/2026-11-23-DOC-TRUTH-PASS-02.md](tasks/slices/2026-11-23-DOC-TRUTH-PASS-02.md) | Current-state documentation reconciliation |
 | [tasks/slices/2026-11-23-ADR-0034-time-cap-boundary.md](tasks/slices/2026-11-23-ADR-0034-time-cap-boundary.md) | App time-cap boundary decision |
 | [tasks/slices/2026-11-23-CI-01-github-actions.md](tasks/slices/2026-11-23-CI-01-github-actions.md) | Fast GitHub Actions CI gate |

@@ -33,6 +33,7 @@ only as provenance.
 | [ADR-0022](0022-exam-time-resolution.md) | Study-day resolution at the exam instant, disclosed in warnings | Accepted (2026-11-23) | Matches the authoritative engine; exact-time work deferred |
 | [ADR-0036](0036-external-anki-corpus.md) | Same-user Anki history may calibrate the behavior model as a labelled external corpus | Accepted (2026-11-23) | External results stay labelled and exclude FSRS fitting; active app data is also populated (APP-DATA-01) |
 | [ADR-0037](0037-real-profile-calibration.md) | Real per-user `fsrs_cards` behavior calibration, labelled `personalized_calibration`; no cross-user pooling | Accepted (2026-11-23) | Active profile is populated and reset-safe; single-user and sample-size limited |
+| [ADR-0038](0038-app-optimizer-pin-c4eb449.md) | App optimizer checkout ref moved to `c4eb449`; the source pin `7673faf` is unchanged | Accepted (2026-11-23) | SLICE-07B, ANKI-03, and run-ID provenance are available to app CI |
 
 ## Open decisions to resolve before freezing API v1
 
@@ -66,9 +67,11 @@ implemented.
 | [ADR-0035](0035-app-pin-7673faf.md) | App pin corrected to `fsrs_cards` `7673faf` after optimizer completion | Accepted (2026-11-23) |
 
 > **Current pins:** ADR-0031 supersedes the `fsrs-full` pin values in ADR-0027 and the
-> dependency floor in ADR-0021/ADR-0028. ADR-0035 supersedes the app pin in ADR-0027,
-> ADR-0031's app-pin clause, ADR-0032, and ADR-0033. Use `fsrs_cards@7673faf` and
-> `fsrs-full@5e3910e` (0.4.1). Those records remain historical.
+> dependency floor in ADR-0021/ADR-0028. ADR-0035 supersedes the app source pin in ADR-0027,
+> ADR-0031's app-pin clause, ADR-0032, and ADR-0033; ADR-0038 moves the app's optimizer
+> checkout ref. Use `fsrs_cards@6466cd1` (source pin `7673faf`),
+> `fsrs-exam-optimizer@c4eb449`, and `fsrs-full@5e3910e` (0.4.1). Those records remain
+> historical.
 
 ## Maintenance rule
 
