@@ -78,7 +78,7 @@ Updated 2026-11-22 after SLICE-00 read-only verification. See
 | All-attempt global capacity model | — | **MISSING** |
 | Event simulator / MC policy search | — | **MISSING** |
 | Library contracts and facade | Docs only | **PARTIAL** |
-| Populated real-profile evidence | `data/library.sqlite` still 0 bytes | **UNVERIFIED** |
+| Populated real-profile evidence | Active `apps/api/data/library.sqlite`; 193 reset-safe reviews, 43 cards | **VERIFIED 2026-11-23 (APP-DATA-01)**; the root `data/library.sqlite` cited here was the empty default |
 | Performance at 25k cards | — | **UNVERIFIED** |
 
 The audit traceability note is retained at
@@ -162,8 +162,10 @@ order `(review_time, sequence, log_id)` and segment at resets.
 
 Three high/medium findings need attention before live integration: the reset/sequence defect
 (F-01), the `exam_revision` import in the app planning module (F-02), and terminal R for NEW
-cards (F-03, resolved for the library by ADR-0026). The app database is still 0 bytes, so no
-coverage or calibration claim is possible.
+cards (F-03, resolved for the library by ADR-0026). **Correction (2026-11-23, APP-DATA-01):**
+the active app database `apps/api/data/library.sqlite` is populated (193 reviews across 43
+cards); the "0 bytes" file was the root-level `data/library.sqlite` default. Coverage is now
+measurable, and SLICE-07B is unblocked.
 
 **Recommended next step:** owner approval of SLICE-01 — a read-only vertical slice with the
 package skeleton, DTOs, ports, FSRS adapter, no-review RSD evaluator, and greedy baseline. No

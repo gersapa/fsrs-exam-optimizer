@@ -29,9 +29,10 @@ targeted app tests pass. The source-map line numbers below were re-inspected at 
 reconfirm them at the current pin before relying on exact offsets. Findings below remain
 historical.
 
-The audited workspace's `data/library.sqlite` remains **0 bytes**, so any statistical claims
-about actual review counts or grade distributions remain **UNVERIFIED**. `exam_revision` is
-now out of scope and superseded by this library (ADR-0023).
+The audited workspace's root-level `data/library.sqlite` remains **0 bytes**. **Correction
+(2026-11-23, APP-DATA-01):** the active backend database is `apps/api/data/library.sqlite` and
+is populated (193 reset-safe reviews across 43 cards); the 0-byte file was not the live
+database. `exam_revision` is now out of scope and superseded by this library (ADR-0023).
 
 ## Verified engine and app source map
 | Capability | Current verified location | Readiness |

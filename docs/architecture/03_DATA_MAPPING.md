@@ -71,8 +71,10 @@ At `fsrs_cards@37ba588` (historical) and `fsrs-full@5e3910e` (0.4.1):
   so the next review can collide with the unique `(user_id, card_id, sequence)` key. Treat a
   reset as an episode discontinuity, segment history there, and do not assume monotonic
   sequence across episodes.
-- The application database at `data/library.sqlite` is still 0 bytes; no coverage claim is
-  possible.
+- The **active** application database is `apps/api/data/library.sqlite` (see APP-DATA-01):
+  193 reset-safe review logs across 43 cards, 2026-11-01 → 2026-11-23, plus 287 cards, 184
+  notes, 15 decks, one local user, and one `Default` preset. The root-level
+  `data/library.sqlite` is a separate, empty default used by repo-root scripts.
 
 ## Review history details
 The audit reports that all real review submissions go through the authoritative review service and log one row per successful submit. States `NEW`, `LEARNING`, `REVIEW`, `RELEARNING` and ratings 1–4 are recorded with before/after S and D, step transitions, timestamp and elapsed study/engine days. Same-day and pre-due actions are supported.
@@ -98,7 +100,10 @@ Generate an offline **read-only** report for the user's chosen scope:
 - unique supported first-learning events / candidate new-card pool size.
 - privacy-safe aggregated output only, not card text or patient information.
 
-No actual data counts were available in the source agent's inspected workspace (the default SQLite file was 0 bytes). Do not report fitted probabilities until real data has been profiled.
+The active profile has been profiled read-only (APP-DATA-01): 193 observations, 43 cards, no
+reset episodes, ratings Again 45 / Hard 2 / Good 115 / Easy 31. The sample meets the
+50-observation minimum but is small; report uncertainty and do not generalize fitted
+probabilities beyond this user.
 
 ## Historical data reliability
 - **Undo:** may remove the latest log; this is valid user intention but affects past observations.
