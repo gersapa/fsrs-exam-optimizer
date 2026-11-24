@@ -21,16 +21,16 @@ Carlo rolling-horizon policy optimizer**; it supplies Policy D.
 
 ## Integration targets (fixed)
 
-- Application and data source: `D:\_Projects\fsrs_cards`, `master` @ `2b22b0a` (2026-11-24;
+- Application and data source: `D:\_Projects\fsrs_cards`, `master` @ `915acdb` (2026-11-24;
   source pin `7673faf` per ADR-0035; optimizer ref `8ac6ed0` per ADR-0040). The advisory
   optimizer integration, advisory mode, explicit optimizer session, reset-safe sequences
   (F-01), opt-in real model, and persisted grade-model provenance are committed
-  (`exam_revision` retired, schema 51, Alembic `0053_exam_plan_grade_model_provenance`). The
+  (`exam_revision` retired, schema 52, Alembic `0054_exam_grade_models`). The
   app depends on `fsrs-exam-optimizer` and `fsrs-full>=0.4.1,<0.5`; its CI pins this library
   at `8ac6ed0`. `37ba588`/`7ac9307`/`146c671`/`c3781ed`/`7673faf` and optimizer
   `7373c40`/`c4eb449` are historical; do not silently re-pin.
-- Authoritative FSRS-6 engine: `D:\_Projects\Kuremo\fsrs-full`, `master` @ `5e3910e`
-  (version 0.4.1). The dependency floor is `fsrs-full>=0.4.1,<0.5`; ADR-0031 records the
+- Authoritative FSRS-6 engine: `D:\_Projects\Kuremo\fsrs-full`, repo `master` @ `418708b`;
+  engine pin `5e3910e` (version 0.4.1). The dependency floor is `fsrs-full>=0.4.1,<0.5`; ADR-0031 records the
   re-pin from 0.4.0/`70d897e` and the seedable `fuzz_draw` it provides.
 - `exam_revision` is out of scope and superseded. Never import, copy, or depend on it.
 - Both siblings are **read-only**. Do not build against a generic or online FSRS-6.
@@ -43,7 +43,7 @@ Carlo rolling-horizon policy optimizer**; it supplies Policy D.
   labelled external, and real per-user calibration, scenario comparison, an evaluated workload
   frontier, future-only rolling replanning, versioned ledger persistence, fourteen JSON
   Schemas, a full `ExamScenario` round-trip, compute profiles, and a clean wheel/sdist with
-  `py.typed` exist; new-card allocation is typed unsupported. **658
+  `py.typed` exist; new-card allocation is typed unsupported. **664
   per-slice/property/statistical tests and 6 performance tests pass**; F-11 is closed; the
   F-10 ordering/reset-episode guardrail and the ADR-0012 fuzz preview are enforced; ruff and
   mypy are clean. ADR-0018's work-unit budget and optional time guard are implemented with
@@ -53,7 +53,7 @@ Carlo rolling-horizon policy optimizer**; it supplies Policy D.
   fitted pilot sensitivity check exists (not a superiority claim). The same-user Anki corpus
   yields a labelled external calibration only (never personalized, no FSRS fitting), and
   ANKI-03's duration model is exploratory with no time admission. There is no live app mode
-  (advisory/session/opt-in committed app-side; SLICE-11 not started). **No ADR decision remains open.** See
+  (advisory/session/opt-in committed app-side; SLICE-11 not started). **ADR-0043 (license) is the only open decision.** See
   [`docs/tasks/slices/`](docs/tasks/slices/README.md).
 - **SLICE-00 interface verification is complete and re-verified (SLICE-00R, 2026-11-22)** at
   the historical pins `fsrs_cards@37ba588` and `fsrs-full@70d897e` (0.4.0); the engine was
@@ -176,6 +176,7 @@ commands exactly as run; do not claim unexecuted or future commands as passing.
 - **Context discipline:** [`docs/CONTEXT-DISCIPLINE.md`](docs/CONTEXT-DISCIPLINE.md) — filter
   large command output with `rg`/`head`/`tail`, use `Read` offsets, never re-read; report the
   excerpt, not the full log.
+- **Docs truth pass:** [`docs/tasks/docs-truth-pass.md`](docs/tasks/docs-truth-pass.md) — after pin/sibling changes, before release, and monthly; the pin test enforces it.
 - **When uncertain:** label `[OPEN DECISION]` and present options.
 - **When claiming:** distinguish `AUDIT REPORTED`, `VERIFIED CURRENT CODE`,
   `DESIGN DECISION`, `UNVERIFIED`.

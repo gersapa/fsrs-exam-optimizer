@@ -60,6 +60,7 @@ Slice NN — <name>
 | [2026-11-24-APP-CONSUMPTION-01.md](2026-11-24-APP-CONSUMPTION-01.md) | Complete — app opt-in/provenance, schema 51, 1321 backend + 1203 workbench tests, pin `c6ada86` |
 | [2026-11-24-GREEDY-EXPECTED-VALUE-01.md](2026-11-24-GREEDY-EXPECTED-VALUE-01.md) | Complete — expected-value `greedy_v2`, optional `last_rating`, MC `expected_gain`; 658 fast tests, 25k greedy 108.7 s |
 | [2026-11-24-RELEASE-0.2.0.md](2026-11-24-RELEASE-0.2.0.md) | Complete — 0.2.0 packaging and gates; 658 fast, 6 slow, GATE-1B 793.5 / 289.0 s under ADR-0042 |
+| [2026-11-24-DOCS-TRUTH-PASS-03.md](2026-11-24-DOCS-TRUTH-PASS-03.md) | Complete — current pins reconciled; machine-readable pin guard and 60-day truth-pass cadence |
 | [2026-11-23-SLICE-09-orchestration.md](2026-11-23-SLICE-09-orchestration.md) | Complete — scenario comparison, frontier, allocation refusal |
 | [2026-11-23-SLICE-10-rolling-replan.md](2026-11-23-SLICE-10-rolling-replan.md) | Complete — future-only rolling replanning with a progress ledger |
 | [2026-11-23-SLICE-10A-ledger-roundtrip.md](2026-11-23-SLICE-10A-ledger-roundtrip.md) | Complete — versioned ledger JSON round-trip |
