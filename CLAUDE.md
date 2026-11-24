@@ -43,7 +43,7 @@ Carlo rolling-horizon policy optimizer**; it supplies Policy D.
   labelled external, and real per-user calibration, scenario comparison, an evaluated workload
   frontier, future-only rolling replanning, versioned ledger persistence, thirteen JSON
   Schemas, a full `ExamScenario` round-trip, compute profiles, and a clean wheel/sdist with
-  `py.typed` exist; new-card allocation is typed unsupported. **594
+  `py.typed` exist; new-card allocation is typed unsupported. **599
   per-slice/property/statistical tests and 6 performance tests pass**; F-11 is closed; the
   F-10 ordering/reset-episode guardrail and the ADR-0012 fuzz preview are enforced; ruff and
   mypy are clean. ADR-0018's work-unit budget and optional time guard are implemented with
@@ -99,17 +99,17 @@ Full text, rationale, and links: [`docs/architecture/00_INVARIANTS.md`](docs/arc
 
 ## Public capabilities
 
-`optimize_schedule` supports the greedy engine and the bounded `monte_carlo` engine;
-`no_extra_reviews` is the `NO_REVIEWS` evaluator. `compare_policies`, `compare_scenarios`,
-`find_minimum_workload`, and `rolling_replan` are implemented; `optimize_new_card_allocation`
-returns typed unsupported. `compare_policies_fuzz_preview` is the separately labeled,
-seed-reproducible ADR-0012 sensitivity path; the primary comparison stays unfuzzed.
-`BATCH_COMPUTE_PROFILE` and `INTERACTIVE_COMPUTE_PROFILE` publish starting compute settings.
-`rolling_replan` accepts a `ProgressLedger` and returns a
-policy-aware `PolicyComparison` for the remaining horizon (ADR-0030).
-`calibrate_grade_model` supports synthetic, labelled `source="external"` (ADR-0036), and real
-per-user `source="real"` calibration (ADR-0037). `fit_duration_model` is exploratory only
-(ANKI-03) and never enables time admission (ADR-0015).
+`optimize_schedule` supports greedy and bounded `monte_carlo`; `no_extra_reviews` is the
+`NO_REVIEWS` evaluator. `compare_policies`, `compare_scenarios`, `find_minimum_workload`, and
+`rolling_replan` are implemented; `optimize_new_card_allocation` is typed unsupported.
+`compare_policies_fuzz_preview` is the labelled ADR-0012 sensitivity path; the primary
+comparison stays unfuzzed. `BATCH_COMPUTE_PROFILE` and `INTERACTIVE_COMPUTE_PROFILE` publish
+starting compute settings. `rolling_replan` accepts a `ProgressLedger` and returns a
+policy-aware `PolicyComparison` (ADR-0030). `calibrate_grade_model` supports synthetic,
+external (ADR-0036), and real per-user (ADR-0037) fits; `select_grade_model` defaults to the
+generic preset and requires explicit opt-in, with `assess_calibration_sufficiency` reporting
+the 300/60/30/50 guardrail (ADR-0039). `fit_duration_model` is exploratory only (ANKI-03)
+and never enables time admission (ADR-0015).
 **Detail:** [`docs/architecture/02_CONTRACTS.md`](docs/architecture/02_CONTRACTS.md).
 
 ## Benchmark

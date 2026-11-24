@@ -34,6 +34,7 @@ only as provenance.
 | [ADR-0036](0036-external-anki-corpus.md) | Same-user Anki history may calibrate the behavior model as a labelled external corpus | Accepted (2026-11-23) | External results stay labelled and exclude FSRS fitting; active app data is also populated (APP-DATA-01) |
 | [ADR-0037](0037-real-profile-calibration.md) | Real per-user `fsrs_cards` behavior calibration, labelled `personalized_calibration`; no cross-user pooling | Accepted (2026-11-23) | Active profile is populated and reset-safe; single-user and sample-size limited |
 | [ADR-0038](0038-app-optimizer-pin-c4eb449.md) | App optimizer checkout ref moved to `c4eb449`; the source pin `7673faf` is unchanged | Accepted (2026-11-23) | SLICE-07B, ANKI-03, and run-ID provenance are available to app CI |
+| [ADR-0039](0039-personalization-opt-in.md) | Generic preset is the default; real per-user model requires explicit opt-in and a sufficiency disclosure | Accepted (2026-11-23) | New collections must not be silently personalized |
 
 ## Open decisions to resolve before freezing API v1
 

@@ -54,6 +54,7 @@ Slice NN — <name>
 | [2026-11-23-SLICE-07B-real-calibration.md](2026-11-23-SLICE-07B-real-calibration.md) | Complete — real per-user calibration; personalized label; 195 observations, test log loss 1.2373 / Brier 0.6849 |
 | [2026-11-23-REAL-SENSITIVITY-01.md](2026-11-23-REAL-SENSITIVITY-01.md) | Complete — fallback vs real fitted model; pilot `E_D − E_B` +1.7995 vs +0.2082; sensitivity only |
 | [2026-11-23-APP-OPTIMIZER-PIN-C4EB449.md](2026-11-23-APP-OPTIMIZER-PIN-C4EB449.md) | Complete — app optimizer ref moved to `c4eb449`; 37 app tests pass; default model unchanged |
+| [2026-11-23-PERSONALIZATION-OPTIN-01.md](2026-11-23-PERSONALIZATION-OPTIN-01.md) | Complete (library) — fallback default, explicit opt-in, sufficiency guardrail; app wiring pending |
 | [2026-11-23-SLICE-09-orchestration.md](2026-11-23-SLICE-09-orchestration.md) | Complete — scenario comparison, frontier, allocation refusal |
 | [2026-11-23-SLICE-10-rolling-replan.md](2026-11-23-SLICE-10-rolling-replan.md) | Complete — future-only rolling replanning with a progress ledger |
 | [2026-11-23-SLICE-10A-ledger-roundtrip.md](2026-11-23-SLICE-10A-ledger-roundtrip.md) | Complete — versioned ledger JSON round-trip |
