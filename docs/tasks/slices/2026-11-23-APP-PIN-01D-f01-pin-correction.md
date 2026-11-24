@@ -82,3 +82,7 @@ fixtures.
 ## Status
 
 **Complete.** SLICE-11 remains owner- and app-gated; SLICE-07B remains data-gated.
+
+**Correction (2026-11-23):** the app pin was later corrected to `7673faf` under ADR-0035 after
+the completed optimizer integration was verified in
+[`APP-PIN-01E`](2026-11-23-APP-PIN-01E-optimizer-completion.md).

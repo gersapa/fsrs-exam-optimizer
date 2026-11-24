@@ -19,9 +19,10 @@ evaluation framework (`NO_REVIEWS`, `REGULAR_FSRS`, `FSRS_PLUS_OPTIMIZED`,
 the "code gaps" list is retained as the historical audit and its implementation status is
 tracked in [`../tasks/slice-roadmap.md`](../tasks/slice-roadmap.md).
 
-**Pin correction (2026-11-23):** the current `fsrs_cards` checkout and pin are `c3781ed`
-(ADR-0033), superseding the ADR-0032 `146c671` correction and the earlier `37ba588` /
-`7ac9307` records. `exam_revision` and `modules/planning` are gone; the advisory optimizer
+**Pin correction (2026-11-23):** the current `fsrs_cards` checkout and pin are `7673faf`
+(ADR-0035), superseding the ADR-0033 `c3781ed`, the ADR-0032 `146c671` correction, and the
+earlier `37ba588` / `7ac9307` records. `exam_revision` and `modules/planning` are gone; the
+advisory optimizer
 integration (adapter, plan store, manual rolling replan, staleness), advisory mode, explicit
 optimizer session, and reset-safe review sequences (F-01, app ADR 0180) are committed, and 24
 targeted app tests pass. The source-map line numbers below were re-inspected at `37ba588`;

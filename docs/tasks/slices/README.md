@@ -100,7 +100,7 @@ Slice NN — <name>
 | [2026-11-23-APP-PIN-01B-advisory-reverification.md](2026-11-23-APP-PIN-01B-advisory-reverification.md) | Complete — advisory integration at `7ac9307`; targeted tests pass; re-pin then pending (historical) |
 | [2026-11-23-APP-PIN-01C-pin-correction.md](2026-11-23-APP-PIN-01C-pin-correction.md) | Complete — app pin corrected to `146c671` (ADR-0032); 21 targeted app tests pass |
 | [2026-11-23-APP-PIN-01D-f01-pin-correction.md](2026-11-23-APP-PIN-01D-f01-pin-correction.md) | Complete — pin corrected to `c3781ed` (ADR-0033); F-01 resolved app-side; 24 targeted app tests pass |
-| [2026-11-23-APP-PIN-01E-optimizer-completion.md](2026-11-23-APP-PIN-01E-optimizer-completion.md) | Complete — optimizer completion verified at `7673faf`; re-pin pending owner approval |
+| [2026-11-23-APP-PIN-01E-optimizer-completion.md](2026-11-23-APP-PIN-01E-optimizer-completion.md) | Complete — verified at `7673faf`; pin corrected to `7673faf` (ADR-0035) |
 
 Records dated before FE DE ERRATAS 001 use the legacy baseline names (`NO_EXTRA_REVIEWS`,
 `CONTINUE_STANDARD_POLICY`); they are historical evidence and are not rewritten. The canonical

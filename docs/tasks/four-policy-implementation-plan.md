@@ -8,7 +8,7 @@ date: "2026-11-22"
 # Four-policy implementation plan
 
 **Basis.** Independent planning audit at optimizer `master` `e0518f2` (clean tree), app checkout
-`c3781ed` (ADR-0033), `fsrs-full` `5e3910e` (0.4.1; re-pinned 2026-11-23, ADR-0031). This plan implements
+`7673faf` (ADR-0035), `fsrs-full` `5e3910e` (0.4.1; re-pinned 2026-11-23, ADR-0031). This plan implements
 [ADR-0029](../decisions/0029-four-policy-evaluation.md) / FE DE ERRATAS 001 without rewriting
 working components. It is the execution detail behind
 [`slice-roadmap.md`](slice-roadmap.md) and [`transition-plan.md`](transition-plan.md).
@@ -35,7 +35,7 @@ live/plan-aware queue mode remain.
 
 **Verified drift (2026-11-23; documentation issues resolved):**
 
-- The application pin is **`c3781ed`** (ADR-0033). `exam_revision` imports, dependency, and
+- The application pin is **`7673faf`** (ADR-0035). `exam_revision` imports, dependency, and
   `modules/planning` are gone; the advisory adapter, plan store, manual rolling replan,
   staleness, advisory mode, explicit optimizer session, and reset-safe review sequences (F-01)
   are committed. The app depends on this library and `fsrs-full>=0.4.1,<0.5`.
@@ -68,8 +68,9 @@ live/plan-aware queue mode remain.
   to future development (see §2.1), not rejected.
 - **D3 = A accepted.** Paired by rollout index with a shared evaluation seed, plus unpaired SE.
   **D3-B is documented as the probable future strengthening** (see §2.1).
-- **D7 = B/C accepted and corrected by ADR-0033.** The app pin is `c3781ed`; `37ba588`,
-  `7ac9307`, and `146c671` are historical. Any further re-pin is a new ADR and requires owner
+- **D7 = B/C accepted and corrected by ADR-0035.** The app pin is `7673faf`; `37ba588`,
+  `7ac9307`, `146c671`, and `c3781ed` are historical. Any further re-pin is a new ADR and
+  requires owner
   approval.
 - **D5 = A accepted (2026-11-22).** Separate `POLICY_SCHEMA_VERSION = "0.2.0"`; snapshot and
   schedule remain `0.1.0`. Policy selection is a `compare_policies` argument, **not** an
@@ -84,7 +85,7 @@ live/plan-aware queue mode remain.
 | D4 | Calibration path | SLICE-07A synthetic pipeline validation; real fit gated on a populated reset-safe database | SLICE-07 |
 | D5 | Schema/selection location | **A accepted**: separate `POLICY_SCHEMA_VERSION = "0.2.0"`; snapshot stays `0.1.0`; policies are a `compare_policies` argument; comparison run ID includes the policy list | POLICY-01 |
 | D6 | Benchmark fixture | Staggered-due 25k primary, legacy all-due fixture for comparability | GATE-1B |
-| D7 | App pin | **Corrected by ADR-0033**: pin `c3781ed`; `37ba588`/`7ac9307`/`146c671` historical; no silent re-pin | APP-PIN-01D |
+| D7 | App pin | **Corrected by ADR-0035**: pin `7673faf`; `37ba588`/`7ac9307`/`146c671`/`c3781ed` historical; no silent re-pin | APP-PIN-01E |
 | D8 | C reserve variant | No reserve in default C; a named variant needs an ADR | POLICY-03 |
 | D9 | GATE-1B rollouts | **5-rollout pilot used** because ~55 s/rollout at 25k; final release budget remains open under ADR-0018 | GATE-1B |
 
@@ -138,14 +139,16 @@ existing run IDs. This is the recommended path.
 ### APP-PIN-01 — Re-verify the application pin (COMPLETE)
 
 - **Status:** re-verified 2026-11-23 at `fsrs_cards@7ac9307`; pin later corrected to `146c671`
-  by APP-PIN-01C (ADR-0032) and to `c3781ed` by APP-PIN-01D (ADR-0033). Evidence in
+  by APP-PIN-01C (ADR-0032), to `c3781ed` by APP-PIN-01D (ADR-0033), and to `7673faf` by
+  APP-PIN-01E (ADR-0035). Evidence in
   [`slices/2026-11-23-APP-PIN-01B-advisory-reverification.md`](slices/2026-11-23-APP-PIN-01B-advisory-reverification.md),
   [`slices/2026-11-23-APP-PIN-01C-pin-correction.md`](slices/2026-11-23-APP-PIN-01C-pin-correction.md),
-  and [`slices/2026-11-23-APP-PIN-01D-f01-pin-correction.md`](slices/2026-11-23-APP-PIN-01D-f01-pin-correction.md).
+  [`slices/2026-11-23-APP-PIN-01D-f01-pin-correction.md`](slices/2026-11-23-APP-PIN-01D-f01-pin-correction.md),
+  and [`slices/2026-11-23-APP-PIN-01E-optimizer-completion.md`](slices/2026-11-23-APP-PIN-01E-optimizer-completion.md).
 - **Objective:** Re-run the SLICE-00/00R style interface verification now that
   `exam_revision`/`modules/planning` are retired.
 - **Deliverables:** updated verification record; `CLAUDE.md`, `00_INVARIANTS.md`, and
-  `11_DEPENDENCY_MAP.md` record the current pin (`c3781ed`).
+  `11_DEPENDENCY_MAP.md` record the current pin (`7673faf`).
 - **Result:** interfaces hold; F-01 is resolved app-side; F-10 remains an enforced guardrail;
   the app tree is clean except one untracked workspace file; 24 targeted app tests pass.
 - **Rollback:** docs-only.
@@ -300,7 +303,7 @@ is fixed app-side).
 
 ## 7. Immediate next actions
 
-1. APP-PIN-01D is complete: the app pin is `c3781ed` (ADR-0033) and F-01 is resolved
+1. APP-PIN-01E is complete: the app pin is `7673faf` (ADR-0035) and F-01 is resolved
    app-side. SLICE-11 live/plan-aware queue mode still requires an app workstream;
    ADR-0013/0014 are accepted, so this is implementation sequencing, not an open decision.
 2. Keep D1-B (fuller app fidelity) and D3-B (keyed CRN) deferred as documented; revisit only on
