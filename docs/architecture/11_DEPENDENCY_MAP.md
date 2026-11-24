@@ -246,13 +246,15 @@ Do not make the optimizer depend on `exam_revision` at any point.
 
 This map was derived from the checked-out repositories on 2026-11-22 and updated 2026-11-23:
 
-- `fsrs_cards@6466cd1` (app `master`; source pin `7673faf`, ADR-0035; optimizer ref
-  `c4eb449`, ADR-0038; historically `37ba588` with a `7ac9307` checkout, `146c671`,
-  `c3781ed`, and `7673faf`): `apps/api/pyproject.toml` declares `fsrs-exam-optimizer`
-  (editable path in development) and `fsrs-full>=0.4.1,<0.5`; the app's CI pins this library
-  at `c4eb449` (`FSRS_EXAM_OPTIMIZER_REF`). `exam_revision` and `modules/planning` are removed;
-  the advisory optimizer integration, advisory mode, explicit optimizer session, and reset-safe
-  review sequences (F-01) are committed (schema 50). At the historical `37ba588` pin the app
+- `fsrs_cards@915acdb` (app `master`; source pin `7673faf`, ADR-0035; optimizer ref
+  `8ac6ed0`, ADR-0040; historically `37ba588` with a `7ac9307` checkout, `146c671`,
+  `c3781ed`, and `7673faf`): `apps/api/pyproject.toml` declares
+  `fsrs-exam-optimizer` (editable path in development) and `fsrs-full>=0.4.1,<0.5`; the app's
+  CI pins this library at `8ac6ed0` (`FSRS_EXAM_OPTIMIZER_REF`). `exam_revision` and
+  `modules/planning` are removed; the advisory optimizer integration, advisory mode, explicit
+  optimizer session, opt-in model, persisted provenance, and reset-safe review sequences
+  (F-01) are committed (schema 52, Alembic `0054_exam_grade_models`). At the historical
+  `37ba588` pin the app
   depended on `fsrs-full>=0.4.0` and `exam-revision`, and `composition.py` constructed
   `PyFsrsEngine`; those facts are historical.
 - `fsrs-full@5e3910e` (0.4.1; re-pinned by ADR-0031, superseding `70d897e`/0.4.0): Python

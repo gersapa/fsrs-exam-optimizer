@@ -30,6 +30,7 @@ entry point.
 |---|---|
 | [SDLC-GOVERNANCE.md](SDLC-GOVERNANCE.md) | Process authority: roles, slices, gates, evidence, change control |
 | [CONTEXT-DISCIPLINE.md](CONTEXT-DISCIPLINE.md) | Keep Bash/Read/test output small; token-budget rules |
+| [tasks/docs-truth-pass.md](tasks/docs-truth-pass.md) | Current-state pin reconciliation runbook and cadence |
 | [PROJECT-INITIALIZATION-REPORT.md](PROJECT-INITIALIZATION-REPORT.md) | Dated baseline audit, readiness matrix, risks, gaps |
 | [testing.md](testing.md) | Test layers, local gates, coverage expectations |
 | [glossary.md](glossary.md) | Shared terminology and metric definitions |
@@ -193,6 +194,7 @@ entry point.
 | [tasks/slices/2026-11-23-EXPORT-LOADER-01.md](tasks/slices/2026-11-23-EXPORT-LOADER-01.md) | Loader for the app `exam_calibration_observations/1` export |
 | [tasks/slices/2026-11-23-LEARNING-CURVE-01.md](tasks/slices/2026-11-23-LEARNING-CURVE-01.md) | Growing-prefix learning curve and plateau check |
 | [tasks/slices/2026-11-24-RELEASE-0.2.0.md](tasks/slices/2026-11-24-RELEASE-0.2.0.md) | 0.2.0 packaging, fast/slow gates, and GATE-1B runtime envelope |
+| [tasks/slices/2026-11-24-DOCS-TRUTH-PASS-03.md](tasks/slices/2026-11-24-DOCS-TRUTH-PASS-03.md) | Current-pin reconciliation and enforced docs truth-pass cadence |
 | [tasks/slices/2026-11-24-APP-CONSUMPTION-01.md](tasks/slices/2026-11-24-APP-CONSUMPTION-01.md) | App opt-in, provenance migration, UI notice, pin `c6ada86` |
 | [tasks/slices/2026-11-24-GREEDY-EXPECTED-VALUE-01.md](tasks/slices/2026-11-24-GREEDY-EXPECTED-VALUE-01.md) | Expected-value greedy, optional `last_rating`, MC `expected_gain` |
 | [tasks/APP-CONSUMPTION-HANDOFF.md](tasks/APP-CONSUMPTION-HANDOFF.md) | App workstream handoff for real model consumption and opt-in |

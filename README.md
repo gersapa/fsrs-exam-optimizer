@@ -4,7 +4,7 @@
 bounded Monte Carlo Policy D, orchestration, rolling replanning, JSON Schemas, the fuzz
 preview, compute profiles, the work-unit budget, real per-user calibration with an explicit
 opt-in, the external-corpus path, and the calibration export loader are implemented. All
-optimizer ADRs are accepted. **658 non-performance tests and 6 performance tests pass.**
+optimizer ADRs are accepted. **664 non-performance tests and 6 performance tests pass.**
 New-card allocation and review-time budgets remain typed unsupported by decision. The app has
 the advisory integration, explicit optimizer session, opt-in personalized model, and persisted
 grade-model provenance; live plan-aware queue mode (SLICE-11) is app-owned and not started in
@@ -36,11 +36,11 @@ checks, not part of the standard pull-request gate.
 
 ## Integration targets
 
-- **Application and data source:** `D:\_Projects\fsrs_cards` — `master` @ `2b22b0a` (source
+- **Application and data source:** `D:\_Projects\fsrs_cards` — `master` @ `915acdb` (source
   pin `7673faf`, ADR-0035; optimizer ref `8ac6ed0`, ADR-0040), with the completed advisory
   optimizer integration, advisory mode, explicit optimizer session, reset-safe review
   sequences (F-01), opt-in personalized model, and persisted grade-model provenance
-  (`exam_revision` retired, schema 51). The app depends on this library and
+  (`exam_revision` retired, schema 52). The app depends on this library and
   `fsrs-full>=0.4.1,<0.5`.
 - **Authoritative FSRS-6 engine:** `D:\_Projects\Kuremo\fsrs-full` (`master` @ `5e3910e`, 0.4.1).
 - `exam_revision` is superseded by this library and is not a dependency.

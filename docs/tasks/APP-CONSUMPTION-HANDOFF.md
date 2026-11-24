@@ -1,17 +1,19 @@
 ---
 title: "App consumption handoff — real grade model and opt-in"
 summary: "What the app workstream must implement now that the library can load exports, fit, and select the personalized model."
-status: "Active"
-date: "2026-11-23"
+status: "Delivered"
+date: "2026-11-24"
 ---
 
 # App consumption handoff — real grade model and opt-in
 
-- **Status:** Active; app-owned work.
-- **Library side complete at:** `820a4e3` (`master`, 2026-11-23).
-- **App side:** `fsrs_cards` `master` currently produces `exam_calibration_observations/1`
-  but does not consume it; its optimizer pin is `c4eb449` and its readiness text still says
-  real fitting is refused.
+- **Status:** Delivered (2026-11-24); retained as the original checklist.
+- **Library side:** `0.2.0` at `8ac6ed0` (`master`).
+- **App side:** `fsrs_cards` `master` @ `915acdb`; optimizer pin `8ac6ed0`; schema 52.
+  The app consumes `exam_calibration_observations/1` through app ADR 0191 and stores only
+  aggregate model data; app ADR 0188/0190 added the opt-in, disclosure, and plan provenance.
+- **Remaining app items:** hosted stored models stay local-only by decision; app handoff/roadmap
+  docs still need a status cleanup; no optimizer code handoff remains.
 - **Boundary:** the app must not vendor or modify the library. All `fsrs_exam_optimizer`
   imports stay inside `apps/api/src/fsrs_cards_api/infrastructure/exam_optimizer/`.
 
