@@ -21,7 +21,7 @@ Carlo rolling-horizon policy optimizer**; it supplies Policy D.
 
 ## Integration targets (fixed)
 
-- Application and data source: `D:\_Projects\fsrs_cards`, `master` @ `915acdb` (2026-11-24;
+- Application and data source: `D:\_Projects\fsrs_cards`, `master` @ `8975378` (2026-11-24;
   source pin `7673faf` per ADR-0035; optimizer ref `8ac6ed0` per ADR-0040). The advisory
   optimizer integration, advisory mode, explicit optimizer session, reset-safe sequences
   (F-01), opt-in real model, and persisted grade-model provenance are committed

@@ -246,7 +246,7 @@ Do not make the optimizer depend on `exam_revision` at any point.
 
 This map was derived from the checked-out repositories on 2026-11-22 and updated 2026-11-23:
 
-- `fsrs_cards@915acdb` (app `master`; source pin `7673faf`, ADR-0035; optimizer ref
+- `fsrs_cards@8975378` (app `master`; source pin `7673faf`, ADR-0035; optimizer ref
   `8ac6ed0`, ADR-0040; historically `37ba588` with a `7ac9307` checkout, `146c671`,
   `c3781ed`, and `7673faf`): `apps/api/pyproject.toml` declares
   `fsrs-exam-optimizer` (editable path in development) and `fsrs-full>=0.4.1,<0.5`; the app's

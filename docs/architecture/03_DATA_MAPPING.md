@@ -68,7 +68,7 @@ grade-model identity so the two runs are distinct. See
 
 At `fsrs_cards@37ba588` (historical) and `fsrs-full@5e3910e` (0.4.1):
 
-> **Current app pin (2026-11-24):** `fsrs_cards` is at `master` @ `915acdb` (source pin
+> **Current app pin (2026-11-24):** `fsrs_cards` is at `master` @ `8975378` (source pin
 > `7673faf`, ADR-0035; optimizer ref `8ac6ed0`, ADR-0040;
 > schema 52, Alembic `0054_exam_grade_models`; reset-safe review sequences, F-01; opt-in
 > model and persisted provenance). The

@@ -10,7 +10,7 @@ date: "2026-11-22"
 **Baseline:** repository after APP-CONSUMPTION-01, EXPORT-LOADER-01, LEARNING-CURVE-01,
 REAL-SENSITIVITY-01, SLICE-07B, ANKI-03, GATE-1B-RELEASE-RUN, SLICE-17, SLICE-18, and
 GREEDY-EXPECTED-VALUE-01 (2026-11-24).
-`fsrs_cards` `master` is at `915acdb`: source pin `7673faf` (ADR-0035) and optimizer checkout
+`fsrs_cards` `master` is at `8975378`: source pin `7673faf` (ADR-0035) and optimizer checkout
 ref `8ac6ed0` (ADR-0040), with the advisory optimizer integration, advisory mode, explicit
 optimizer session, reset-safe review sequences (F-01), opt-in real model, and persisted
 grade-model provenance committed. The app depends on `fsrs-exam-optimizer` (pinned at library
@@ -41,7 +41,7 @@ real per-user calibration is enabled and ran read-only against the active app pr
 observations; test log loss 1.2373 / Brier 0.6849; ADR-0037). App evidence:
 APP-CONSUMPTION-01
 ([`slices/2026-11-24-APP-CONSUMPTION-01.md`](slices/2026-11-24-APP-CONSUMPTION-01.md)):
-app `master` is `915acdb`, the optimizer ref is `8ac6ed0`, the opt-in flag and persisted
+app `master` is `8975378`, the optimizer ref is `8ac6ed0`, the opt-in flag and persisted
 provenance (schema 52) are committed, and 1321 backend / 1203 workbench tests pass. The
 default remains the generic preset; personalized fits are explicit and sample-gated.
 Library evidence: RELEASE-0.2.0
@@ -101,7 +101,7 @@ Monte Carlo's `expected_gain` rank mode. The 25k baseline+greedy benchmark measu
 | PERSONALIZATION-OPTIN-01 | Fallback default, explicit personalized opt-in, sufficiency guardrail | ADR-0037/0039 | **Complete (library, 2026-11-23)**; app wiring pending |
 | EXPORT-LOADER-01 | Loader for the app `exam_calibration_observations/1` export | ADR-0037, app ADR 0187 | **Complete (2026-11-23)**; schema, contract tests, no PII in metadata |
 | LEARNING-CURVE-01 | Empirical learning curve for the grade model | REQ-BEH-001, ADR-0039 | **Complete (2026-11-23)**; 214 observations; no plateau within tolerance 0.01; descriptive only |
-| APP-CONSUMPTION-01 | App opt-in, persisted grade-model provenance, UI notice, optimizer pin | ADR-0037/0039/0040 | **Complete (2026-11-24)**; app `915acdb`; schema 52; 1321 backend + 1203 workbench tests; pin `8ac6ed0` |
+| APP-CONSUMPTION-01 | App opt-in, persisted grade-model provenance, UI notice, optimizer pin | ADR-0037/0039/0040 | **Complete (2026-11-24)**; app `8975378`; schema 52; 1321 backend + 1203 workbench tests; pin `8ac6ed0` |
 | SLICE-01 | Read-only vertical slice: package skeleton (`fsrs-full>=0.4.0,<0.5`), DTOs, ports, typed errors, FSRS adapter, no-review evaluator, greedy baseline | REQ-API-001, REQ-MEM-001, REQ-SIM-001, REQ-OBJ-001, ADR-0001/0003/0005/0021/0024/0025/0026/0028 | **Complete** |
 | SLICE-02 | Parity hardening: every state/rating, calendar/DST, empty step lists, maximum interval, and adversarial configs against 0.4.0 | REQ-MEM-001, ADR-0003/0027 | **Complete** |
 | SLICE-03 | Snapshot contract round-trip and the no-write integration test (adapter-level import path) | REQ-SIM-001, NFR-DATA-001 | **Complete** |
@@ -148,7 +148,7 @@ Monte Carlo's `expected_gain` rank mode. The 25k baseline+greedy benchmark measu
 | SLICE-18 | Property invariants for the work-unit budget and partial results | ADR-0018, NFR-REL-001 | **Complete (2026-11-23)** |
 | GREEDY-EXPECTED-VALUE-01 | Expected-value greedy valuation, optional `last_rating`, MC `expected_gain` mode | ADR-0006/0009/0029/0041 | **Complete (2026-11-24)**; `greedy_v2`; 665 fast tests; 25k greedy 108.7 s |
 | RELEASE-0.2.0 | 0.2.0 packaging, fast gate, performance suite, GATE-1B | NFR-PERF-001, ADR-0042 | **Complete (2026-11-24)**; 665 fast, 6 slow, GATE-1B 810.1 s / 282.9 s / 56.0 MiB under the new guards; wheel built |
-| DOCS-TRUTH-PASS-03 | Reconcile current pins and add an enforced drift guard/cadence | NFR-MAINT-001 | **Complete (2026-11-24)**; app `915acdb`, ref `8ac6ed0`, schema 52; pin test in fast gate |
+| DOCS-TRUTH-PASS-03 | Reconcile current pins and add an enforced drift guard/cadence | NFR-MAINT-001 | **Complete (2026-11-24)**; app `8975378`, ref `8ac6ed0`, schema 52; pin test in fast gate |
 | DOC-AUDIT-01 | Documentation consistency audit after the app/CI/library changes | NFR-MAINT-001 | **Complete (2026-11-23)** |
 | ANKI-00 | Read-only aggregate coverage of the user's Anki collection | REQ-BEH-001 | **Complete (2026-11-23)**; 9,474 usable reviews since 2025-08; coverage report |
 | ANKI-01 | Read-only revlog importer to canonical external `ReviewObservation` rows | REQ-BEH-001, ADR-0036 | **Complete (2026-11-23)**; 10,862 observations since 2025-01-01, 23,542 full history |

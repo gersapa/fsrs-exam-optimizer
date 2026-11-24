@@ -5,7 +5,7 @@
     "version": "0.2.0"
   },
   "app": {
-    "master": "915acdb",
+    "master": "8975378",
     "source_pin": "7673faf",
     "optimizer_ref": "8ac6ed0",
     "schema_version": 52,
