@@ -40,6 +40,10 @@ from fsrs_exam_optimizer import (
     optimize_schedule,
 )
 from fsrs_exam_optimizer.adapters.fsrs import FsrsCalendar, FsrsMemoryModel
+from fsrs_exam_optimizer.behavior.export import (
+    CALIBRATION_OBSERVATIONS_SCHEMA,
+    load_calibration_observations,
+)
 from fsrs_exam_optimizer.simulation import EventSimulator
 from tests.support import (
     DAY_START_HOUR,
@@ -70,6 +74,7 @@ EXAMPLE_SCHEMAS = (
     ("calibration_report.json", "calibration_report.schema.json"),
     ("duration_model_report.json", "duration_model_report.schema.json"),
     ("review_observation.json", "review_observation.schema.json"),
+    ("calibration_observations_export.json", "calibration_observations_export.schema.json"),
     ("simulation_result.json", "simulation_result.schema.json"),
 )
 
@@ -91,6 +96,45 @@ def _validate(schema_name: str, payload: dict[str, Any]) -> None:
     Draft202012Validator(
         schema, registry=_registry(), format_checker=FormatChecker()
     ).validate(payload)
+
+
+def _calibration_export_payload() -> dict[str, object]:
+    base = datetime(2026, 11, 17, tzinfo=UTC)
+    observations = [
+        ReviewObservation(
+            card_id=SUBJECT_ID,
+            review_time=base + timedelta(minutes=index),
+            study_day=date(2026, 11, 17),
+            rating=Rating.GOOD,
+            state_before=CardState.REVIEW,
+            state_after=CardState.REVIEW,
+            sequence=index,
+            log_id=f"export-test-{index}",
+        ).to_dict()
+        for index in range(2)
+    ]
+    return {
+        "schema": CALIBRATION_OBSERVATIONS_SCHEMA,
+        "generated_at": "2026-11-18T00:00:00+00:00",
+        "source": "real",
+        "personalized": False,
+        "user_id": "00000000-0000-4000-8000-000000000000",
+        "window": {"since": None, "until": None},
+        "include_post_reset": False,
+        "count": 2,
+        "eligible_count": 2,
+        "total_count": 2,
+        "excluded_post_reset": 0,
+        "minimum_data": {
+            "minimum_observations": 50,
+            "eligible_observations": 2,
+            "meets_minimum": False,
+        },
+        "observations": observations,
+        "reset_boundaries": [],
+        "real_fitting": {"gated": True, "statement": "real_fitting_gated"},
+        "warnings": [],
+    }
 
 
 def _snapshot():
@@ -219,6 +263,12 @@ def test_generated_payloads_validate_against_their_schemas() -> None:
     )
     _validate("review_observation.schema.json", observation.to_dict())
 
+    export_payload = _calibration_export_payload()
+    _validate("calibration_observations_export.schema.json", export_payload)
+    loaded, export_metadata = load_calibration_observations(export_payload)
+    assert len(loaded) == 2
+    assert export_metadata.included_count == 2
+
     calendar = FsrsCalendar(TIME_ZONE, DAY_START_HOUR)
     simulation = EventSimulator(
         FsrsMemoryModel(calendar, SUBJECT_ID),
@@ -270,4 +320,9 @@ def test_schema_versions_match_the_code_constants() -> None:
     simulation_schema = _load(SCHEMAS / "simulation_result.schema.json")
     assert (
         simulation_schema["properties"]["schema_version"]["const"] == SCHEMA_VERSION
+    )
+    export_schema = _load(SCHEMAS / "calibration_observations_export.schema.json")
+    assert (
+        export_schema["properties"]["schema"]["const"]
+        == CALIBRATION_OBSERVATIONS_SCHEMA
     )

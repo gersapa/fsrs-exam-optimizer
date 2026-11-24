@@ -185,6 +185,8 @@ entry point.
 | [tasks/slices/2026-11-23-REAL-SENSITIVITY-01.md](tasks/slices/2026-11-23-REAL-SENSITIVITY-01.md) | Fallback versus real fitted model sensitivity check |
 | [tasks/slices/2026-11-23-APP-OPTIMIZER-PIN-C4EB449.md](tasks/slices/2026-11-23-APP-OPTIMIZER-PIN-C4EB449.md) | App optimizer ref moved to `c4eb449`; 37 app tests pass |
 | [tasks/slices/2026-11-23-PERSONALIZATION-OPTIN-01.md](tasks/slices/2026-11-23-PERSONALIZATION-OPTIN-01.md) | Fallback default, explicit opt-in, and sufficiency guardrail; app wiring pending |
+| [tasks/slices/2026-11-23-EXPORT-LOADER-01.md](tasks/slices/2026-11-23-EXPORT-LOADER-01.md) | Loader for the app `exam_calibration_observations/1` export |
+| [tasks/slices/2026-11-23-LEARNING-CURVE-01.md](tasks/slices/2026-11-23-LEARNING-CURVE-01.md) | Growing-prefix learning curve and plateau check |
 | [tasks/slices/2026-11-23-DOC-TRUTH-PASS-02.md](tasks/slices/2026-11-23-DOC-TRUTH-PASS-02.md) | Current-state documentation reconciliation |
 | [tasks/slices/2026-11-23-ADR-0034-time-cap-boundary.md](tasks/slices/2026-11-23-ADR-0034-time-cap-boundary.md) | App time-cap boundary decision |
 | [tasks/slices/2026-11-23-CI-01-github-actions.md](tasks/slices/2026-11-23-CI-01-github-actions.md) | Fast GitHub Actions CI gate |
@@ -207,6 +209,7 @@ entry point.
 | [contracts/examples/allocation_result.json](contracts/examples/allocation_result.json) | Generated typed-unsupported `AllocationResult` |
 | [contracts/examples/calibration_report.json](contracts/examples/calibration_report.json) | Generated synthetic `CalibrationReport` |
 | [contracts/examples/duration_model_report.json](contracts/examples/duration_model_report.json) | Generated exploratory `DurationModelReport` |
+| [contracts/examples/calibration_observations_export.json](contracts/examples/calibration_observations_export.json) | Synthetic app calibration-observations export |
 | [contracts/examples/review_observation.json](contracts/examples/review_observation.json) | Generated `ReviewObservation` |
 | [contracts/examples/simulation_result.json](contracts/examples/simulation_result.json) | Generated `SimulationResult` |
 | [contracts/examples/policy_comparison.json](contracts/examples/policy_comparison.json) | Generated four-policy comparison |
@@ -223,6 +226,7 @@ entry point.
 | [contracts/schemas/allocation_result.schema.json](contracts/schemas/allocation_result.schema.json) | `AllocationResult` JSON Schema |
 | [contracts/schemas/calibration_report.schema.json](contracts/schemas/calibration_report.schema.json) | `CalibrationReport` JSON Schema |
 | [contracts/schemas/duration_model_report.schema.json](contracts/schemas/duration_model_report.schema.json) | `DurationModelReport` JSON Schema (duration `0.1.0`) |
+| [contracts/schemas/calibration_observations_export.schema.json](contracts/schemas/calibration_observations_export.schema.json) | App `exam_calibration_observations/1` artifact schema |
 | [contracts/schemas/review_observation.schema.json](contracts/schemas/review_observation.schema.json) | `ReviewObservation` JSON Schema |
 | [contracts/schemas/simulation_result.schema.json](contracts/schemas/simulation_result.schema.json) | `SimulationResult` JSON Schema |
 | [contracts/schemas/policy_comparison.schema.json](contracts/schemas/policy_comparison.schema.json) | `PolicyComparison` JSON Schema |
