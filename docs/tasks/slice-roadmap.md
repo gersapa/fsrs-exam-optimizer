@@ -32,8 +32,10 @@ Library evidence: GATE-1B-RELEASE-RUN
 ([`slices/2026-11-23-GATE-1B-release-run.md`](slices/2026-11-23-GATE-1B-release-run.md)):
 all three GATE-1B tests pass (staggered 454.5 s, legacy 190.5 s, memory proxy 55.5 MiB);
 the five-rollout memory profile is 61.7 MiB. SLICE-17 built a clean wheel with `py.typed`,
-no tests, and complete metadata; SLICE-18 added budget property invariants. 564 non-performance
-tests pass.
+no tests, and complete metadata; SLICE-18 added budget property invariants. APP-PIN-01E verified
+the completed optimizer integration at app `7673faf` (25 targeted tests, lock check, optimizer
+pin ancestry); the documented app pin remains `c3781ed` until the owner approves a re-pin.
+564 non-performance tests pass.
 
 ## Milestones
 
@@ -59,6 +61,7 @@ tests pass.
 | APP-PIN-01B | Re-verify the committed advisory integration and targeted tests | ADR-0027/0023/0030 | **Verified at `7ac9307`; historical** |
 | APP-PIN-01C | Correct the stale app pin after the app adopted the optimizer and re-pinned siblings | ADR-0027/0031/0032 | **Complete — pin corrected to `146c671` (ADR-0032); historical** |
 | APP-PIN-01D | Correct the pin and F-01 status after the reset-safe sequence fix landed | ADR-0032/0033 | **Complete — pin corrected to `c3781ed` (ADR-0033); F-01 resolved app-side; 24 targeted tests pass** |
+| APP-PIN-01E | Re-verify the completed optimizer integration at the new app HEAD | ADR-0033 | **Complete — verified at `7673faf`; 25 targeted tests pass; documented re-pin pending owner approval** |
 | SLICE-01 | Read-only vertical slice: package skeleton (`fsrs-full>=0.4.0,<0.5`), DTOs, ports, typed errors, FSRS adapter, no-review evaluator, greedy baseline | REQ-API-001, REQ-MEM-001, REQ-SIM-001, REQ-OBJ-001, ADR-0001/0003/0005/0021/0024/0025/0026/0028 | **Complete** |
 | SLICE-02 | Parity hardening: every state/rating, calendar/DST, empty step lists, maximum interval, and adversarial configs against 0.4.0 | REQ-MEM-001, ADR-0003/0027 | **Complete** |
 | SLICE-03 | Snapshot contract round-trip and the no-write integration test (adapter-level import path) | REQ-SIM-001, NFR-DATA-001 | **Complete** |
