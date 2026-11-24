@@ -24,4 +24,8 @@ Thumbs.db
 # Local environment
 .env
 *.local
+
+# Local data processing copies (never commit personal data)
+local/
+processing/
 .ci/

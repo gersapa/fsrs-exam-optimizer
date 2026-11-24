@@ -9,7 +9,7 @@ date: "2026-11-22"
 
 This plan assumes the verified state of 2026-11-23:
 
-- `fsrs_cards@c3781ed` is the app pin (ADR-0033; historically `37ba588`/`7ac9307`/`146c671`),
+- `fsrs_cards@7673faf` is the app pin (ADR-0035; historically `37ba588`/`7ac9307`/`146c671`/`c3781ed`),
   with `exam_revision` and `modules/planning` retired and the advisory integration, advisory
   mode, explicit optimizer session, and reset-safe review sequences committed (APP-PIN-01D).
   `fsrs-full@5e3910e` (0.4.1; re-pinned 2026-11-23, ADR-0031).
@@ -91,7 +91,7 @@ Execution detail: [`four-policy-implementation-plan.md`](four-policy-implementat
 five comparisons are implemented; Policy D is bounded Monte Carlo; synthetic calibration,
 scenario comparison, an evaluated workload frontier, and future-only rolling replanning exist.
 The app read-only adapter, advisory mode, and explicit optimizer session are committed at
-`c3781ed` (ADR-0033). Real calibration and app-side live/plan-aware queue mode remain.
+`7673faf` (ADR-0035). Real calibration and app-side live/plan-aware queue mode remain.
 
 Commands (once the package exists):
 
@@ -107,7 +107,7 @@ uv run pytest tests/parity -q
 ## Phase 2 — App read-only adapter (feature-flagged)
 
 **Status 2026-11-23:** the advisory integration, advisory mode, explicit optimizer session, and
-reset-safe review sequences are committed at `c3781ed` (ADR-0033); 24 targeted app tests pass.
+reset-safe review sequences are committed at `7673faf` (ADR-0035); 25 targeted app tests pass.
 Live mode remains gated on the app-side SLICE-11 work and its budget/session implementation;
 ADR-0013/0014 are accepted, so this is implementation sequencing, not an open decision.
 

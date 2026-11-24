@@ -246,10 +246,11 @@ Do not make the optimizer depend on `exam_revision` at any point.
 
 This map was derived from the checked-out repositories on 2026-11-22 and updated 2026-11-23:
 
-- `fsrs_cards@c3781ed` (current pin, ADR-0033; historically `37ba588` with a `7ac9307`
-  checkout and `146c671`): `apps/api/pyproject.toml` declares `fsrs-exam-optimizer` (editable
+- `fsrs_cards@7673faf` (current pin, ADR-0035; historically `37ba588` with a `7ac9307`
+  checkout, `146c671`, and `c3781ed`): `apps/api/pyproject.toml` declares
+  `fsrs-exam-optimizer` (editable
   path in development) and `fsrs-full>=0.4.1,<0.5`; the app's CI pins this library at
-  `4dfc53c` (`FSRS_EXAM_OPTIMIZER_REF`). `exam_revision` and `modules/planning` are removed;
+  `7373c40` (`FSRS_EXAM_OPTIMIZER_REF`). `exam_revision` and `modules/planning` are removed;
   the advisory optimizer integration, advisory mode, explicit optimizer session, and reset-safe
   review sequences (F-01) are committed (schema 50). At the historical `37ba588` pin the app
   depended on `fsrs-full>=0.4.0` and `exam-revision`, and `composition.py` constructed

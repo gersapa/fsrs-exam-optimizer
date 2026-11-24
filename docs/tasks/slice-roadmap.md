@@ -7,16 +7,17 @@ date: "2026-11-22"
 
 # Slice roadmap
 
-**Baseline:** repository after APP-PIN-01D, GATE-1B-RELEASE-RUN, SLICE-17, and SLICE-18
+**Baseline:** repository after APP-PIN-01E, GATE-1B-RELEASE-RUN, SLICE-17, and SLICE-18
 (2026-11-23).
-`fsrs_cards` is pinned at `master` @ `c3781ed` (ADR-0033; clean source except one untracked
+`fsrs_cards` is pinned at `master` @ `7673faf` (ADR-0035; clean source except one untracked
 workspace file), with the advisory optimizer integration, advisory mode, explicit optimizer
-session, reset-safe review sequences (F-01), and sibling re-pin committed. The app depends on
-`fsrs-exam-optimizer` and `fsrs-full>=0.4.1,<0.5`. **`fsrs-full` is pinned at `5e3910e`
+session, reset-safe review sequences (F-01), and the optimizer completion committed. The app
+depends on `fsrs-exam-optimizer` (pinned at library `7373c40`) and
+`fsrs-full>=0.4.1,<0.5`. **`fsrs-full` is pinned at `5e3910e`
 (0.4.1)** under ADR-0031; the dependency floor is `>=0.4.1,<0.5`, and the fuzz preview is
 verified against it. Both siblings are `master`. See
 [`../PROJECT-INITIALIZATION-REPORT.md`](../PROJECT-INITIALIZATION-REPORT.md) and
-[`slices/2026-11-23-APP-PIN-01D-f01-pin-correction.md`](slices/2026-11-23-APP-PIN-01D-f01-pin-correction.md).
+[`slices/2026-11-23-APP-PIN-01E-optimizer-completion.md`](slices/2026-11-23-APP-PIN-01E-optimizer-completion.md).
 
 **Current milestone:** M5 orchestration and the advisory app integration are complete. Next:
 app-side SLICE-11 live/plan-aware queue mode (gated on an app workstream). The
@@ -24,17 +25,16 @@ detailed plan is
 [`four-policy-implementation-plan.md`](four-policy-implementation-plan.md).
 Real calibration (SLICE-07B) remains blocked on a populated reset-safe database.
 **Active workstreams:** none.
-**Last evidence:** APP-PIN-01D
-([`slices/2026-11-23-APP-PIN-01D-f01-pin-correction.md`](slices/2026-11-23-APP-PIN-01D-f01-pin-correction.md)):
-the app pin was corrected to `c3781ed`, F-01 is resolved app-side, and 24 targeted app tests
-pass.
+**Last evidence:** APP-PIN-01E
+([`slices/2026-11-23-APP-PIN-01E-optimizer-completion.md`](slices/2026-11-23-APP-PIN-01E-optimizer-completion.md)):
+the app is verified at `7673faf`, its optimizer pin `7373c40` is code-current and an ancestor of
+library HEAD, the lock check passes, and 25 targeted app tests pass. The pin was corrected to
+`7673faf` under ADR-0035.
 Library evidence: GATE-1B-RELEASE-RUN
 ([`slices/2026-11-23-GATE-1B-release-run.md`](slices/2026-11-23-GATE-1B-release-run.md)):
 all three GATE-1B tests pass (staggered 454.5 s, legacy 190.5 s, memory proxy 55.5 MiB);
 the five-rollout memory profile is 61.7 MiB. SLICE-17 built a clean wheel with `py.typed`,
-no tests, and complete metadata; SLICE-18 added budget property invariants. APP-PIN-01E verified
-the completed optimizer integration at app `7673faf` (25 targeted tests, lock check, optimizer
-pin ancestry); the documented app pin remains `c3781ed` until the owner approves a re-pin.
+no tests, and complete metadata; SLICE-18 added budget property invariants.
 564 non-performance tests pass.
 
 ## Milestones
@@ -61,7 +61,7 @@ pin ancestry); the documented app pin remains `c3781ed` until the owner approves
 | APP-PIN-01B | Re-verify the committed advisory integration and targeted tests | ADR-0027/0023/0030 | **Verified at `7ac9307`; historical** |
 | APP-PIN-01C | Correct the stale app pin after the app adopted the optimizer and re-pinned siblings | ADR-0027/0031/0032 | **Complete — pin corrected to `146c671` (ADR-0032); historical** |
 | APP-PIN-01D | Correct the pin and F-01 status after the reset-safe sequence fix landed | ADR-0032/0033 | **Complete — pin corrected to `c3781ed` (ADR-0033); F-01 resolved app-side; 24 targeted tests pass** |
-| APP-PIN-01E | Re-verify the completed optimizer integration at the new app HEAD | ADR-0033 | **Complete — verified at `7673faf`; 25 targeted tests pass; documented re-pin pending owner approval** |
+| APP-PIN-01E | Re-verify the completed optimizer integration at the new app HEAD | ADR-0035 | **Complete — verified at `7673faf`; 25 targeted tests pass; pin corrected to `7673faf`** |
 | SLICE-01 | Read-only vertical slice: package skeleton (`fsrs-full>=0.4.0,<0.5`), DTOs, ports, typed errors, FSRS adapter, no-review evaluator, greedy baseline | REQ-API-001, REQ-MEM-001, REQ-SIM-001, REQ-OBJ-001, ADR-0001/0003/0005/0021/0024/0025/0026/0028 | **Complete** |
 | SLICE-02 | Parity hardening: every state/rating, calendar/DST, empty step lists, maximum interval, and adversarial configs against 0.4.0 | REQ-MEM-001, ADR-0003/0027 | **Complete** |
 | SLICE-03 | Snapshot contract round-trip and the no-write integration test (adapter-level import path) | REQ-SIM-001, NFR-DATA-001 | **Complete** |

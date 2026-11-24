@@ -98,6 +98,7 @@ entry point.
 | [decisions/0032-app-pin-146c671.md](decisions/0032-app-pin-146c671.md) | App pin corrected to `fsrs_cards` `146c671` |
 | [decisions/0033-app-pin-c3781ed.md](decisions/0033-app-pin-c3781ed.md) | App pin corrected to `fsrs_cards` `c3781ed` (F-01) |
 | [decisions/0034-app-time-cap-boundary.md](decisions/0034-app-time-cap-boundary.md) | App planner hides review-time caps in v0 |
+| [decisions/0035-app-pin-7673faf.md](decisions/0035-app-pin-7673faf.md) | App pin corrected to `fsrs_cards` `7673faf` |
 | [decisions/_source-12_ADRS_AND_OPEN_DECISIONS.md](decisions/_source-12_ADRS_AND_OPEN_DECISIONS.md) | Provenance copy of the original ADR table (delete after acceptance) |
 
 ## Tasks
@@ -178,7 +179,7 @@ entry point.
 | [tasks/slices/2026-11-23-CI-01B-first-green-run.md](tasks/slices/2026-11-23-CI-01B-first-green-run.md) | First green CI run |
 | [tasks/slices/2026-11-23-APP-PIN-01C-pin-correction.md](tasks/slices/2026-11-23-APP-PIN-01C-pin-correction.md) | App pin corrected to `146c671` |
 | [tasks/slices/2026-11-23-APP-PIN-01D-f01-pin-correction.md](tasks/slices/2026-11-23-APP-PIN-01D-f01-pin-correction.md) | App pin corrected to `c3781ed`; F-01 resolved |
-| [tasks/slices/2026-11-23-APP-PIN-01E-optimizer-completion.md](tasks/slices/2026-11-23-APP-PIN-01E-optimizer-completion.md) | Optimizer completion verified at `7673faf`; re-pin pending |
+| [tasks/slices/2026-11-23-APP-PIN-01E-optimizer-completion.md](tasks/slices/2026-11-23-APP-PIN-01E-optimizer-completion.md) | Optimizer completion verified at `7673faf`; pin corrected |
 
 ## Contracts
 

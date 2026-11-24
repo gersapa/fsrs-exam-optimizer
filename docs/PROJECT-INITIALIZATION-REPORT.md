@@ -27,9 +27,11 @@ superseded** by this library (ADR-0023).
 (0.4.1) under ADR-0031; the 0.4.0 verification statements in this dated report remain
 historical.
 
-**App pin update (2026-11-23):** `fsrs_cards` is now pinned at `master` @ `c3781ed` under
-ADR-0033 (superseding the `37ba588` row above, the interim `7ac9307` checkout, and ADR-0032's
-`146c671`). The `37ba588` verification statements in this dated report remain historical.
+**App pin update (2026-11-23):** `fsrs_cards` was pinned at `master` @ `c3781ed` under ADR-0033
+and later corrected to **`master` @ `7673faf`** under ADR-0035 after the completed optimizer
+integration was verified (APP-PIN-01E). This supersedes the `37ba588` row above, the interim
+`7ac9307` checkout, ADR-0032's `146c671`, and ADR-0033's `c3781ed`. The `37ba588` verification
+statements in this dated report remain historical.
 
 **F-01 update (2026-11-23):** the app fixed the reset/sequence collision at `c3781ed` (app ADR
 0180); risk R-011 below is resolved app-side. The library's reset-episode guardrails remain in

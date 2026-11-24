@@ -65,8 +65,9 @@ Playwright specs, and the docs/ownership/help gates.
 
 ## Pin decision
 
-The documented app pin remains **`c3781ed` (ADR-0033)**. Moving it to `7673faf` requires a new
-ADR and explicit owner approval; this record is verification evidence only.
+The owner approved the re-pin. The documented app pin is corrected from `c3781ed` to
+**`master` @ `7673faf`** under **ADR-0035**; ADR-0033 and earlier records keep their historical
+pins.
 
 ## Declaration
 
@@ -74,4 +75,4 @@ No library source, app source, or user data was modified. The app database was n
 
 ## Status
 
-**Complete** — verification passed; re-pin pending owner approval.
+**Complete** — verification passed and the app pin is corrected to `7673faf` under ADR-0035.
