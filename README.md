@@ -1,18 +1,20 @@
 # FSRS Exam Optimization Library
 
-**Status:** Offline release candidate `0.1.0`. POLICY-01–04, the four-policy comparisons, bounded
-Monte Carlo Policy D, orchestration, rolling replanning, JSON Schemas, the fuzz preview, compute
-profiles, and the work-unit budget are implemented. All optimizer ADRs are accepted. **564
-non-performance tests and 6 performance tests pass.** New-card allocation and review-time
-budgets remain typed unsupported by decision; real-data calibration remains pending a populated
-reset-safe database. The app has the advisory integration and explicit optimizer session; live
-plan-aware queue mode (SLICE-11) is app-owned and not started in this repository. CI runs the
-fast gate; performance and GATE-1B remain manual release checks. No license file yet.
+**Status:** Offline release candidate `0.2.0`. POLICY-01–04, the four-policy comparisons,
+bounded Monte Carlo Policy D, orchestration, rolling replanning, JSON Schemas, the fuzz
+preview, compute profiles, the work-unit budget, real per-user calibration with an explicit
+opt-in, the external-corpus path, and the calibration export loader are implemented. All
+optimizer ADRs are accepted. **658 non-performance tests and 6 performance tests pass.**
+New-card allocation and review-time budgets remain typed unsupported by decision. The app has
+the advisory integration, explicit optimizer session, opt-in personalized model, and persisted
+grade-model provenance; live plan-aware queue mode (SLICE-11) is app-owned and not started in
+this repository. CI runs the fast gate; performance and GATE-1B remain manual release checks.
+No license file yet.
 
-The existing read-only slice contains neutral contracts with canonical snapshot JSON, the
-`fsrs-core` adapter with hardened parity, a zero-write integration path, the no-review
-evaluator, a deterministic greedy Policy-D prototype with episode-aware budgets, and a
-policy-driven stochastic event simulator with a generic fallback grade model.
+The package contains neutral contracts with canonical snapshot JSON, the `fsrs-core` adapter
+with hardened parity, a zero-write integration path, the no-review evaluator, an
+expected-value greedy engine, a policy-driven stochastic event simulator, a generic fallback
+grade model, and the calibration/duration/learning-curve inputs described below.
 
 A standalone planning library that uses existing FSRS-6 memory state and review observations to recommend reviews under exam-preparation constraints. It compares four review policies under identical conditions — `NO_REVIEWS`, `REGULAR_FSRS`, `FSRS_PLUS_OPTIMIZED`, and `FULLY_OPTIMIZED` — and supports maximum expected exam recall, minimum worthwhile workload, scenario comparison, new-card allocation, and rolling replanning. The primary decision metric is the incremental recall from replacing ordinary FSRS selection (`E_D − E_B`), not the benefit of studying versus doing nothing.
 
@@ -34,11 +36,12 @@ checks, not part of the standard pull-request gate.
 
 ## Integration targets
 
-- **Application and data source:** `D:\_Projects\fsrs_cards` — `master` @ `7673faf` (verified
-  2026-11-23, ADR-0035), with the completed advisory optimizer integration, advisory mode,
-  explicit optimizer session, reset-safe review sequences (F-01), and optimizer pin
-  `7373c40` committed; `exam_revision` is retired (schema 50). The app depends on this library
-  and `fsrs-full>=0.4.1,<0.5`.
+- **Application and data source:** `D:\_Projects\fsrs_cards` — `master` @ `64b82b7` (source
+  pin `7673faf`, ADR-0035; optimizer ref `cd52c05`, ADR-0040), with the completed advisory
+  optimizer integration, advisory mode, explicit optimizer session, reset-safe review
+  sequences (F-01), opt-in personalized model, and persisted grade-model provenance
+  (`exam_revision` retired, schema 51). The app depends on this library and
+  `fsrs-full>=0.4.1,<0.5`.
 - **Authoritative FSRS-6 engine:** `D:\_Projects\Kuremo\fsrs-full` (`master` @ `5e3910e`, 0.4.1).
 - `exam_revision` is superseded by this library and is not a dependency.
 
@@ -90,8 +93,8 @@ checkout (`../Kuremo/fsrs-full`, `>=0.4.1,<0.5`).
 uv build
 ```
 
-Produces `dist/fsrs_exam_optimizer-0.1.0.tar.gz` and
-`dist/fsrs_exam_optimizer-0.1.0-py3-none-any.whl`. The wheel ships every module and `py.typed`,
+Produces `dist/fsrs_exam_optimizer-0.2.0.tar.gz` and
+`dist/fsrs_exam_optimizer-0.2.0-py3-none-any.whl`. The wheel ships every module and `py.typed`,
 includes no tests, and declares `fsrs-full>=0.4.1,<0.5` plus `tzdata`. See
 [`CHANGELOG.md`](CHANGELOG.md) for the release record.
 

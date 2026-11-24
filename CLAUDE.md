@@ -21,13 +21,13 @@ Carlo rolling-horizon policy optimizer**; it supplies Policy D.
 
 ## Integration targets (fixed)
 
-- Application and data source: `D:\_Projects\fsrs_cards`, `master` @ `7d26e15` (2026-11-24;
-  source pin `7673faf` per ADR-0035; optimizer ref `c6ada86` per ADR-0040). The advisory
+- Application and data source: `D:\_Projects\fsrs_cards`, `master` @ `64b82b7` (2026-11-24;
+  source pin `7673faf` per ADR-0035; optimizer ref `cd52c05` per ADR-0040). The advisory
   optimizer integration, advisory mode, explicit optimizer session, reset-safe sequences
   (F-01), opt-in real model, and persisted grade-model provenance are committed
   (`exam_revision` retired, schema 51, Alembic `0053_exam_plan_grade_model_provenance`). The
   app depends on `fsrs-exam-optimizer` and `fsrs-full>=0.4.1,<0.5`; its CI pins this library
-  at `c6ada86`. `37ba588`/`7ac9307`/`146c671`/`c3781ed`/`7673faf` and optimizer
+  at `cd52c05`. `37ba588`/`7ac9307`/`146c671`/`c3781ed`/`7673faf` and optimizer
   `7373c40`/`c4eb449` are historical; do not silently re-pin.
 - Authoritative FSRS-6 engine: `D:\_Projects\Kuremo\fsrs-full`, `master` @ `5e3910e`
   (version 0.4.1). The dependency floor is `fsrs-full>=0.4.1,<0.5`; ADR-0031 records the
@@ -117,10 +117,10 @@ exploratory only (ANKI-03) and never enables time admission (ADR-0015).
 500 actual attempts/day, no new cards, equal weights, one shared grade model. Compare
 `NO_REVIEWS`, `REGULAR_FSRS`, `FSRS_PLUS_OPTIMIZED`, `FULLY_OPTIMIZED`, plus lowest-RSD and
 greedy heuristics where useful. Report all five differences; primary `E_D − E_B`.
-**Status 2026-11-23:** GATE-1B passed with limitations — four policies, paired seeds, five
-rollouts; `E_D − E_B = +391.83` on synthetic data. A clean release run passed the timing guards
-(staggered 454.5 s, legacy 190.5 s). No policy-superiority claim is established beyond this
-synthetic evidence; real-data validation remains.
+**Status 2026-11-24:** GATE-1B passed with limitations — four policies, paired seeds, five
+rollouts; `E_D − E_B = +392.27` on synthetic data. The 0.2.0 run passed the ADR-0042 guards
+(staggered 810.1 s, legacy 282.9 s). No policy-superiority claim is established beyond this
+synthetic evidence; real per-user calibration exists but policy validation remains synthetic.
 **Detail:** [`docs/architecture/07_SCENARIOS_AND_EXAMPLES.md`](docs/architecture/07_SCENARIOS_AND_EXAMPLES.md),
 [`docs/decisions/0029-four-policy-evaluation.md`](docs/decisions/0029-four-policy-evaluation.md).
 

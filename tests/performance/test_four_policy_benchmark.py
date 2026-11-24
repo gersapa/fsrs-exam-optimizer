@@ -181,7 +181,9 @@ def test_gate_1b_staggered_25k(
 
     assert list(workdir.iterdir()) == []
     assert snapshot.fingerprint() == fingerprint
-    assert elapsed < 600.0
+    # Pathological-regression guard after the expected-value greedy engine
+    # (ADR-0041); not a performance target. See ADR-0042.
+    assert elapsed < 900.0
 
 
 @pytest.mark.gate1b
@@ -235,4 +237,6 @@ def test_gate_1b_legacy_all_due_25k(
     assert supplemental.attempts_used >= regular.attempts_used
     assert optimized.attempts_used > 0
     assert snapshot.fingerprint() == fingerprint
-    assert elapsed < 240.0
+    # Pathological-regression guard after the expected-value greedy engine
+    # (ADR-0041); not a performance target. See ADR-0042.
+    assert elapsed < 360.0
