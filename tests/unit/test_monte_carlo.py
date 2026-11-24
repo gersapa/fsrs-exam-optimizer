@@ -79,6 +79,9 @@ def test_monte_carlo_optimize_returns_a_schedule(memory_model: FsrsMemoryModel) 
     assert set(result.diagnostics["candidate_recalls"]) == set(RANK_MODES)
     assert result.diagnostics["search_seed"] == 101
     assert result.diagnostics["evaluation_seed"] == 202
+    assert "expected_gain" in RANK_MODES
+    assert result.quality["grading_model"] == "fsrs_profile_defaults"
+    assert result.diagnostics["grade_model_id"] == "fsrs_profile_defaults"
 
 
 def test_monte_carlo_is_reproducible(memory_model: FsrsMemoryModel) -> None:

@@ -1,8 +1,9 @@
 """Online greedy gain-per-attempt selector for residual capacity.
 
-This is a one-step deterministic proxy: it scores a single Good outcome at the
-current decision instant and does not claim a full-horizon value. The simulator
-still counts every attempt and downstream learning/relearning obligation.
+``gain`` modes score a single deterministic Good outcome at the current
+decision instant; ``expected_gain`` integrates the supplied grade model over
+the four ratings. Neither claims a full-horizon value. The simulator still
+counts every attempt and downstream learning/relearning obligation.
 """
 
 from __future__ import annotations
@@ -11,16 +12,31 @@ from dataclasses import dataclass
 from datetime import date
 from typing import Literal
 
+from ..contracts.errors import UnsupportedCapability
 from ..contracts.models import (
     ExamScenario,
     MemorySnapshot,
     Rating,
 )
-from ..domain import card_after, card_weight, terminal_recall
+from ..domain import (
+    card_after,
+    card_weight,
+    one_step_expected_gain,
+    terminal_recall,
+)
+from ..ports.grades import GradeModel
 from ..ports.memory import MemoryModel
 from ..ports.policy import PolicyContext
 
-RankMode = Literal["gain", "lowest_recall", "lowest_stability"]
+RankMode = Literal[
+    "gain", "expected_gain", "lowest_recall", "lowest_stability"
+]
+RANK_MODES: tuple[RankMode, ...] = (
+    "gain",
+    "expected_gain",
+    "lowest_recall",
+    "lowest_stability",
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -35,12 +51,12 @@ class GreedyGainConfig:
     rank_mode: RankMode = "gain"
 
     def __post_init__(self) -> None:
-        if self.rank_mode not in ("gain", "lowest_recall", "lowest_stability"):
+        if self.rank_mode not in RANK_MODES:
             raise ValueError(f"unknown rank mode: {self.rank_mode!r}")
 
 
 class GreedyGainPolicy:
-    """Select positive-gain cards by deterministic Good-outcome gain."""
+    """Select positive-gain cards by Good or expected-outcome gain."""
 
     policy_id = "greedy_gain_v1"
 
@@ -50,11 +66,18 @@ class GreedyGainPolicy:
         scenario: ExamScenario,
         memory_model: MemoryModel,
         config: GreedyGainConfig | None = None,
+        *,
+        grade_model: GradeModel | None = None,
     ) -> None:
         self._snapshot = snapshot
         self._scenario = scenario
         self._memory = memory_model
         self._config = config if config is not None else GreedyGainConfig()
+        if self._config.rank_mode == "expected_gain" and grade_model is None:
+            raise UnsupportedCapability(
+                "the expected_gain rank mode requires a grade model"
+            )
+        self._grades = grade_model
         self._study_day: date | None = None
         self._shortlist: tuple[tuple[float, str], ...] = ()
         self._position = 0
@@ -87,16 +110,29 @@ class GreedyGainPolicy:
             before = terminal_recall(
                 card, self._scenario.exam_at, preset, self._memory
             )
-            transition = self._memory.review(
-                card, Rating.GOOD, context.now, preset
-            )
-            after = terminal_recall(
-                card_after(card, context.now, transition),
-                self._scenario.exam_at,
-                preset,
-                self._memory,
-            )
-            gain = (after - before) * weight
+            if self._config.rank_mode == "expected_gain":
+                assert self._grades is not None
+                gain = one_step_expected_gain(
+                    card,
+                    context.now,
+                    scenario=self._scenario,
+                    preset=preset,
+                    memory_model=self._memory,
+                    grade_model=self._grades,
+                    weight=weight,
+                    base_recall=before,
+                )
+            else:
+                transition = self._memory.review(
+                    card, Rating.GOOD, context.now, preset
+                )
+                after = terminal_recall(
+                    card_after(card, context.now, transition),
+                    self._scenario.exam_at,
+                    preset,
+                    self._memory,
+                )
+                gain = (after - before) * weight
             if gain > 0.0 or not self._config.require_positive_gain:
                 stability = card.stability if card.stability is not None else 0.0
                 scored.append((gain, before, stability, card.card_id))

@@ -32,6 +32,7 @@ from ..contracts.policy_ids import PolicyId
 from ..evaluation.baseline import evaluate_no_extra_reviews
 from ..evaluation.policy_runners import SimulatedPolicyEvaluator
 from ..policies import FullOptimizedPolicy, GreedyGainConfig
+from ..policies.greedy_gain import RANK_MODES
 from ..ports.calendar import CalendarPort
 from ..ports.grades import GradeModel
 from ..ports.memory import MemoryModel
@@ -39,7 +40,6 @@ from ..ports.optimizer import OptimizationContext
 from ..version import __version__
 
 ENGINE_ID = "monte_carlo_v1"
-RANK_MODES: tuple[str, ...] = ("gain", "lowest_recall", "lowest_stability")
 _SUPPORTED_BASELINE = NO_EXTRA_REVIEWS
 
 
@@ -190,6 +190,7 @@ class MonteCarloPolicyEvaluator:
                 scenario,
                 self._memory,
                 GreedyGainConfig(rank_mode=mode),  # type: ignore[arg-type]
+                grade_model=self._grades,
             ),
             evaluator_id=ENGINE_ID,
             fuzz_seed=self._fuzz_seed,
@@ -285,7 +286,50 @@ class MonteCarloOptimizer:
             search_seed=search_seed,
             evaluation_seed=evaluation_seed,
             chosen_mode=detailed.chosen_rank_mode,
+            grade_model_id=self._grades.model_id,
+            grade_model_version=self._grades.model_version,
         )
+        diagnostics: dict[str, object] = {
+            "chosen_rank_mode": detailed.chosen_rank_mode,
+            "candidate_recalls": dict(detailed.candidate_recalls),
+            "search_rollouts": options.search_rollouts,
+            "evaluation_rollouts": options.evaluation_rollouts,
+            "search_seed": search_seed,
+            "evaluation_seed": evaluation_seed,
+            "work_unit_budget": options.work_unit_budget,
+            "deadline_seconds": options.deadline_seconds,
+            "estimate_kind": "monte_carlo",
+            "grade_model_id": self._grades.model_id,
+            "grade_model_version": self._grades.model_version,
+        }
+        grade_label = _grade_model_label(self._grades)
+        if grade_label is not None:
+            diagnostics["grade_model_label"] = grade_label
+        quality: dict[str, object] = {
+            "simulation_count": options.evaluation_rollouts,
+            "search_rollouts": options.search_rollouts,
+            "deterministic_estimate": False,
+            "termination_reason": (
+                "completed"
+                if result.status is not ScheduleStatus.PARTIAL
+                else "budget_stop"
+            ),
+            "truncated": result.status is ScheduleStatus.PARTIAL,
+            "grading_model": self._grades.model_id,
+            "grading_model_version": self._grades.model_version,
+            "budget_model": (
+                "work_units"
+                if options.work_unit_budget is not None
+                else "sampled_attempts"
+            ),
+            "work_unit_budget": options.work_unit_budget,
+            "deadline_seconds": options.deadline_seconds,
+            "work_units_used": result.work_units_used,
+            "work_units_allowed": result.work_units_allowed,
+            "best_found": True,
+        }
+        if grade_label is not None:
+            quality["grading_model_label"] = grade_label
         return ScheduleResult(
             run_id=run_id,
             scenario_id=scenario.scenario_id,
@@ -300,40 +344,16 @@ class MonteCarloOptimizer:
             daily_plan=result.daily_schedule,
             predictions=predictions,
             warnings=result.warnings,
-            diagnostics={
-                "chosen_rank_mode": detailed.chosen_rank_mode,
-                "candidate_recalls": dict(detailed.candidate_recalls),
-                "search_rollouts": options.search_rollouts,
-                "evaluation_rollouts": options.evaluation_rollouts,
-                "search_seed": search_seed,
-                "evaluation_seed": evaluation_seed,
-                "work_unit_budget": options.work_unit_budget,
-                "deadline_seconds": options.deadline_seconds,
-                "estimate_kind": "monte_carlo",
-            },
-            quality={
-                "simulation_count": options.evaluation_rollouts,
-                "search_rollouts": options.search_rollouts,
-                "deterministic_estimate": False,
-                "termination_reason": (
-                    "completed"
-                    if result.status is not ScheduleStatus.PARTIAL
-                    else "budget_stop"
-                ),
-                "truncated": result.status is ScheduleStatus.PARTIAL,
-                "grading_model": "fallback_profile",
-                "budget_model": (
-                    "work_units"
-                    if options.work_unit_budget is not None
-                    else "sampled_attempts"
-                ),
-                "work_unit_budget": options.work_unit_budget,
-                "deadline_seconds": options.deadline_seconds,
-                "work_units_used": result.work_units_used,
-                "work_units_allowed": result.work_units_allowed,
-                "best_found": True,
-            },
+            diagnostics=diagnostics,
+            quality=quality,
         )
+
+
+def _grade_model_label(grade_model: GradeModel) -> str | None:
+    label = getattr(grade_model, "label", None)
+    if label is None:
+        return None
+    return str(getattr(label, "value", label))
 
 
 def _run_id(
@@ -344,6 +364,8 @@ def _run_id(
     search_seed: int,
     evaluation_seed: int,
     chosen_mode: str,
+    grade_model_id: str,
+    grade_model_version: str,
 ) -> str:
     option_payload: dict[str, object] = {
         "search_rollouts": options.search_rollouts,
@@ -362,6 +384,7 @@ def _run_id(
             "search_seed": search_seed,
             "evaluation_seed": evaluation_seed,
             "chosen_mode": chosen_mode,
+            "grade_model": [grade_model_id, grade_model_version],
         },
         sort_keys=True,
         separators=(",", ":"),

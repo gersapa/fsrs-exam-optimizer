@@ -137,7 +137,7 @@ def default_evaluators(
             grade_model,
             calendar,
             lambda snapshot, scenario: FsrsPlusOptimizedPolicy(
-                snapshot, scenario, memory_model
+                snapshot, scenario, memory_model, grade_model=grade_model
             ),
             evaluator_id=FsrsPlusOptimizedPolicy.policy_id,
             fuzz_seed=fuzz_seed,
