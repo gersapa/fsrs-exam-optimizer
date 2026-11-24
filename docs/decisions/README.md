@@ -38,9 +38,10 @@ only as provenance.
 |---|---|---|
 | [ADR-0011](0011-baseline-definitions.md) | Baseline definitions | Superseded by ADR-0029 |
 
-**No decision is open as of 2026-11-23.** Deferred follow-ups — fuzz sensitivity preview,
-time-budget admission, per-user calibration, and a direct optimizer session — are tracked in
-the roadmap and their accepted ADRs; they are not open decisions.
+**No decision is open as of 2026-11-23.** Deferred follow-ups — time-budget admission, new-card
+allocation, explicit weights, per-user calibration, and exact exam-time resolution — are tracked
+in the roadmap and their accepted ADRs; they are not open decisions. The fuzz sensitivity preview
+and the app-side explicit optimizer session are implemented.
 
 ## Repository-boundary decisions
 
