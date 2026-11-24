@@ -60,6 +60,10 @@
         "tags": { "type": "array", "items": { "type": "string" } },
         "due_at": { "type": ["string", "null"], "format": "date-time" },
         "last_review_at": { "type": ["string", "null"], "format": "date-time" },
+        "last_rating": {
+          "type": ["string", "null"],
+          "enum": ["AGAIN", "HARD", "GOOD", "EASY", null]
+        },
         "created_at": { "type": "string", "format": "date-time" },
         "reps": { "type": "integer", "minimum": 0 },
         "lapses": { "type": "integer", "minimum": 0 },

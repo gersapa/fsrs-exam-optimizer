@@ -47,6 +47,32 @@ def test_new_card_must_not_carry_memory_state() -> None:
         )
 
 
+def test_new_card_must_not_carry_a_last_rating() -> None:
+    with pytest.raises(InvalidMemorySnapshot, match="last rating"):
+        make_new_card(SUBJECT_ID, last_rating=Rating.GOOD)
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        ("GOOD", Rating.GOOD),
+        (1, Rating.AGAIN),
+        (Rating.EASY, Rating.EASY),
+    ],
+)
+def test_last_rating_accepts_names_and_integers(
+    value: object, expected: Rating
+) -> None:
+    card = make_review_card(SUBJECT_ID, last_rating=value)
+    assert card.last_rating is expected
+
+
+@pytest.mark.parametrize("value", [0, 5, True, "MAYBE", 2.5])
+def test_last_rating_rejects_invalid_values(value: object) -> None:
+    with pytest.raises(InvalidMemorySnapshot):
+        make_review_card(SUBJECT_ID, last_rating=value)
+
+
 def test_review_card_must_not_have_a_step() -> None:
     with pytest.raises(InvalidMemorySnapshot):
         make_review_card(SUBJECT_ID, step=0)
