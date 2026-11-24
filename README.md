@@ -36,8 +36,8 @@ checks, not part of the standard pull-request gate.
 
 ## Integration targets
 
-- **Application and data source:** `D:\_Projects\fsrs_cards` — `master` @ `64b82b7` (source
-  pin `7673faf`, ADR-0035; optimizer ref `cd52c05`, ADR-0040), with the completed advisory
+- **Application and data source:** `D:\_Projects\fsrs_cards` — `master` @ `2b22b0a` (source
+  pin `7673faf`, ADR-0035; optimizer ref `8ac6ed0`, ADR-0040), with the completed advisory
   optimizer integration, advisory mode, explicit optimizer session, reset-safe review
   sequences (F-01), opt-in personalized model, and persisted grade-model provenance
   (`exam_revision` retired, schema 51). The app depends on this library and

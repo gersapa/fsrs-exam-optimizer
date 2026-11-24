@@ -44,8 +44,9 @@ only as provenance.
 | ID | Decision | Status |
 |---|---|---|
 | [ADR-0011](0011-baseline-definitions.md) | Baseline definitions | Superseded by ADR-0029 |
+| [ADR-0043](0043-license-choice.md) | License choice for distribution | **Open — owner decision** |
 
-**No decision is open as of 2026-11-23.** Deferred follow-ups — time-budget admission, new-card
+**ADR-0043 (license) is the only open decision as of 2026-11-24.** Deferred follow-ups — time-budget admission, new-card
 allocation, explicit weights, and exact exam-time resolution — are tracked in the roadmap and
 their accepted ADRs; they are not open decisions. Per-user calibration is now enabled under
 ADR-0037. The fuzz sensitivity preview and the app-side explicit optimizer session are
@@ -73,8 +74,8 @@ implemented.
 > **Current pins:** ADR-0031 supersedes the `fsrs-full` pin values in ADR-0027 and the
 > dependency floor in ADR-0021/ADR-0028. ADR-0035 supersedes the app source pin in ADR-0027,
 > ADR-0031's app-pin clause, ADR-0032, and ADR-0033; ADR-0038/0040 move the app's optimizer
-> checkout ref. Use `fsrs_cards@9162b87` (source pin `7673faf`),
-> `fsrs-exam-optimizer@c6ada86`, and `fsrs-full@5e3910e` (0.4.1). Those records remain
+> checkout ref. Use `fsrs_cards@2b22b0a` (source pin `7673faf`),
+> `fsrs-exam-optimizer@8ac6ed0`, and `fsrs-full@5e3910e` (0.4.1). Those records remain
 > historical.
 
 ## Maintenance rule

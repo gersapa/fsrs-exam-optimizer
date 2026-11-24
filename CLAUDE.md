@@ -21,13 +21,13 @@ Carlo rolling-horizon policy optimizer**; it supplies Policy D.
 
 ## Integration targets (fixed)
 
-- Application and data source: `D:\_Projects\fsrs_cards`, `master` @ `64b82b7` (2026-11-24;
-  source pin `7673faf` per ADR-0035; optimizer ref `cd52c05` per ADR-0040). The advisory
+- Application and data source: `D:\_Projects\fsrs_cards`, `master` @ `2b22b0a` (2026-11-24;
+  source pin `7673faf` per ADR-0035; optimizer ref `8ac6ed0` per ADR-0040). The advisory
   optimizer integration, advisory mode, explicit optimizer session, reset-safe sequences
   (F-01), opt-in real model, and persisted grade-model provenance are committed
   (`exam_revision` retired, schema 51, Alembic `0053_exam_plan_grade_model_provenance`). The
   app depends on `fsrs-exam-optimizer` and `fsrs-full>=0.4.1,<0.5`; its CI pins this library
-  at `cd52c05`. `37ba588`/`7ac9307`/`146c671`/`c3781ed`/`7673faf` and optimizer
+  at `8ac6ed0`. `37ba588`/`7ac9307`/`146c671`/`c3781ed`/`7673faf` and optimizer
   `7373c40`/`c4eb449` are historical; do not silently re-pin.
 - Authoritative FSRS-6 engine: `D:\_Projects\Kuremo\fsrs-full`, `master` @ `5e3910e`
   (version 0.4.1). The dependency floor is `fsrs-full>=0.4.1,<0.5`; ADR-0031 records the
