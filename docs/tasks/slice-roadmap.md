@@ -20,9 +20,12 @@ verified against it. Both siblings are `master`. See
 [`slices/2026-11-23-APP-OPTIMIZER-PIN-C4EB449.md`](slices/2026-11-23-APP-OPTIMIZER-PIN-C4EB449.md).
 
 **Current milestone:** M5 orchestration and the advisory app integration are complete.
-SLICE-07B real per-user `fsrs_cards` calibration is complete (ADR-0037), and ANKI-03 added an
-exploratory duration model without enabling time admission. Next: app-side SLICE-11
-live/plan-aware queue mode. The detailed plan is
+SLICE-07B real per-user `fsrs_cards` calibration is complete (ADR-0037), ANKI-03 added an
+exploratory duration model, and the library now loads the app’s calibration export and
+exposes the opt-in selection (EXPORT-LOADER-01, LEARNING-CURVE-01, ADR-0039). Next: the
+app-side consumption slice in
+[`APP-CONSUMPTION-HANDOFF.md`](APP-CONSUMPTION-HANDOFF.md), then SLICE-11 live/plan-aware
+queue mode. The detailed plan is
 [`four-policy-implementation-plan.md`](four-policy-implementation-plan.md).
 A labelled **external** behavior calibration on the user's Anki corpus is also complete
 (ANKI-01/ANKI-02, ADR-0036).

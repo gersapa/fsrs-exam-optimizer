@@ -187,6 +187,7 @@ entry point.
 | [tasks/slices/2026-11-23-PERSONALIZATION-OPTIN-01.md](tasks/slices/2026-11-23-PERSONALIZATION-OPTIN-01.md) | Fallback default, explicit opt-in, and sufficiency guardrail; app wiring pending |
 | [tasks/slices/2026-11-23-EXPORT-LOADER-01.md](tasks/slices/2026-11-23-EXPORT-LOADER-01.md) | Loader for the app `exam_calibration_observations/1` export |
 | [tasks/slices/2026-11-23-LEARNING-CURVE-01.md](tasks/slices/2026-11-23-LEARNING-CURVE-01.md) | Growing-prefix learning curve and plateau check |
+| [tasks/APP-CONSUMPTION-HANDOFF.md](tasks/APP-CONSUMPTION-HANDOFF.md) | App workstream handoff for real model consumption and opt-in |
 | [tasks/slices/2026-11-23-DOC-TRUTH-PASS-02.md](tasks/slices/2026-11-23-DOC-TRUTH-PASS-02.md) | Current-state documentation reconciliation |
 | [tasks/slices/2026-11-23-ADR-0034-time-cap-boundary.md](tasks/slices/2026-11-23-ADR-0034-time-cap-boundary.md) | App time-cap boundary decision |
 | [tasks/slices/2026-11-23-CI-01-github-actions.md](tasks/slices/2026-11-23-CI-01-github-actions.md) | Fast GitHub Actions CI gate |
