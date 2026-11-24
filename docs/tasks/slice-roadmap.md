@@ -224,7 +224,7 @@ contracts remain reset-safe if the adapter follows the guardrail above.
 
 | ID | Improvement | Revisit when | Guardrail |
 |---|---|---|---|
-| FUTURE-GREEDY-EXACT-EPISODE | Replace `greedy_v2`'s first-attempt + Good-continuation valuation with the full failure-branch episode expectation | Planning speed improves (faster FSRS calls, caching/memoization, state grouping, or a closed-form relearning loop) | Cut branches below a stated probability and report the bounded error; group similar states; solve relearning loops analytically; keep the 25k guard; a changed valuation semantics needs a new ADR, not a rewrite of ADR-0041 |
+| FUTURE-GREEDY-EXACT-EPISODE | Replace `greedy_v2`'s first-attempt + Good-continuation valuation with the full failure-branch episode expectation | Planning speed improves (faster FSRS calls, caching/memoization, state grouping, or a closed-form relearning loop) | Cut branches below a stated probability and report the bounded error; group similar states; solve relearning loops analytically; keep a **40,000-card** planning guard for greedy and Monte Carlo/other engines; a changed valuation semantics needs a new ADR, not a rewrite of ADR-0041 |
 
 ## Open decisions blocking scope
 
