@@ -57,8 +57,11 @@ root-level `data/library.sqlite` default. SLICE-07B enabled and ran real per-use
 `personalized_calibration`, `personalized=true`, 195 observations (the live DB grew by two),
 test log loss 1.2373 / Brier 0.6849, with a single-user/sample-size warning (ADR-0037).
 ANKI-03 added an exploratory duration model (primary global median 24,000 ms; full history
-10,861 ms) and did not enable time admission (ADR-0015).
-594 non-performance tests pass.
+10,861 ms) and did not enable time admission (ADR-0015). PERSONALIZATION-OPTIN-01 makes the
+generic preset the explicit default (`CalibrationLabel.FALLBACK`) and adds
+`select_grade_model` with a 300/60/30/50 sufficiency guardrail and a
+`small_sample_opt_in` warning; app wiring is pending (ADR-0039).
+599 non-performance tests pass.
 
 ## Milestones
 
@@ -86,6 +89,7 @@ ANKI-03 added an exploratory duration model (primary global median 24,000 ms; fu
 | APP-PIN-01D | Correct the pin and F-01 status after the reset-safe sequence fix landed | ADR-0032/0033 | **Complete — pin corrected to `c3781ed` (ADR-0033); F-01 resolved app-side; 24 targeted tests pass** |
 | APP-PIN-01E | Re-verify the completed optimizer integration at the new app HEAD | ADR-0035 | **Complete — verified at `7673faf`; 25 targeted tests pass; pin corrected to `7673faf`** |
 | APP-OPTIMIZER-PIN-C4EB449 | Move the app optimizer checkout ref after SLICE-07B/ANKI-03 | ADR-0038 | **Complete (2026-11-23)**; `FSRS_EXAM_OPTIMIZER_REF=c4eb449`; 37 app tests pass; default model unchanged |
+| PERSONALIZATION-OPTIN-01 | Fallback default, explicit personalized opt-in, sufficiency guardrail | ADR-0037/0039 | **Complete (library, 2026-11-23)**; app wiring pending |
 | SLICE-01 | Read-only vertical slice: package skeleton (`fsrs-full>=0.4.0,<0.5`), DTOs, ports, typed errors, FSRS adapter, no-review evaluator, greedy baseline | REQ-API-001, REQ-MEM-001, REQ-SIM-001, REQ-OBJ-001, ADR-0001/0003/0005/0021/0024/0025/0026/0028 | **Complete** |
 | SLICE-02 | Parity hardening: every state/rating, calendar/DST, empty step lists, maximum interval, and adversarial configs against 0.4.0 | REQ-MEM-001, ADR-0003/0027 | **Complete** |
 | SLICE-03 | Snapshot contract round-trip and the no-write integration test (adapter-level import path) | REQ-SIM-001, NFR-DATA-001 | **Complete** |
@@ -231,7 +235,7 @@ uv run pytest tests/performance -m slow
 uv run pytest tests/performance/test_four_policy_benchmark.py -m gate1b
 ```
 
-Per-slice gate: 594 passed. Performance: 6 slow. GATE-1B: 3 passed — staggered 454.5 s,
+Per-slice gate: 599 passed. Performance: 6 slow. GATE-1B: 3 passed — staggered 454.5 s,
 legacy 190.5 s, memory proxy 55.5 MiB; five-rollout memory 61.7 MiB (instrumented).
 Historical GATE-1B timing remains 391.7 s primary / 207.6 s legacy. CI runs the fast gate on
 PRs/pushes; performance and GATE-1B remain manual release checks. Records of completed slices

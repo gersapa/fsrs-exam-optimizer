@@ -14,6 +14,7 @@ from datetime import datetime
 from fsrs_core import __version__ as fsrs_core_version
 from fsrs_core.domain.simulation import SimulationProfile
 
+from ..contracts.behavior import CalibrationLabel
 from ..contracts.models import (
     CardMemoryState,
     CardState,
@@ -30,6 +31,9 @@ class ProfileGradeModel:
 
     model_id = "fsrs_profile_defaults"
     model_version = f"fsrs-6.6.2 defaults via fsrs-full {fsrs_core_version}"
+    label = CalibrationLabel.FALLBACK
+    personalized = False
+    calibrated = False
 
     def __init__(self, profile: SimulationProfile | None = None) -> None:
         self._profile = profile if profile is not None else SimulationProfile()
