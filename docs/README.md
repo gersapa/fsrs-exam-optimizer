@@ -106,6 +106,7 @@ entry point.
 | [decisions/0039-personalization-opt-in.md](decisions/0039-personalization-opt-in.md) | Fallback default; explicit personalization opt-in and sufficiency guardrail |
 | [decisions/0040-app-consumption-pin-c6ada86.md](decisions/0040-app-consumption-pin-c6ada86.md) | App consumes the opt-in; persisted provenance; optimizer ref `c6ada86` |
 | [decisions/0042-gate1b-runtime-envelope.md](decisions/0042-gate1b-runtime-envelope.md) | GATE-1B runtime guards after expected-value greedy |
+| [decisions/0043-license-choice.md](decisions/0043-license-choice.md) | Open license choice before distribution |
 | [decisions/0041-expected-value-greedy.md](decisions/0041-expected-value-greedy.md) | Expected-value greedy valuation; `last_rating`; MC `expected_gain` mode |
 | [decisions/_source-12_ADRS_AND_OPEN_DECISIONS.md](decisions/_source-12_ADRS_AND_OPEN_DECISIONS.md) | Provenance copy of the original ADR table (delete after acceptance) |
 

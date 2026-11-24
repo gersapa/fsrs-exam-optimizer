@@ -10,11 +10,11 @@ date: "2026-11-22"
 **Baseline:** repository after APP-CONSUMPTION-01, EXPORT-LOADER-01, LEARNING-CURVE-01,
 REAL-SENSITIVITY-01, SLICE-07B, ANKI-03, GATE-1B-RELEASE-RUN, SLICE-17, SLICE-18, and
 GREEDY-EXPECTED-VALUE-01 (2026-11-24).
-`fsrs_cards` `master` is at `64b82b7`: source pin `7673faf` (ADR-0035) and optimizer checkout
-ref `cd52c05` (ADR-0040), with the advisory optimizer integration, advisory mode, explicit
+`fsrs_cards` `master` is at `2b22b0a`: source pin `7673faf` (ADR-0035) and optimizer checkout
+ref `8ac6ed0` (ADR-0040), with the advisory optimizer integration, advisory mode, explicit
 optimizer session, reset-safe review sequences (F-01), opt-in real model, and persisted
 grade-model provenance committed. The app depends on `fsrs-exam-optimizer` (pinned at library
-`cd52c05`) and `fsrs-full>=0.4.1,<0.5`. **`fsrs-full` is pinned at `5e3910e`
+`8ac6ed0`) and `fsrs-full>=0.4.1,<0.5`. **`fsrs-full` is pinned at `5e3910e`
 (0.4.1)** under ADR-0031; the dependency floor is `>=0.4.1,<0.5`, and the fuzz preview is
 verified against it. Both siblings are `master`. See
 [`../PROJECT-INITIALIZATION-REPORT.md`](../PROJECT-INITIALIZATION-REPORT.md) and
@@ -41,7 +41,7 @@ real per-user calibration is enabled and ran read-only against the active app pr
 observations; test log loss 1.2373 / Brier 0.6849; ADR-0037). App evidence:
 APP-CONSUMPTION-01
 ([`slices/2026-11-24-APP-CONSUMPTION-01.md`](slices/2026-11-24-APP-CONSUMPTION-01.md)):
-app `master` is `64b82b7`, the optimizer ref is `cd52c05`, the opt-in flag and persisted
+app `master` is `2b22b0a`, the optimizer ref is `8ac6ed0`, the opt-in flag and persisted
 provenance (schema 51) are committed, and 1321 backend / 1203 workbench tests pass. The
 default remains the generic preset; personalized fits are explicit and sample-gated.
 Library evidence: RELEASE-0.2.0
@@ -101,7 +101,7 @@ Monte Carlo's `expected_gain` rank mode. The 25k baseline+greedy benchmark measu
 | PERSONALIZATION-OPTIN-01 | Fallback default, explicit personalized opt-in, sufficiency guardrail | ADR-0037/0039 | **Complete (library, 2026-11-23)**; app wiring pending |
 | EXPORT-LOADER-01 | Loader for the app `exam_calibration_observations/1` export | ADR-0037, app ADR 0187 | **Complete (2026-11-23)**; schema, contract tests, no PII in metadata |
 | LEARNING-CURVE-01 | Empirical learning curve for the grade model | REQ-BEH-001, ADR-0039 | **Complete (2026-11-23)**; 214 observations; no plateau within tolerance 0.01; descriptive only |
-| APP-CONSUMPTION-01 | App opt-in, persisted grade-model provenance, UI notice, optimizer pin | ADR-0037/0039/0040 | **Complete (2026-11-24)**; app `64b82b7`; schema 51; 1321 backend + 1203 workbench tests; pin `cd52c05` |
+| APP-CONSUMPTION-01 | App opt-in, persisted grade-model provenance, UI notice, optimizer pin | ADR-0037/0039/0040 | **Complete (2026-11-24)**; app `2b22b0a`; schema 51; 1321 backend + 1203 workbench tests; pin `8ac6ed0` |
 | SLICE-01 | Read-only vertical slice: package skeleton (`fsrs-full>=0.4.0,<0.5`), DTOs, ports, typed errors, FSRS adapter, no-review evaluator, greedy baseline | REQ-API-001, REQ-MEM-001, REQ-SIM-001, REQ-OBJ-001, ADR-0001/0003/0005/0021/0024/0025/0026/0028 | **Complete** |
 | SLICE-02 | Parity hardening: every state/rating, calendar/DST, empty step lists, maximum interval, and adversarial configs against 0.4.0 | REQ-MEM-001, ADR-0003/0027 | **Complete** |
 | SLICE-03 | Snapshot contract round-trip and the no-write integration test (adapter-level import path) | REQ-SIM-001, NFR-DATA-001 | **Complete** |
