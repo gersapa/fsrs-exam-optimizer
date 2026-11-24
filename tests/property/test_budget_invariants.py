@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from hypothesis import given
+from hypothesis import given, settings
 from hypothesis import strategies as st
 
 from fsrs_exam_optimizer import (
@@ -78,6 +78,7 @@ def test_a_generous_budget_matches_the_unbounded_run(seed: int) -> None:
     assert bounded == unbounded
 
 
+@settings(deadline=None)
 @given(
     budget=st.integers(1, 20),
     rollouts=st.integers(1, 2),

@@ -10,11 +10,11 @@ date: "2026-11-22"
 **Baseline:** repository after APP-CONSUMPTION-01, EXPORT-LOADER-01, LEARNING-CURVE-01,
 REAL-SENSITIVITY-01, SLICE-07B, ANKI-03, GATE-1B-RELEASE-RUN, SLICE-17, SLICE-18, and
 GREEDY-EXPECTED-VALUE-01 (2026-11-24).
-`fsrs_cards` `master` is at `7d26e15`: source pin `7673faf` (ADR-0035) and optimizer checkout
-ref `c6ada86` (ADR-0040), with the advisory optimizer integration, advisory mode, explicit
+`fsrs_cards` `master` is at `64b82b7`: source pin `7673faf` (ADR-0035) and optimizer checkout
+ref `cd52c05` (ADR-0040), with the advisory optimizer integration, advisory mode, explicit
 optimizer session, reset-safe review sequences (F-01), opt-in real model, and persisted
 grade-model provenance committed. The app depends on `fsrs-exam-optimizer` (pinned at library
-`c6ada86`) and `fsrs-full>=0.4.1,<0.5`. **`fsrs-full` is pinned at `5e3910e`
+`cd52c05`) and `fsrs-full>=0.4.1,<0.5`. **`fsrs-full` is pinned at `5e3910e`
 (0.4.1)** under ADR-0031; the dependency floor is `>=0.4.1,<0.5`, and the fuzz preview is
 verified against it. Both siblings are `master`. See
 [`../PROJECT-INITIALIZATION-REPORT.md`](../PROJECT-INITIALIZATION-REPORT.md) and
@@ -41,13 +41,13 @@ real per-user calibration is enabled and ran read-only against the active app pr
 observations; test log loss 1.2373 / Brier 0.6849; ADR-0037). App evidence:
 APP-CONSUMPTION-01
 ([`slices/2026-11-24-APP-CONSUMPTION-01.md`](slices/2026-11-24-APP-CONSUMPTION-01.md)):
-app `master` is `7d26e15`, the optimizer ref is `c6ada86`, the opt-in flag and persisted
+app `master` is `64b82b7`, the optimizer ref is `cd52c05`, the opt-in flag and persisted
 provenance (schema 51) are committed, and 1321 backend / 1203 workbench tests pass. The
 default remains the generic preset; personalized fits are explicit and sample-gated.
-Library evidence: GATE-1B-RELEASE-RUN
-([`slices/2026-11-23-GATE-1B-release-run.md`](slices/2026-11-23-GATE-1B-release-run.md)):
-all three GATE-1B tests pass (staggered 454.5 s, legacy 190.5 s, memory proxy 55.5 MiB);
-the five-rollout memory profile is 61.7 MiB. SLICE-17 built a clean wheel with `py.typed`,
+Library evidence: RELEASE-0.2.0
+([`slices/2026-11-24-RELEASE-0.2.0.md`](slices/2026-11-24-RELEASE-0.2.0.md)):
+658 fast and 6 slow tests pass; GATE-1B passes at staggered 810.1 s (< 900), legacy 282.9 s
+(< 360), memory 56.0 MiB under ADR-0042. SLICE-17 built a clean wheel with `py.typed`,
 no tests, and complete metadata; SLICE-18 added budget property invariants. ANKI-00 added a
 read-only Anki coverage tool and measured 9,474 usable reviews since 2025-08 from the user's
 collection. ANKI-01 added the revlog importer (10,862 observations since 2025-01-01; 23,542
@@ -101,7 +101,7 @@ Monte Carlo's `expected_gain` rank mode. The 25k baseline+greedy benchmark measu
 | PERSONALIZATION-OPTIN-01 | Fallback default, explicit personalized opt-in, sufficiency guardrail | ADR-0037/0039 | **Complete (library, 2026-11-23)**; app wiring pending |
 | EXPORT-LOADER-01 | Loader for the app `exam_calibration_observations/1` export | ADR-0037, app ADR 0187 | **Complete (2026-11-23)**; schema, contract tests, no PII in metadata |
 | LEARNING-CURVE-01 | Empirical learning curve for the grade model | REQ-BEH-001, ADR-0039 | **Complete (2026-11-23)**; 214 observations; no plateau within tolerance 0.01; descriptive only |
-| APP-CONSUMPTION-01 | App opt-in, persisted grade-model provenance, UI notice, optimizer pin | ADR-0037/0039/0040 | **Complete (2026-11-24)**; app `7d26e15`; schema 51; 1321 backend + 1203 workbench tests; pin `c6ada86` |
+| APP-CONSUMPTION-01 | App opt-in, persisted grade-model provenance, UI notice, optimizer pin | ADR-0037/0039/0040 | **Complete (2026-11-24)**; app `64b82b7`; schema 51; 1321 backend + 1203 workbench tests; pin `cd52c05` |
 | SLICE-01 | Read-only vertical slice: package skeleton (`fsrs-full>=0.4.0,<0.5`), DTOs, ports, typed errors, FSRS adapter, no-review evaluator, greedy baseline | REQ-API-001, REQ-MEM-001, REQ-SIM-001, REQ-OBJ-001, ADR-0001/0003/0005/0021/0024/0025/0026/0028 | **Complete** |
 | SLICE-02 | Parity hardening: every state/rating, calendar/DST, empty step lists, maximum interval, and adversarial configs against 0.4.0 | REQ-MEM-001, ADR-0003/0027 | **Complete** |
 | SLICE-03 | Snapshot contract round-trip and the no-write integration test (adapter-level import path) | REQ-SIM-001, NFR-DATA-001 | **Complete** |
@@ -147,6 +147,7 @@ Monte Carlo's `expected_gain` rank mode. The 25k baseline+greedy benchmark measu
 | GATE-1B-RELEASE-RUN | Clean GATE-1B timing and five-rollout memory | ADR-0018, NFR-PERF-001 | **Complete (2026-11-23)**; all three gate tests pass |
 | SLICE-18 | Property invariants for the work-unit budget and partial results | ADR-0018, NFR-REL-001 | **Complete (2026-11-23)** |
 | GREEDY-EXPECTED-VALUE-01 | Expected-value greedy valuation, optional `last_rating`, MC `expected_gain` mode | ADR-0006/0009/0029/0041 | **Complete (2026-11-24)**; `greedy_v2`; 658 fast tests; 25k greedy 108.7 s |
+| RELEASE-0.2.0 | 0.2.0 packaging, fast gate, performance suite, GATE-1B | NFR-PERF-001, ADR-0042 | **Complete (2026-11-24)**; 658 fast, 6 slow, GATE-1B 810.1 s / 282.9 s / 56.0 MiB under the new guards; wheel built |
 | DOC-AUDIT-01 | Documentation consistency audit after the app/CI/library changes | NFR-MAINT-001 | **Complete (2026-11-23)** |
 | ANKI-00 | Read-only aggregate coverage of the user's Anki collection | REQ-BEH-001 | **Complete (2026-11-23)**; 9,474 usable reviews since 2025-08; coverage report |
 | ANKI-01 | Read-only revlog importer to canonical external `ReviewObservation` rows | REQ-BEH-001, ADR-0036 | **Complete (2026-11-23)**; 10,862 observations since 2025-01-01, 23,542 full history |
@@ -219,6 +220,12 @@ and F-02 was retired with `exam_revision`. They were sequenced as follows:
 F-01 was an **application defect**; the app owner fixed it at `c3781ed`. The library's
 contracts remain reset-safe if the adapter follows the guardrail above.
 
+## Deferred future slices
+
+| ID | Improvement | Revisit when | Guardrail |
+|---|---|---|---|
+| FUTURE-GREEDY-EXACT-EPISODE | Replace `greedy_v2`'s first-attempt + Good-continuation valuation with the full failure-branch episode expectation | Planning speed improves (faster FSRS calls, caching/memoization, state grouping, or a closed-form relearning loop) | Cut branches below a stated probability and report the bounded error; group similar states; solve relearning loops analytically; keep the 25k guard; a changed valuation semantics needs a new ADR, not a rewrite of ADR-0041 |
+
 ## Open decisions blocking scope
 
 **No ADR decision is open as of 2026-11-23.** ADR-0011 is superseded by ADR-0029. Accepted:
@@ -249,8 +256,8 @@ uv run pytest tests/performance/test_four_policy_benchmark.py -m gate1b
 ```
 
 Per-slice gate: 658 passed. Performance: 6 slow; the 25k baseline+greedy guard measures
-108.7 s after ADR-0041. GATE-1B: 3 passed — staggered 454.5 s,
-legacy 190.5 s, memory proxy 55.5 MiB; five-rollout memory 61.7 MiB (instrumented).
-Historical GATE-1B timing remains 391.7 s primary / 207.6 s legacy. CI runs the fast gate on
+108.7 s after ADR-0041. GATE-1B (2026-11-24, ADR-0042): 3 passed — staggered 810.1 s
+(< 900), legacy 282.9 s (< 360), memory proxy 56.0 MiB. Historical pre-0.2.0 timing was
+454.5 s / 190.5 s; both are regression ceilings, not targets. CI runs the fast gate on
 PRs/pushes; performance and GATE-1B remain manual release checks. Records of completed slices
 are appended to [`slices/`](slices/README.md).

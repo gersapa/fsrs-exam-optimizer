@@ -105,6 +105,7 @@ entry point.
 | [decisions/0038-app-optimizer-pin-c4eb449.md](decisions/0038-app-optimizer-pin-c4eb449.md) | App optimizer checkout ref moved to `c4eb449` |
 | [decisions/0039-personalization-opt-in.md](decisions/0039-personalization-opt-in.md) | Fallback default; explicit personalization opt-in and sufficiency guardrail |
 | [decisions/0040-app-consumption-pin-c6ada86.md](decisions/0040-app-consumption-pin-c6ada86.md) | App consumes the opt-in; persisted provenance; optimizer ref `c6ada86` |
+| [decisions/0042-gate1b-runtime-envelope.md](decisions/0042-gate1b-runtime-envelope.md) | GATE-1B runtime guards after expected-value greedy |
 | [decisions/0041-expected-value-greedy.md](decisions/0041-expected-value-greedy.md) | Expected-value greedy valuation; `last_rating`; MC `expected_gain` mode |
 | [decisions/_source-12_ADRS_AND_OPEN_DECISIONS.md](decisions/_source-12_ADRS_AND_OPEN_DECISIONS.md) | Provenance copy of the original ADR table (delete after acceptance) |
 
@@ -190,6 +191,7 @@ entry point.
 | [tasks/slices/2026-11-23-PERSONALIZATION-OPTIN-01.md](tasks/slices/2026-11-23-PERSONALIZATION-OPTIN-01.md) | Fallback default, explicit opt-in, and sufficiency guardrail; app wiring pending |
 | [tasks/slices/2026-11-23-EXPORT-LOADER-01.md](tasks/slices/2026-11-23-EXPORT-LOADER-01.md) | Loader for the app `exam_calibration_observations/1` export |
 | [tasks/slices/2026-11-23-LEARNING-CURVE-01.md](tasks/slices/2026-11-23-LEARNING-CURVE-01.md) | Growing-prefix learning curve and plateau check |
+| [tasks/slices/2026-11-24-RELEASE-0.2.0.md](tasks/slices/2026-11-24-RELEASE-0.2.0.md) | 0.2.0 packaging, fast/slow gates, and GATE-1B runtime envelope |
 | [tasks/slices/2026-11-24-APP-CONSUMPTION-01.md](tasks/slices/2026-11-24-APP-CONSUMPTION-01.md) | App opt-in, provenance migration, UI notice, pin `c6ada86` |
 | [tasks/slices/2026-11-24-GREEDY-EXPECTED-VALUE-01.md](tasks/slices/2026-11-24-GREEDY-EXPECTED-VALUE-01.md) | Expected-value greedy, optional `last_rating`, MC `expected_gain` |
 | [tasks/APP-CONSUMPTION-HANDOFF.md](tasks/APP-CONSUMPTION-HANDOFF.md) | App workstream handoff for real model consumption and opt-in |
