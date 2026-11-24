@@ -69,6 +69,12 @@ optimized underperforms regular FSRS; fallback model is explicitly labelled; lea
 without an ordinary RSD estimate are handled. Never assert that Monte Carlo must outperform the
 simpler policies.
 
+Expected-value greedy (ADR-0041) adds: fixed-GOOD equivalence with the deterministic Good plan;
+fixed-AGAIN pessimism and charged follow-ups; a constructed Good-vs-expected ranking reversal;
+`expected_attempts` reported separately from the reserved `planned_attempts`; the missing
+`last_rating` warning and row-0 fallback; and grade-model identity in run IDs and quality. The
+25k timing guard must be measured, not raised silently.
+
 Report: policy recalls; all five differences with denominators; Monte Carlo standard error /
 CI; realized attempts/time distributions; completed/new/relearning attempts by day; coverage;
 solver runtime/memory; model risk warnings. A non-significant difference or worse MC outcome is

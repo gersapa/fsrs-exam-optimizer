@@ -36,6 +36,7 @@ only as provenance.
 | [ADR-0038](0038-app-optimizer-pin-c4eb449.md) | App optimizer checkout ref moved to `c4eb449`; the source pin `7673faf` is unchanged | Accepted (2026-11-23) | SLICE-07B, ANKI-03, and run-ID provenance are available to app CI |
 | [ADR-0039](0039-personalization-opt-in.md) | Generic preset is the default; real per-user model requires explicit opt-in and a sufficiency disclosure | Accepted (2026-11-23) | New collections must not be silently personalized |
 | [ADR-0040](0040-app-consumption-pin-c6ada86.md) | App consumes the opt-in and persists model provenance; optimizer ref `c6ada86` | Accepted (2026-11-24) | App master `9162b87`; default remains the generic preset |
+| [ADR-0041](0041-expected-value-greedy.md) | Greedy ranks by expected gain per expected attempt over the grade model; `last_rating`; MC `expected_gain` mode | Accepted (2026-11-24) | Engine `greedy_v2`; `SCHEMA_VERSION` stays 0.1.0; first-attempt grading only |
 
 ## Open decisions to resolve before freezing API v1
 

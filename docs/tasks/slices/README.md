@@ -58,6 +58,7 @@ Slice NN — <name>
 | [2026-11-23-EXPORT-LOADER-01.md](2026-11-23-EXPORT-LOADER-01.md) | Complete — app `exam_calibration_observations/1` loader, schema, and contract tests |
 | [2026-11-23-LEARNING-CURVE-01.md](2026-11-23-LEARNING-CURVE-01.md) | Complete — growing-prefix held-out log-loss/Brier vs empirical prior; 214 observations, no plateau yet |
 | [2026-11-24-APP-CONSUMPTION-01.md](2026-11-24-APP-CONSUMPTION-01.md) | Complete — app opt-in/provenance, schema 51, 1321 backend + 1203 workbench tests, pin `c6ada86` |
+| [2026-11-24-GREEDY-EXPECTED-VALUE-01.md](2026-11-24-GREEDY-EXPECTED-VALUE-01.md) | Complete — expected-value `greedy_v2`, optional `last_rating`, MC `expected_gain`; 658 fast tests, 25k greedy 108.7 s |
 | [2026-11-23-SLICE-09-orchestration.md](2026-11-23-SLICE-09-orchestration.md) | Complete — scenario comparison, frontier, allocation refusal |
 | [2026-11-23-SLICE-10-rolling-replan.md](2026-11-23-SLICE-10-rolling-replan.md) | Complete — future-only rolling replanning with a progress ledger |
 | [2026-11-23-SLICE-10A-ledger-roundtrip.md](2026-11-23-SLICE-10A-ledger-roundtrip.md) | Complete — versioned ledger JSON round-trip |

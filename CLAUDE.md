@@ -43,19 +43,17 @@ Carlo rolling-horizon policy optimizer**; it supplies Policy D.
   labelled external, and real per-user calibration, scenario comparison, an evaluated workload
   frontier, future-only rolling replanning, versioned ledger persistence, fourteen JSON
   Schemas, a full `ExamScenario` round-trip, compute profiles, and a clean wheel/sdist with
-  `py.typed` exist; new-card allocation is typed unsupported. **656
+  `py.typed` exist; new-card allocation is typed unsupported. **658
   per-slice/property/statistical tests and 6 performance tests pass**; F-11 is closed; the
   F-10 ordering/reset-episode guardrail and the ADR-0012 fuzz preview are enforced; ruff and
   mypy are clean. ADR-0018's work-unit budget and optional time guard are implemented with
-  partial-result labels. CI runs the fast gate; performance and GATE-1B remain explicit
-  release checks. Real per-user calibration is enabled under ADR-0037: 195 reset-safe
-  observations across 43 cards, test log loss 1.2373 / Brier 0.6849, labelled
+  partial-result labels. ADR-0041 replaced the greedy Good proxy with expected-value `greedy_v2`; the 25k baseline+greedy guard measures 108.7 s.
+  Real per-user calibration is enabled under ADR-0037: 195 reset-safe observations across 43 cards, test log loss 1.2373 / Brier 0.6849, labelled
   `personalized_calibration` with a single-user/sample-size warning; a labelled fallback-vs-
   fitted pilot sensitivity check exists (not a superiority claim). The same-user Anki corpus
   yields a labelled external calibration only (never personalized, no FSRS fitting), and
   ANKI-03's duration model is exploratory with no time admission. There is no live app mode
-  (advisory mode, the explicit optimizer session, and the opt-in real model are committed
-  app-side; SLICE-11 is not started). **No ADR decision remains open.** See
+  (advisory/session/opt-in committed app-side; SLICE-11 not started). **No ADR decision remains open.** See
   [`docs/tasks/slices/`](docs/tasks/slices/README.md).
 - **SLICE-00 interface verification is complete and re-verified (SLICE-00R, 2026-11-22)** at
   the historical pins `fsrs_cards@37ba588` and `fsrs-full@70d897e` (0.4.0); the engine was
@@ -99,8 +97,9 @@ Full text, rationale, and links: [`docs/architecture/00_INVARIANTS.md`](docs/arc
 
 ## Public capabilities
 
-`optimize_schedule` supports greedy and bounded `monte_carlo`; `no_extra_reviews` is the
-`NO_REVIEWS` evaluator. `compare_policies`, `compare_scenarios`, `find_minimum_workload`, and
+`optimize_schedule` supports expected-value greedy and bounded `monte_carlo`, both consuming
+the grade model (ADR-0041); `no_extra_reviews` is the `NO_REVIEWS` evaluator.
+`compare_policies`, `compare_scenarios`, `find_minimum_workload`, and
 `rolling_replan` are implemented; `optimize_new_card_allocation` is typed unsupported.
 `compare_policies_fuzz_preview` is the labelled ADR-0012 sensitivity path; the primary
 comparison stays unfuzzed. `BATCH_COMPUTE_PROFILE` and `INTERACTIVE_COMPUTE_PROFILE` publish

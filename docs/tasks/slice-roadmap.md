@@ -8,8 +8,8 @@ date: "2026-11-22"
 # Slice roadmap
 
 **Baseline:** repository after APP-CONSUMPTION-01, EXPORT-LOADER-01, LEARNING-CURVE-01,
-REAL-SENSITIVITY-01, SLICE-07B, ANKI-03, GATE-1B-RELEASE-RUN, SLICE-17, and SLICE-18
-(2026-11-24).
+REAL-SENSITIVITY-01, SLICE-07B, ANKI-03, GATE-1B-RELEASE-RUN, SLICE-17, SLICE-18, and
+GREEDY-EXPECTED-VALUE-01 (2026-11-24).
 `fsrs_cards` `master` is at `7d26e15`: source pin `7673faf` (ADR-0035) and optimizer checkout
 ref `c6ada86` (ADR-0040), with the advisory optimizer integration, advisory mode, explicit
 optimizer session, reset-safe review sequences (F-01), opt-in real model, and persisted
@@ -67,7 +67,10 @@ generic preset the explicit default (`CalibrationLabel.FALLBACK`) and adds
 `small_sample_opt_in` warning; app wiring is pending (ADR-0039). EXPORT-LOADER-01 parses the
 app's `exam_calibration_observations/1` artifact, and LEARNING-CURVE-01 shows no plateau yet
 on 214 observations (log loss 0.9213 → 1.1115 across prefixes; descriptive only).
-656 non-performance tests pass.
+GREEDY-EXPECTED-VALUE-01 (ADR-0041) replaces the deterministic-Good greedy valuation with
+expected gain per expected attempt (`greedy_v2`), adds the optional `last_rating`, and adds
+Monte Carlo's `expected_gain` rank mode. The 25k baseline+greedy benchmark measures 108.7 s.
+658 non-performance tests pass.
 
 ## Milestones
 
@@ -143,6 +146,7 @@ on 214 observations (log loss 0.9213 → 1.1115 across prefixes; descriptive onl
 | SLICE-17 | Release packaging: build, wheel contents, metadata, changelog | NFR-MAINT-001 | **Complete (2026-11-23)**; no license declared yet |
 | GATE-1B-RELEASE-RUN | Clean GATE-1B timing and five-rollout memory | ADR-0018, NFR-PERF-001 | **Complete (2026-11-23)**; all three gate tests pass |
 | SLICE-18 | Property invariants for the work-unit budget and partial results | ADR-0018, NFR-REL-001 | **Complete (2026-11-23)** |
+| GREEDY-EXPECTED-VALUE-01 | Expected-value greedy valuation, optional `last_rating`, MC `expected_gain` mode | ADR-0006/0009/0029/0041 | **Complete (2026-11-24)**; `greedy_v2`; 658 fast tests; 25k greedy 108.7 s |
 | DOC-AUDIT-01 | Documentation consistency audit after the app/CI/library changes | NFR-MAINT-001 | **Complete (2026-11-23)** |
 | ANKI-00 | Read-only aggregate coverage of the user's Anki collection | REQ-BEH-001 | **Complete (2026-11-23)**; 9,474 usable reviews since 2025-08; coverage report |
 | ANKI-01 | Read-only revlog importer to canonical external `ReviewObservation` rows | REQ-BEH-001, ADR-0036 | **Complete (2026-11-23)**; 10,862 observations since 2025-01-01, 23,542 full history |
@@ -244,7 +248,8 @@ uv run pytest tests/performance -m slow
 uv run pytest tests/performance/test_four_policy_benchmark.py -m gate1b
 ```
 
-Per-slice gate: 656 passed. Performance: 6 slow. GATE-1B: 3 passed — staggered 454.5 s,
+Per-slice gate: 658 passed. Performance: 6 slow; the 25k baseline+greedy guard measures
+108.7 s after ADR-0041. GATE-1B: 3 passed — staggered 454.5 s,
 legacy 190.5 s, memory proxy 55.5 MiB; five-rollout memory 61.7 MiB (instrumented).
 Historical GATE-1B timing remains 391.7 s primary / 207.6 s legacy. CI runs the fast gate on
 PRs/pushes; performance and GATE-1B remain manual release checks. Records of completed slices

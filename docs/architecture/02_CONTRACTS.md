@@ -46,7 +46,7 @@
 - Optional `candidate_new_cards` in a separate pool with known eligibility and costs (do not treat unseen material as pre-learned).
 
 ### `CardMemoryState`
-`card_id` (stable opaque ID), `deck_id`, tags/scope metadata, `preset_id`, `state` enum `{NEW, LEARNING, REVIEW, RELEARNING}`, `step`, `stability`, `difficulty`, `due_at`, `last_review_at`, `created_at`, `reps`, `lapses`, override/retention source, suspended/buried/deleted flags (or pre-filtered), optional priority `weight`. Define null S/D for NEW; store timestamps as offset-aware UTC strings; do not invent RSD for new cards. `deck_id` and `tags` come from the application's `browser_cards` projection; `step` is `0` for NEW. A separate `user_priority` field may carry the app's 1–5 priority, but it is scope metadata — never the objective weight.
+`card_id` (stable opaque ID), `deck_id`, tags/scope metadata, `preset_id`, `state` enum `{NEW, LEARNING, REVIEW, RELEARNING}`, `step`, `stability`, `difficulty`, `due_at`, `last_review_at`, optional `last_rating`, `created_at`, `reps`, `lapses`, override/retention source, suspended/buried/deleted flags (or pre-filtered), optional priority `weight`. Define null S/D for NEW; store timestamps as offset-aware UTC strings; do not invent RSD for new cards. `last_rating` is the previous submitted rating, used by the grade model for LEARNING/RELEARNING plan-time rows; it is omitted when unknown and forbidden on NEW. `deck_id` and `tags` come from the application's `browser_cards` projection; `step` is `0` for NEW. A separate `user_priority` field may carry the app's 1–5 priority, but it is scope metadata — never the objective weight.
 
 ### `PresetConfig`
 `preset_id`, `version`, `parameters: float[21]`, `parameter_hash`, `learning_steps_seconds`, `relearning_steps_seconds`, `desired_retention`, `max_interval_days`, `enable_fuzzing: bool`, `new_per_day`, `reviews_per_day`, possible card/deck/group retention overrides. Validate each card's `preset_id` resolves. Historical logs can include hash even where full old weights unavailable. `parameter_hash` is computed from the weights (sha256 prefix), not stored on the preset row.
@@ -212,6 +212,9 @@ not service-level objectives.
   `ignore_missing_imports`.
 - The `ScheduleOptimizer` interface cannot expose app database paths, card object ORM types, or HTTP request details.
 - Additive output extensions only in minor versions; changed objective/attempt semantics is a breaking major version.
+- The greedy engine emits `estimate_kind="expected_gain_proxy"` and `engine_id="greedy_v2"`;
+  the schema keeps `deterministic_good_proxy` for historical payloads. The optional
+  `last_rating` card field is additive; `SCHEMA_VERSION` stays `0.1.0` (ADR-0041).
 - Policy identifiers and their semantics are contract, not implementation detail. New policy
   names require an ADR; aliases must not change meaning. `E_D − E_B` remains the primary
   comparison.

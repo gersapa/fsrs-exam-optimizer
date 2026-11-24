@@ -62,6 +62,10 @@ current `to_dict()` output and validated against the schemas in
   (`additionalProperties: true`); removing or retyping a field requires a new schema version and
   a contract note.
 - Changed attempt/objective semantics are still a breaking major change.
+- **ADR-0041:** the optional card `last_rating` and the `expected_gain_proxy` estimate kind are
+  additive; `SCHEMA_VERSION` stays `0.1.0`. `deterministic_good_proxy` remains an accepted
+  `estimate_kind` value so historical payloads still validate. New greedy results use
+  `engine_id="greedy_v2"` and report expected attempts in diagnostics.
 - Every example must validate against its schema; run
   `uv run pytest tests/contract/test_json_schemas.py`.
 
