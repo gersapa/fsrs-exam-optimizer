@@ -2,7 +2,7 @@
   "last_truth_pass": "2026-11-24",
   "next_scheduled": "2026-12-24",
   "library": {
-    "version": "0.2.0"
+    "version": "0.3.0"
   },
   "app": {
     "master": "8975378",

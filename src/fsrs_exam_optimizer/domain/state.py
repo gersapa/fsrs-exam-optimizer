@@ -11,6 +11,10 @@ def card_after(
     card: CardMemoryState,
     at: datetime,
     transition: Transition,
+    *,
+    lapses: int | None = None,
+    suspended: bool = False,
+    buried: bool = False,
 ) -> CardMemoryState:
     """The card state immediately after one simulated rating."""
     return CardMemoryState(
@@ -27,8 +31,10 @@ def card_after(
         last_review_at=at,
         last_rating=transition.rating,
         reps=card.reps + 1,
-        lapses=card.lapses,
+        lapses=card.lapses if lapses is None else lapses,
         retention_override=card.retention_override,
         weight=card.weight,
         user_priority=card.user_priority,
+        suspended=suspended,
+        buried=buried,
     )

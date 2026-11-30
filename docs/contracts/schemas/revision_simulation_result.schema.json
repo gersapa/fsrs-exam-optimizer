@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fsrs-exam-optimizer/contracts/revision_simulation_result-0.1.0.schema.json",
+  "title": "RevisionSimulationResult",
+  "description": "Canonical JSON object emitted by RevisionSimulationResult.to_dict() at schema 0.1.0. Forecasts are simulated, not measured; additive fields are allowed.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "schema_version",
+    "run_id",
+    "scenario_id",
+    "snapshot_fingerprint",
+    "source_fingerprint",
+    "engine_id",
+    "engine_version",
+    "memory_model_id",
+    "memory_model_version",
+    "grade_model_id",
+    "grade_model_version",
+    "seed",
+    "study_days",
+    "strategies",
+    "plan",
+    "reverse",
+    "starting_recall",
+    "no_study_projection",
+    "card_comparison",
+    "warnings"
+  ],
+  "properties": {
+    "schema_version": {"type": "string", "const": "0.1.0"},
+    "run_id": {"type": "string", "minLength": 1},
+    "scenario_id": {"type": "string", "minLength": 1},
+    "snapshot_fingerprint": {"type": "string", "minLength": 1},
+    "source_fingerprint": {"type": "string"},
+    "engine_id": {"type": "string", "const": "revision_planner"},
+    "engine_version": {"type": "string", "minLength": 1},
+    "memory_model_id": {"type": "string", "minLength": 1},
+    "memory_model_version": {"type": "string", "minLength": 1},
+    "grade_model_id": {"type": "string", "minLength": 1},
+    "grade_model_version": {"type": "string", "minLength": 1},
+    "seed": {"type": "integer", "minimum": 0},
+    "study_days": {"type": "array", "items": {"type": "string"}},
+    "strategies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["policy", "alternative"],
+        "properties": {
+          "policy": {"enum": ["NO_REVIEWS", "REGULAR_FSRS", "FSRS_PLUS_OPTIMIZED", "FULLY_OPTIMIZED"]},
+          "alternative": {"type": "object"}
+        }
+      }
+    },
+    "plan": {"type": ["object", "null"]},
+    "reverse": {"type": ["object", "null"]},
+    "starting_recall": {"type": "object"},
+    "no_study_projection": {"type": "object"},
+    "card_comparison": {"type": ["object", "null"]},
+    "warnings": {"type": "array", "items": {"type": "string"}}
+  }
+}

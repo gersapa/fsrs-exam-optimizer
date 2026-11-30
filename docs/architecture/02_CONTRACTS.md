@@ -169,6 +169,34 @@ All policies share the same snapshot, presets, eligible set, exam instant, calen
 grade model, and terminal-recall rule; paired/common random numbers are used where events
 align. A negative difference is a valid result.
 
+## Revision simulator result (`revision_simulation/0.1.0`, ADR-0044)
+
+Synthetic inputs, not application data:
+
+- `RevisionRequest` — `ExamScenario`, `SyntheticRevisionCollection` (exactly three
+  `RevisionTierSpec` values plus a `PresetConfig`), `RevisionOptions`, the `PolicyId`
+  strategies to compare, an optional `RevisionSearchRequest`, an optional `recall_at`, and
+  `card_sample_per_tier`.
+- `RevisionSimulationResult` — flat provenance (`run_id`, `scenario_id`,
+  `snapshot_fingerprint`, `source_fingerprint`, `engine_id="revision_planner"`,
+  `engine_version`, memory- and grade-model identifiers, `seed`), the evaluated strategies,
+  the optional `RevisionPlan`, the optional `RevisionSearchOutcome`, the starting-recall and
+  no-study projections, the optional card comparison, and standing warnings.
+- Forecast DTOs — `RevisionForecast` per absence pattern, `RevisionTierForecast` per tier with
+  `existing`/`new` `RevisionCohortForecast` values, optional `new_requirement` and
+  `coverage_requirement`, and `RevisionAlternative` wrapping a `RevisionPolicy`.
+- Search DTOs — `RevisionSearchPoint` (with `passed`, `expected_attempts_per_day`,
+  `expected_new_starts`), `RevisionReverseSearch`, `RevisionCatchUpWorkload`,
+  `RevisionSearchOutcome`.
+- Card DTOs — `RevisionCardComparisonResult`, `RevisionCardSnapshot`,
+  `RevisionCardStrategyTrace`, `RevisionCardTimeline`, `RevisionTimelineAttempt`.
+
+Schemas: [`../contracts/schemas/revision_simulation_request.schema.json`](../contracts/schemas/revision_simulation_request.schema.json)
+and [`../contracts/schemas/revision_simulation_result.schema.json`](../contracts/schemas/revision_simulation_result.schema.json),
+with examples beside them. Floors, importance weights, and deck factors live on the tier specs;
+`RevisionOptions` carries only mode, absence model, rollouts, seed, new-card controls,
+relearning reassessment, and timing search.
+
 ## Validations and typed errors
 - `InvalidScenario`: exam in past relative to start; conflicting date restrictions; negative/NaN capacity; empty allowed calendar when target positive; bad timezone.
 - `InvalidMemorySnapshot`: duplicate IDs, missing preset, inconsistent steps/S/D state, non-monotonic timestamps, invalid weights.

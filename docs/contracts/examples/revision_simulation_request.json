@@ -1,0 +1,175 @@
+{
+  "schema_version": "0.1.0",
+  "scenario": {
+    "schema_version": "0.1.0",
+    "scenario_id": "revision-example",
+    "exam_at": "2027-03-05T04:00:00+00:00",
+    "plan_start_at": "2027-03-01T04:00:00+00:00",
+    "time_zone": "UTC",
+    "day_start_hour": 4,
+    "allowed_study_dates": null,
+    "blackout_dates": [],
+    "daily_attempt_cap": 10,
+    "daily_attempt_caps": null,
+    "total_attempt_cap": null,
+    "daily_time_cap_seconds": null,
+    "total_time_cap_seconds": null,
+    "scope": {
+      "include_decks": [],
+      "include_tags": [],
+      "include_card_ids": [],
+      "exclude_decks": [],
+      "exclude_tags": [],
+      "exclude_card_ids": [],
+      "exclude_suspended": true,
+      "exclude_buried": true
+    },
+    "new_card_policy": {
+      "mode": "none",
+      "maximum_per_day": 0,
+      "candidate_pool_ref": null
+    },
+    "objective": {
+      "type": "maximize_expected_recall",
+      "default_card_weight": 1.0
+    },
+    "baseline": "no_extra_reviews",
+    "replanning": {
+      "mode": "static",
+      "trigger": "after_actual_review"
+    },
+    "optimizer": {
+      "seed": null,
+      "search_rollouts": 1,
+      "evaluation_rollouts": 3,
+      "search_seed": null,
+      "evaluation_seed": null,
+      "work_unit_budget": null,
+      "deadline_seconds": null
+    },
+    "seed": null
+  },
+  "collection": {
+    "tiers": [
+      {
+        "studied": 4,
+        "unseen": 0,
+        "stability_days": 120.0,
+        "difficulty": 5.0,
+        "importance_weight": 1.0,
+        "recall_target": 0.95,
+        "new_recall_goal": 0.0,
+        "coverage_goal": 0.0,
+        "allow_extra_new": false
+      },
+      {
+        "studied": 4,
+        "unseen": 0,
+        "stability_days": 120.0,
+        "difficulty": 5.0,
+        "importance_weight": 1.0,
+        "recall_target": 0.85,
+        "new_recall_goal": 0.0,
+        "coverage_goal": 0.0,
+        "allow_extra_new": false
+      },
+      {
+        "studied": 4,
+        "unseen": 0,
+        "stability_days": 120.0,
+        "difficulty": 5.0,
+        "importance_weight": 1.0,
+        "recall_target": null,
+        "new_recall_goal": 0.0,
+        "coverage_goal": 0.0,
+        "allow_extra_new": false
+      }
+    ],
+    "preset": {
+      "preset_id": "00000000-0000-0000-0000-00000000005a",
+      "parameters": [
+        0.212,
+        1.2931,
+        2.3065,
+        8.2956,
+        6.4133,
+        0.8334,
+        3.0194,
+        0.001,
+        1.8722,
+        0.1666,
+        0.796,
+        1.4835,
+        0.0614,
+        0.2629,
+        1.6483,
+        0.6014,
+        1.8729,
+        0.5425,
+        0.0912,
+        0.0658,
+        0.1542
+      ],
+      "desired_retention": 0.9,
+      "learning_steps_seconds": [
+        60,
+        600
+      ],
+      "relearning_steps_seconds": [
+        600
+      ],
+      "maximum_interval_days": 36500,
+      "enable_fuzzing": false,
+      "version": 0
+    },
+    "subject_id": "00000000-0000-0000-0000-00000000005b",
+    "deck_ids": [
+      "00000000-0000-0000-0000-0000000000c8",
+      "00000000-0000-0000-0000-0000000000c9"
+    ],
+    "deck_weights": [
+      5.0,
+      5.0
+    ]
+  },
+  "options": {
+    "mode": "protect_ab_maximize_c",
+    "missed_fraction": 0.0,
+    "missed_days": null,
+    "pattern": "both",
+    "minimum_joint_success": 1.0,
+    "attempt_seconds": 12,
+    "search_rollouts": 1,
+    "validation_rollouts": 1,
+    "seed": 194,
+    "additional_new_tiers": [],
+    "regular_new_per_day": 0,
+    "new_minimum_recalls": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "coverage_minimum_recalls": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "maximize_new_starts": false,
+    "allowed_new_tiers": null,
+    "fixed_protection_quota": null,
+    "reassess_vital_relearning": false,
+    "vital_relearning_after": 3,
+    "reassess_high_yield_relearning": false,
+    "high_yield_relearning_after": 1,
+    "timing_search": "soo"
+  },
+  "strategies": [
+    "NO_REVIEWS",
+    "REGULAR_FSRS",
+    "FSRS_PLUS_OPTIMIZED",
+    "FULLY_OPTIMIZED"
+  ],
+  "reverse": null,
+  "recall_at": null,
+  "card_sample_per_tier": 1
+}

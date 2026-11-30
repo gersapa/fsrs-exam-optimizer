@@ -21,6 +21,7 @@ entry point.
 11. [`architecture/09_INTEGRATION_AND_OPERATIONS.md`](architecture/09_INTEGRATION_AND_OPERATIONS.md) — integration.
 12. [`architecture/10_IMPLEMENTATION_PLAN.md`](architecture/10_IMPLEMENTATION_PLAN.md) — phases.
 13. [`architecture/11_DEPENDENCY_MAP.md`](architecture/11_DEPENDENCY_MAP.md) — dependency topology and version policy.
+13a. [`architecture/12_REVISION_PLANNER.md`](architecture/12_REVISION_PLANNER.md) — revision planner engine, determinism, envelope.
 14. [`decisions/README.md`](decisions/README.md) — decisions and open questions.
 15. [`tasks/slice-roadmap.md`](tasks/slice-roadmap.md) — current work.
 
@@ -57,6 +58,7 @@ entry point.
 | [architecture/09_INTEGRATION_AND_OPERATIONS.md](architecture/09_INTEGRATION_AND_OPERATIONS.md) | Integration, persistence ownership, safety |
 | [architecture/10_IMPLEMENTATION_PLAN.md](architecture/10_IMPLEMENTATION_PLAN.md) | Phased deliverables and definition of done |
 | [architecture/11_DEPENDENCY_MAP.md](architecture/11_DEPENDENCY_MAP.md) | Canonical dependency topology, version policy, import rules |
+| [architecture/12_REVISION_PLANNER.md](architecture/12_REVISION_PLANNER.md) | Revision planner: contracts, semantics, determinism, performance |
 | [architecture/diagrams/system_architecture.mmd](architecture/diagrams/system_architecture.mmd) | Editable system diagram |
 | [architecture/diagrams/rolling_horizon_sequence.mmd](architecture/diagrams/rolling_horizon_sequence.mmd) | Editable replanning sequence |
 | [architecture/diagrams/inverse_workload.mmd](architecture/diagrams/inverse_workload.mmd) | Editable inverse-workload diagram |
@@ -108,6 +110,9 @@ entry point.
 | [decisions/0040-app-consumption-pin-c6ada86.md](decisions/0040-app-consumption-pin-c6ada86.md) | App consumes the opt-in; persisted provenance; optimizer ref `c6ada86` |
 | [decisions/0042-gate1b-runtime-envelope.md](decisions/0042-gate1b-runtime-envelope.md) | GATE-1B runtime guards after expected-value greedy |
 | [decisions/0043-license-choice.md](decisions/0043-license-choice.md) | Open license choice before distribution |
+| [decisions/0044-revision-planning-engine.md](decisions/0044-revision-planning-engine.md) | Revision planning engine and composite entry |
+| [decisions/0045-synthetic-revision-inputs.md](decisions/0045-synthetic-revision-inputs.md) | Synthetic revision inputs |
+| [decisions/0046-revision-simulator-page-handoff.md](decisions/0046-revision-simulator-page-handoff.md) | Revision Simulator supersedes the Exam Planner |
 | [decisions/0041-expected-value-greedy.md](decisions/0041-expected-value-greedy.md) | Expected-value greedy valuation; `last_rating`; MC `expected_gain` mode |
 | [decisions/_source-12_ADRS_AND_OPEN_DECISIONS.md](decisions/_source-12_ADRS_AND_OPEN_DECISIONS.md) | Provenance copy of the original ADR table (delete after acceptance) |
 
@@ -121,7 +126,9 @@ entry point.
 | [tasks/handoff.md](tasks/handoff.md) | First coding-agent task (SLICE-00) |
 | [tasks/transition-plan.md](tasks/transition-plan.md) | Phased transition from `exam_revision`, gates, rollback |
 | [tasks/fsrs-full-fuzz-draw-request.md](tasks/fsrs-full-fuzz-draw-request.md) | Sibling request: expose a seedable fuzz draw for ADR-0012 |
+| [tasks/REVISION-SIMULATOR-HANDOFF.md](tasks/REVISION-SIMULATOR-HANDOFF.md) | App workstream: Revision Simulator page and Exam Planner removal |
 | [tasks/slices/README.md](tasks/slices/README.md) | Append-only slice-record template and log |
+| [tasks/slices/2026-11-29-REV-01-revision-engine.md](tasks/slices/2026-11-29-REV-01-revision-engine.md) | REV-01..08 revision engine evidence |
 | [tasks/slices/2026-11-22-SLICE-00-verification.md](tasks/slices/2026-11-22-SLICE-00-verification.md) | Phase 0 verification evidence and first-slice plan |
 | [tasks/slices/2026-11-22-SLICE-00R-reverification.md](tasks/slices/2026-11-22-SLICE-00R-reverification.md) | Re-verification at `fsrs-full` 0.4.0 |
 | [tasks/slices/2026-11-22-TRANSITION-P0-gate0.md](tasks/slices/2026-11-22-TRANSITION-P0-gate0.md) | Transition Phase 0 / Gate 0 decisions |

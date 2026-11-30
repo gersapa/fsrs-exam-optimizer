@@ -100,7 +100,7 @@ def test_invalid_configs_are_rejected_by_both(
 
 def test_out_of_bounds_weights_pass_construction_but_fail_validation() -> None:
     parameters = (0.0,) + DEFAULT_FSRS6_PARAMETERS[1:]  # w[0] must be >= 0.001
-    preset = PresetConfig(preset_id=PRESET_ID, parameters=parameters)
+    preset = PresetConfig(preset_id=PRESET_ID, desired_retention=0.9, parameters=parameters)
     config = scheduler_config(preset)
     assert config.parameters == parameters
     with pytest.raises(FsrsCoreError):

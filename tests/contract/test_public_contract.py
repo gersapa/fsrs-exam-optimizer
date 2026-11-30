@@ -46,7 +46,7 @@ def _snapshot() -> MemorySnapshot:
 
 
 def test_package_version_and_schema_version() -> None:
-    assert optimizer.__version__ == "0.2.0"
+    assert optimizer.__version__ == "0.3.0"
     assert optimizer.SCHEMA_VERSION == "0.1.0"
 
 

@@ -6,6 +6,7 @@ from datetime import UTC, date, datetime, timedelta
 
 from fsrs_exam_optimizer.adapters.fsrs import FsrsCalendar
 from fsrs_exam_optimizer.contracts import ExamScenario
+from fsrs_exam_optimizer.contracts.models import NewCardPolicy
 from fsrs_exam_optimizer.domain import effective_study_days, review_instant
 
 PLAN_START = datetime(2026, 10, 30, 12, 0, tzinfo=UTC)
@@ -23,6 +24,7 @@ def _scenario(**overrides: object) -> ExamScenario:
         "blackout_dates": (),
     }
     values.update(overrides)
+    values.setdefault("new_card_policy", NewCardPolicy("none", 0))
     return ExamScenario(**values)  # type: ignore[arg-type]
 
 

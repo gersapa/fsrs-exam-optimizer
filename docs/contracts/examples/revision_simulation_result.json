@@ -1,0 +1,1147 @@
+{
+  "schema_version": "0.1.0",
+  "run_id": "revision-d2c92d37ec1c2fff",
+  "scenario_id": "revision-example",
+  "snapshot_fingerprint": "2d0161a5ba9414f6a93b5567dd628dd82d61d27b75fd9cb92eebec1c99b92a4c",
+  "source_fingerprint": "7a2b076d7d5c2055834019d307fae2d8e431751a80168e114a79b4277fa55ee5",
+  "engine_id": "revision_planner",
+  "engine_version": "0.3.0",
+  "memory_model_id": "fsrs_core",
+  "memory_model_version": "0.4.1",
+  "grade_model_id": "fsrs_profile_defaults",
+  "grade_model_version": "fsrs-6.6.2 defaults via fsrs-full 0.4.1",
+  "seed": 194,
+  "study_days": [
+    "2027-03-01",
+    "2027-03-02",
+    "2027-03-03",
+    "2027-03-04"
+  ],
+  "strategies": [
+    {
+      "policy": "NO_REVIEWS",
+      "alternative": {
+        "policy": {
+          "protection_start": 1,
+          "reserve_fraction": 1.0,
+          "workload_fraction": 1.0,
+          "b_protection_start": null
+        },
+        "forecasts": [
+          {
+            "pattern": "full",
+            "extra_misses": 0,
+            "rollouts": 1,
+            "recalls": [
+              3.735096205599682,
+              3.751940004609206,
+              3.7184870504277345
+            ],
+            "attempts": 0,
+            "joint_success": 0,
+            "shortfalls": [
+              0.06490379440031768,
+              0.0,
+              0.0
+            ],
+            "tiers": [
+              {
+                "existing": {
+                  "cards": 4,
+                  "expected_recalls": 3.735096205599682,
+                  "target_cards": 3.8,
+                  "shortfall_cards": 0.06490379440031768,
+                  "success_fraction": 0,
+                  "status": "shortfall"
+                },
+                "new": {
+                  "cards": 0,
+                  "expected_recalls": 0,
+                  "target_cards": null,
+                  "shortfall_cards": null,
+                  "success_fraction": null,
+                  "status": "no_new_cards_started"
+                },
+                "untouched_cards": 0,
+                "eligible_cards": 4,
+                "existing_protected": true,
+                "new_requirement": null,
+                "coverage_requirement": null
+              },
+              {
+                "existing": {
+                  "cards": 4,
+                  "expected_recalls": 3.751940004609206,
+                  "target_cards": 3.4,
+                  "shortfall_cards": 0.0,
+                  "success_fraction": 1,
+                  "status": "met"
+                },
+                "new": {
+                  "cards": 0,
+                  "expected_recalls": 0,
+                  "target_cards": null,
+                  "shortfall_cards": null,
+                  "success_fraction": null,
+                  "status": "no_new_cards_started"
+                },
+                "untouched_cards": 0,
+                "eligible_cards": 4,
+                "existing_protected": true,
+                "new_requirement": null,
+                "coverage_requirement": null
+              },
+              {
+                "existing": {
+                  "cards": 4,
+                  "expected_recalls": 3.7184870504277345,
+                  "target_cards": null,
+                  "shortfall_cards": null,
+                  "success_fraction": null,
+                  "status": "no_target"
+                },
+                "new": {
+                  "cards": 0,
+                  "expected_recalls": 0,
+                  "target_cards": null,
+                  "shortfall_cards": null,
+                  "success_fraction": null,
+                  "status": "no_new_cards_started"
+                },
+                "untouched_cards": 0,
+                "eligible_cards": 4,
+                "existing_protected": false,
+                "new_requirement": null,
+                "coverage_requirement": null
+              }
+            ],
+            "weighted_recalls": [
+              3.735096205599682,
+              3.751940004609206,
+              3.7184870504277345
+            ],
+            "weighted_new_recalls": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rollout_recalls": [
+              [
+                3.735096205599682,
+                3.751940004609206,
+                3.7184870504277345
+              ]
+            ]
+          }
+        ],
+        "passed_validation": false
+      }
+    },
+    {
+      "policy": "REGULAR_FSRS",
+      "alternative": {
+        "policy": {
+          "protection_start": 1,
+          "reserve_fraction": 1.0,
+          "workload_fraction": 1.0,
+          "b_protection_start": null
+        },
+        "forecasts": [
+          {
+            "pattern": "full",
+            "extra_misses": 0,
+            "rollouts": 1,
+            "recalls": [
+              3.735096205599682,
+              3.751940004609206,
+              3.7184870504277345
+            ],
+            "attempts": 0,
+            "joint_success": 0,
+            "shortfalls": [
+              0.06490379440031768,
+              0.0,
+              0.0
+            ],
+            "tiers": [
+              {
+                "existing": {
+                  "cards": 4,
+                  "expected_recalls": 3.735096205599682,
+                  "target_cards": 3.8,
+                  "shortfall_cards": 0.06490379440031768,
+                  "success_fraction": 0,
+                  "status": "shortfall"
+                },
+                "new": {
+                  "cards": 0,
+                  "expected_recalls": 0,
+                  "target_cards": null,
+                  "shortfall_cards": null,
+                  "success_fraction": null,
+                  "status": "no_new_cards_started"
+                },
+                "untouched_cards": 0,
+                "eligible_cards": 4,
+                "existing_protected": true,
+                "new_requirement": null,
+                "coverage_requirement": null
+              },
+              {
+                "existing": {
+                  "cards": 4,
+                  "expected_recalls": 3.751940004609206,
+                  "target_cards": 3.4,
+                  "shortfall_cards": 0.0,
+                  "success_fraction": 1,
+                  "status": "met"
+                },
+                "new": {
+                  "cards": 0,
+                  "expected_recalls": 0,
+                  "target_cards": null,
+                  "shortfall_cards": null,
+                  "success_fraction": null,
+                  "status": "no_new_cards_started"
+                },
+                "untouched_cards": 0,
+                "eligible_cards": 4,
+                "existing_protected": true,
+                "new_requirement": null,
+                "coverage_requirement": null
+              },
+              {
+                "existing": {
+                  "cards": 4,
+                  "expected_recalls": 3.7184870504277345,
+                  "target_cards": null,
+                  "shortfall_cards": null,
+                  "success_fraction": null,
+                  "status": "no_target"
+                },
+                "new": {
+                  "cards": 0,
+                  "expected_recalls": 0,
+                  "target_cards": null,
+                  "shortfall_cards": null,
+                  "success_fraction": null,
+                  "status": "no_new_cards_started"
+                },
+                "untouched_cards": 0,
+                "eligible_cards": 4,
+                "existing_protected": false,
+                "new_requirement": null,
+                "coverage_requirement": null
+              }
+            ],
+            "weighted_recalls": [
+              3.735096205599682,
+              3.751940004609206,
+              3.7184870504277345
+            ],
+            "weighted_new_recalls": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rollout_recalls": [
+              [
+                3.735096205599682,
+                3.751940004609206,
+                3.7184870504277345
+              ]
+            ]
+          }
+        ],
+        "passed_validation": false
+      }
+    },
+    {
+      "policy": "FSRS_PLUS_OPTIMIZED",
+      "alternative": {
+        "policy": {
+          "protection_start": 1,
+          "reserve_fraction": 1.0,
+          "workload_fraction": 1.0,
+          "b_protection_start": null
+        },
+        "forecasts": [
+          {
+            "pattern": "full",
+            "extra_misses": 0,
+            "rollouts": 1,
+            "recalls": [
+              3.829296037430945,
+              3.751940004609206,
+              3.9390739836653488
+            ],
+            "attempts": 22,
+            "joint_success": 1,
+            "shortfalls": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "tiers": [
+              {
+                "existing": {
+                  "cards": 4,
+                  "expected_recalls": 3.829296037430945,
+                  "target_cards": 3.8,
+                  "shortfall_cards": 0.0,
+                  "success_fraction": 1,
+                  "status": "met"
+                },
+                "new": {
+                  "cards": 0,
+                  "expected_recalls": 0,
+                  "target_cards": null,
+                  "shortfall_cards": null,
+                  "success_fraction": null,
+                  "status": "no_new_cards_started"
+                },
+                "untouched_cards": 0,
+                "eligible_cards": 4,
+                "existing_protected": true,
+                "new_requirement": null,
+                "coverage_requirement": null
+              },
+              {
+                "existing": {
+                  "cards": 4,
+                  "expected_recalls": 3.751940004609206,
+                  "target_cards": 3.4,
+                  "shortfall_cards": 0.0,
+                  "success_fraction": 1,
+                  "status": "met"
+                },
+                "new": {
+                  "cards": 0,
+                  "expected_recalls": 0,
+                  "target_cards": null,
+                  "shortfall_cards": null,
+                  "success_fraction": null,
+                  "status": "no_new_cards_started"
+                },
+                "untouched_cards": 0,
+                "eligible_cards": 4,
+                "existing_protected": true,
+                "new_requirement": null,
+                "coverage_requirement": null
+              },
+              {
+                "existing": {
+                  "cards": 4,
+                  "expected_recalls": 3.9390739836653488,
+                  "target_cards": null,
+                  "shortfall_cards": null,
+                  "success_fraction": null,
+                  "status": "no_target"
+                },
+                "new": {
+                  "cards": 0,
+                  "expected_recalls": 0,
+                  "target_cards": null,
+                  "shortfall_cards": null,
+                  "success_fraction": null,
+                  "status": "no_new_cards_started"
+                },
+                "untouched_cards": 0,
+                "eligible_cards": 4,
+                "existing_protected": false,
+                "new_requirement": null,
+                "coverage_requirement": null
+              }
+            ],
+            "weighted_recalls": [
+              3.829296037430945,
+              3.751940004609206,
+              3.9390739836653488
+            ],
+            "weighted_new_recalls": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rollout_recalls": [
+              [
+                3.829296037430945,
+                3.751940004609206,
+                3.9390739836653488
+              ]
+            ]
+          }
+        ],
+        "passed_validation": true
+      }
+    },
+    {
+      "policy": "FULLY_OPTIMIZED",
+      "alternative": {
+        "policy": {
+          "protection_start": 1,
+          "reserve_fraction": 1.0,
+          "workload_fraction": 1.0,
+          "b_protection_start": null
+        },
+        "forecasts": [
+          {
+            "pattern": "full",
+            "extra_misses": 0,
+            "rollouts": 1,
+            "recalls": [
+              3.829296037430945,
+              3.751940004609206,
+              3.9390739836653488
+            ],
+            "attempts": 22,
+            "joint_success": 1,
+            "shortfalls": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "tiers": [
+              {
+                "existing": {
+                  "cards": 4,
+                  "expected_recalls": 3.829296037430945,
+                  "target_cards": 3.8,
+                  "shortfall_cards": 0.0,
+                  "success_fraction": 1,
+                  "status": "met"
+                },
+                "new": {
+                  "cards": 0,
+                  "expected_recalls": 0,
+                  "target_cards": null,
+                  "shortfall_cards": null,
+                  "success_fraction": null,
+                  "status": "no_new_cards_started"
+                },
+                "untouched_cards": 0,
+                "eligible_cards": 4,
+                "existing_protected": true,
+                "new_requirement": null,
+                "coverage_requirement": null
+              },
+              {
+                "existing": {
+                  "cards": 4,
+                  "expected_recalls": 3.751940004609206,
+                  "target_cards": 3.4,
+                  "shortfall_cards": 0.0,
+                  "success_fraction": 1,
+                  "status": "met"
+                },
+                "new": {
+                  "cards": 0,
+                  "expected_recalls": 0,
+                  "target_cards": null,
+                  "shortfall_cards": null,
+                  "success_fraction": null,
+                  "status": "no_new_cards_started"
+                },
+                "untouched_cards": 0,
+                "eligible_cards": 4,
+                "existing_protected": true,
+                "new_requirement": null,
+                "coverage_requirement": null
+              },
+              {
+                "existing": {
+                  "cards": 4,
+                  "expected_recalls": 3.9390739836653488,
+                  "target_cards": null,
+                  "shortfall_cards": null,
+                  "success_fraction": null,
+                  "status": "no_target"
+                },
+                "new": {
+                  "cards": 0,
+                  "expected_recalls": 0,
+                  "target_cards": null,
+                  "shortfall_cards": null,
+                  "success_fraction": null,
+                  "status": "no_new_cards_started"
+                },
+                "untouched_cards": 0,
+                "eligible_cards": 4,
+                "existing_protected": false,
+                "new_requirement": null,
+                "coverage_requirement": null
+              }
+            ],
+            "weighted_recalls": [
+              3.829296037430945,
+              3.751940004609206,
+              3.9390739836653488
+            ],
+            "weighted_new_recalls": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rollout_recalls": [
+              [
+                3.829296037430945,
+                3.751940004609206,
+                3.9390739836653488
+              ]
+            ]
+          }
+        ],
+        "passed_validation": true
+      }
+    }
+  ],
+  "plan": {
+    "adaptive": {
+      "policy": {
+        "protection_start": 1,
+        "reserve_fraction": 1.0,
+        "workload_fraction": 1.0,
+        "b_protection_start": null
+      },
+      "forecasts": [
+        {
+          "pattern": "full",
+          "extra_misses": 0,
+          "rollouts": 1,
+          "recalls": [
+            3.829296037430945,
+            3.751940004609206,
+            3.9390739836653488
+          ],
+          "attempts": 22,
+          "joint_success": 1,
+          "shortfalls": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "tiers": [
+            {
+              "existing": {
+                "cards": 4,
+                "expected_recalls": 3.829296037430945,
+                "target_cards": 3.8,
+                "shortfall_cards": 0.0,
+                "success_fraction": 1,
+                "status": "met"
+              },
+              "new": {
+                "cards": 0,
+                "expected_recalls": 0,
+                "target_cards": null,
+                "shortfall_cards": null,
+                "success_fraction": null,
+                "status": "no_new_cards_started"
+              },
+              "untouched_cards": 0,
+              "eligible_cards": 4,
+              "existing_protected": true,
+              "new_requirement": null,
+              "coverage_requirement": null
+            },
+            {
+              "existing": {
+                "cards": 4,
+                "expected_recalls": 3.751940004609206,
+                "target_cards": 3.4,
+                "shortfall_cards": 0.0,
+                "success_fraction": 1,
+                "status": "met"
+              },
+              "new": {
+                "cards": 0,
+                "expected_recalls": 0,
+                "target_cards": null,
+                "shortfall_cards": null,
+                "success_fraction": null,
+                "status": "no_new_cards_started"
+              },
+              "untouched_cards": 0,
+              "eligible_cards": 4,
+              "existing_protected": true,
+              "new_requirement": null,
+              "coverage_requirement": null
+            },
+            {
+              "existing": {
+                "cards": 4,
+                "expected_recalls": 3.9390739836653488,
+                "target_cards": null,
+                "shortfall_cards": null,
+                "success_fraction": null,
+                "status": "no_target"
+              },
+              "new": {
+                "cards": 0,
+                "expected_recalls": 0,
+                "target_cards": null,
+                "shortfall_cards": null,
+                "success_fraction": null,
+                "status": "no_new_cards_started"
+              },
+              "untouched_cards": 0,
+              "eligible_cards": 4,
+              "existing_protected": false,
+              "new_requirement": null,
+              "coverage_requirement": null
+            }
+          ],
+          "weighted_recalls": [
+            3.829296037430945,
+            3.751940004609206,
+            3.9390739836653488
+          ],
+          "weighted_new_recalls": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rollout_recalls": [
+            [
+              3.829296037430945,
+              3.751940004609206,
+              3.9390739836653488
+            ]
+          ]
+        }
+      ],
+      "passed_validation": true
+    },
+    "day_one": {
+      "policy": {
+        "protection_start": 1,
+        "reserve_fraction": 1.0,
+        "workload_fraction": 1.0,
+        "b_protection_start": null
+      },
+      "forecasts": [
+        {
+          "pattern": "full",
+          "extra_misses": 0,
+          "rollouts": 1,
+          "recalls": [
+            3.829296037430945,
+            3.751940004609206,
+            3.9390739836653488
+          ],
+          "attempts": 22,
+          "joint_success": 1,
+          "shortfalls": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "tiers": [
+            {
+              "existing": {
+                "cards": 4,
+                "expected_recalls": 3.829296037430945,
+                "target_cards": 3.8,
+                "shortfall_cards": 0.0,
+                "success_fraction": 1,
+                "status": "met"
+              },
+              "new": {
+                "cards": 0,
+                "expected_recalls": 0,
+                "target_cards": null,
+                "shortfall_cards": null,
+                "success_fraction": null,
+                "status": "no_new_cards_started"
+              },
+              "untouched_cards": 0,
+              "eligible_cards": 4,
+              "existing_protected": true,
+              "new_requirement": null,
+              "coverage_requirement": null
+            },
+            {
+              "existing": {
+                "cards": 4,
+                "expected_recalls": 3.751940004609206,
+                "target_cards": 3.4,
+                "shortfall_cards": 0.0,
+                "success_fraction": 1,
+                "status": "met"
+              },
+              "new": {
+                "cards": 0,
+                "expected_recalls": 0,
+                "target_cards": null,
+                "shortfall_cards": null,
+                "success_fraction": null,
+                "status": "no_new_cards_started"
+              },
+              "untouched_cards": 0,
+              "eligible_cards": 4,
+              "existing_protected": true,
+              "new_requirement": null,
+              "coverage_requirement": null
+            },
+            {
+              "existing": {
+                "cards": 4,
+                "expected_recalls": 3.9390739836653488,
+                "target_cards": null,
+                "shortfall_cards": null,
+                "success_fraction": null,
+                "status": "no_target"
+              },
+              "new": {
+                "cards": 0,
+                "expected_recalls": 0,
+                "target_cards": null,
+                "shortfall_cards": null,
+                "success_fraction": null,
+                "status": "no_new_cards_started"
+              },
+              "untouched_cards": 0,
+              "eligible_cards": 4,
+              "existing_protected": false,
+              "new_requirement": null,
+              "coverage_requirement": null
+            }
+          ],
+          "weighted_recalls": [
+            3.829296037430945,
+            3.751940004609206,
+            3.9390739836653488
+          ],
+          "weighted_new_recalls": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rollout_recalls": [
+            [
+              3.829296037430945,
+              3.751940004609206,
+              3.9390739836653488
+            ]
+          ]
+        }
+      ],
+      "passed_validation": true
+    },
+    "eligible_days": [
+      "2027-03-01",
+      "2027-03-02",
+      "2027-03-03",
+      "2027-03-04"
+    ],
+    "initial_miss_allowance": 0,
+    "remaining_miss_allowance": 0,
+    "tier_sizes": [
+      4,
+      4,
+      4
+    ],
+    "snapshot_fingerprint": "7a2b076d7d5c2055834019d307fae2d8e431751a80168e114a79b4277fa55ee5",
+    "candidates_evaluated": 7,
+    "memory_version": "0.4.1",
+    "grade_model_id": "fsrs_profile_defaults",
+    "grade_model_version": "fsrs-6.6.2 defaults via fsrs-full 0.4.1"
+  },
+  "reverse": null,
+  "starting_recall": {
+    "at": "2027-03-01T04:00:00+00:00",
+    "expected_recalls": [
+      3.7462631902764056,
+      3.7675557277651817,
+      3.7281290238998053
+    ],
+    "reviewed_cards": [
+      4,
+      4,
+      4
+    ],
+    "scheduling_target": 0.9
+  },
+  "no_study_projection": {
+    "at": "2027-03-05T04:00:00+00:00",
+    "expected_recalls": [
+      3.735096205599682,
+      3.751940004609206,
+      3.7184870504277345
+    ],
+    "reviewed_cards": [
+      4,
+      4,
+      4
+    ],
+    "scheduling_target": null
+  },
+  "card_comparison": {
+    "sample_seed": 194,
+    "example_seed": 195,
+    "rollouts": 1,
+    "start": "2027-03-01T04:00:00+00:00",
+    "exam": "2027-03-05T04:00:00+00:00",
+    "cards": [
+      {
+        "card_id": "00000000-0000-0000-0000-0000000003e9",
+        "tier": 1,
+        "starting_recall": 0.9068268352947891,
+        "stability_days": 104.05230809574662,
+        "difficulty": 5.623020488794806,
+        "original_due": "2027-03-11T04:00:00+00:00",
+        "strategies": [
+          {
+            "policy": "REGULAR_FSRS",
+            "trace": {
+              "recall": 0.9040638928008508,
+              "attempts": 0,
+              "days_since_review": 98.0,
+              "timeline": {
+                "points": [
+                  [
+                    "2027-03-01T04:00:00+00:00",
+                    0.9068268352947891
+                  ],
+                  [
+                    "2027-03-02T04:00:00+00:00",
+                    0.9061301623834633
+                  ],
+                  [
+                    "2027-03-03T04:00:00+00:00",
+                    0.9054374757959013
+                  ],
+                  [
+                    "2027-03-04T04:00:00+00:00",
+                    0.9047487331703217
+                  ],
+                  [
+                    "2027-03-05T04:00:00+00:00",
+                    0.9040638928008508
+                  ]
+                ],
+                "attempts": []
+              }
+            }
+          },
+          {
+            "policy": "FULLY_OPTIMIZED",
+            "trace": {
+              "recall": 0.9982637246321132,
+              "attempts": 1,
+              "days_since_review": 4.0,
+              "timeline": {
+                "points": [
+                  [
+                    "2027-03-01T04:00:00+00:00",
+                    0.9068268352947891
+                  ],
+                  [
+                    "2027-03-01T04:00:00+00:00",
+                    1.0
+                  ],
+                  [
+                    "2027-03-01T04:00:00+00:00",
+                    1.0
+                  ],
+                  [
+                    "2027-03-02T04:00:00+00:00",
+                    0.9995638095768408
+                  ],
+                  [
+                    "2027-03-03T04:00:00+00:00",
+                    0.9991290392651144
+                  ],
+                  [
+                    "2027-03-04T04:00:00+00:00",
+                    0.9986956804598264
+                  ],
+                  [
+                    "2027-03-05T04:00:00+00:00",
+                    0.9982637246321132
+                  ]
+                ],
+                "attempts": [
+                  {
+                    "at": "2027-03-01T04:00:00+00:00",
+                    "rating": "Easy",
+                    "state": "review",
+                    "before": 0.9068268352947891,
+                    "after": 1.0
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "card_id": "00000000-0000-0000-0000-0000000003ef",
+        "tier": 2,
+        "starting_recall": 0.9474521610159985,
+        "stability_days": 81.86143946028713,
+        "difficulty": 4.705928004808095,
+        "original_due": "2027-04-17T04:00:00+00:00",
+        "strategies": [
+          {
+            "policy": "REGULAR_FSRS",
+            "trace": {
+              "recall": 0.9426145141351063,
+              "attempts": 0,
+              "days_since_review": 39.0,
+              "timeline": {
+                "points": [
+                  [
+                    "2027-03-01T04:00:00+00:00",
+                    0.9474521610159985
+                  ],
+                  [
+                    "2027-03-02T04:00:00+00:00",
+                    0.9462252683200025
+                  ],
+                  [
+                    "2027-03-03T04:00:00+00:00",
+                    0.9450101685834794
+                  ],
+                  [
+                    "2027-03-04T04:00:00+00:00",
+                    0.9438066519876821
+                  ],
+                  [
+                    "2027-03-05T04:00:00+00:00",
+                    0.9426145141351063
+                  ]
+                ],
+                "attempts": []
+              }
+            }
+          },
+          {
+            "policy": "FULLY_OPTIMIZED",
+            "trace": {
+              "recall": 0.9426145141351063,
+              "attempts": 0,
+              "days_since_review": 39.0,
+              "timeline": {
+                "points": [
+                  [
+                    "2027-03-01T04:00:00+00:00",
+                    0.9474521610159985
+                  ],
+                  [
+                    "2027-03-02T04:00:00+00:00",
+                    0.9462252683200025
+                  ],
+                  [
+                    "2027-03-03T04:00:00+00:00",
+                    0.9450101685834794
+                  ],
+                  [
+                    "2027-03-04T04:00:00+00:00",
+                    0.9438066519876821
+                  ],
+                  [
+                    "2027-03-05T04:00:00+00:00",
+                    0.9426145141351063
+                  ]
+                ],
+                "attempts": []
+              }
+            }
+          }
+        ]
+      },
+      {
+        "card_id": "00000000-0000-0000-0000-0000000003f2",
+        "tier": 3,
+        "starting_recall": 0.9175705519831553,
+        "stability_days": 116.80587122451873,
+        "difficulty": 5.865136909697133,
+        "original_due": "2027-03-29T04:00:00+00:00",
+        "strategies": [
+          {
+            "policy": "REGULAR_FSRS",
+            "trace": {
+              "recall": 0.9148812756470522,
+              "attempts": 0,
+              "days_since_review": 93.0,
+              "timeline": {
+                "points": [
+                  [
+                    "2027-03-01T04:00:00+00:00",
+                    0.9175705519831553
+                  ],
+                  [
+                    "2027-03-02T04:00:00+00:00",
+                    0.9168926749258164
+                  ],
+                  [
+                    "2027-03-03T04:00:00+00:00",
+                    0.9162185285146013
+                  ],
+                  [
+                    "2027-03-04T04:00:00+00:00",
+                    0.9155480746115953
+                  ],
+                  [
+                    "2027-03-05T04:00:00+00:00",
+                    0.9148812756470522
+                  ]
+                ],
+                "attempts": []
+              }
+            }
+          },
+          {
+            "policy": "FULLY_OPTIMIZED",
+            "trace": {
+              "recall": 0.9992100298087109,
+              "attempts": 4,
+              "days_since_review": 0.9997222222222222,
+              "timeline": {
+                "points": [
+                  [
+                    "2027-03-01T04:00:00+00:00",
+                    0.9175705519831553
+                  ],
+                  [
+                    "2027-03-01T04:00:12+00:00",
+                    0.9175705519831553
+                  ],
+                  [
+                    "2027-03-01T04:00:12+00:00",
+                    1.0
+                  ],
+                  [
+                    "2027-03-02T04:00:00+00:00",
+                    0.9992015844304754
+                  ],
+                  [
+                    "2027-03-02T04:00:24+00:00",
+                    0.9992015844304754
+                  ],
+                  [
+                    "2027-03-02T04:00:24+00:00",
+                    1.0
+                  ],
+                  [
+                    "2027-03-03T04:00:00+00:00",
+                    0.9992046800983408
+                  ],
+                  [
+                    "2027-03-03T04:00:24+00:00",
+                    0.9992046800983408
+                  ],
+                  [
+                    "2027-03-03T04:00:24+00:00",
+                    1.0
+                  ],
+                  [
+                    "2027-03-04T04:00:00+00:00",
+                    0.9992070066878193
+                  ],
+                  [
+                    "2027-03-04T04:00:24+00:00",
+                    0.9992070066878193
+                  ],
+                  [
+                    "2027-03-04T04:00:24+00:00",
+                    1.0
+                  ],
+                  [
+                    "2027-03-05T04:00:00+00:00",
+                    0.9992100298087109
+                  ]
+                ],
+                "attempts": [
+                  {
+                    "at": "2027-03-01T04:00:12+00:00",
+                    "rating": "Hard",
+                    "state": "review",
+                    "before": 0.9175705519831553,
+                    "after": 1.0
+                  },
+                  {
+                    "at": "2027-03-02T04:00:24+00:00",
+                    "rating": "Hard",
+                    "state": "review",
+                    "before": 0.9992015844304754,
+                    "after": 1.0
+                  },
+                  {
+                    "at": "2027-03-03T04:00:24+00:00",
+                    "rating": "Hard",
+                    "state": "review",
+                    "before": 0.9992046800983408,
+                    "after": 1.0
+                  },
+                  {
+                    "at": "2027-03-04T04:00:24+00:00",
+                    "rating": "Good",
+                    "state": "review",
+                    "before": 0.9992070066878193,
+                    "after": 1.0
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "tiers": [
+      {
+        "summaries": [
+          {
+            "policy": "REGULAR_FSRS",
+            "cards": 4,
+            "expected_recalls": 3.735096205599682,
+            "attempts": 0
+          },
+          {
+            "policy": "FULLY_OPTIMIZED",
+            "cards": 4,
+            "expected_recalls": 3.829296037430945,
+            "attempts": 1
+          }
+        ]
+      },
+      {
+        "summaries": [
+          {
+            "policy": "REGULAR_FSRS",
+            "cards": 4,
+            "expected_recalls": 3.751940004609206,
+            "attempts": 0
+          },
+          {
+            "policy": "FULLY_OPTIMIZED",
+            "cards": 4,
+            "expected_recalls": 3.751940004609206,
+            "attempts": 0
+          }
+        ]
+      },
+      {
+        "summaries": [
+          {
+            "policy": "REGULAR_FSRS",
+            "cards": 4,
+            "expected_recalls": 3.7184870504277345,
+            "attempts": 0
+          },
+          {
+            "policy": "FULLY_OPTIMIZED",
+            "cards": 4,
+            "expected_recalls": 3.9390739836653488,
+            "attempts": 21
+          }
+        ]
+      }
+    ]
+  },
+  "warnings": [
+    "Forecasts come from sampled simulations, not measured exam-day outcomes.",
+    "Results are synthetic inputs; they are not a policy-superiority claim."
+  ]
+}

@@ -38,6 +38,9 @@ only as provenance.
 | [ADR-0040](0040-app-consumption-pin-c6ada86.md) | App consumes the opt-in and persists model provenance; optimizer ref `c6ada86` | Accepted (2026-11-24) | App master `9162b87`; default remains the generic preset |
 | [ADR-0042](0042-gate1b-runtime-envelope.md) | GATE-1B wall-clock guards raised to 900 s / 360 s after expected-value greedy | Accepted (2026-11-24) | Guards remain regression ceilings, not targets |
 | [ADR-0041](0041-expected-value-greedy.md) | Greedy ranks by expected gain per expected attempt over the grade model; `last_rating`; MC `expected_gain` mode | Accepted (2026-11-24) | Engine `greedy_v2`; `SCHEMA_VERSION` stays 0.1.0; first-attempt grading only |
+| [ADR-0044](0044-revision-planning-engine.md) | Revision planner is a policy planner with one composite entry, not a `ScheduleOptimizer` | Accepted (2026-11-29) | New `revision/` subpackage; `revision_simulation/0.1.0` |
+| [ADR-0045](0045-synthetic-revision-inputs.md) | Synthetic tier collections are a supported in-library input, never an app snapshot substitute | Accepted (2026-11-29) | Deterministic sampling and default preset are contract |
+| [ADR-0046](0046-revision-simulator-page-handoff.md) | Revision Simulator page supersedes the app Exam Planner; app workstream owns removal | Accepted (2026-11-29) | No app edits in this repository |
 
 ## Open decisions to resolve before freezing API v1
 

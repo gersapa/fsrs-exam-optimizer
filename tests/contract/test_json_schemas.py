@@ -18,15 +18,19 @@ from referencing import Registry, Resource
 
 from fsrs_exam_optimizer import (
     CALIBRATION_SCHEMA_VERSION,
+    DEFAULT_REVISION_STRATEGIES,
     DURATION_SCHEMA_VERSION,
     ORCHESTRATION_SCHEMA_VERSION,
     POLICY_SCHEMA_VERSION,
     SCHEMA_VERSION,
     CardState,
+    ExamScenario,
     PolicyComparisonOptions,
     ProgressLedger,
     Rating,
     ReviewObservation,
+    RevisionRequest,
+    SyntheticRevisionCollection,
     WorkloadSearchSpace,
     WorkloadTarget,
     calibrate_grade_model,
@@ -38,12 +42,14 @@ from fsrs_exam_optimizer import (
     no_extra_reviews,
     optimize_new_card_allocation,
     optimize_schedule,
+    run_revision_simulation,
 )
 from fsrs_exam_optimizer.adapters.fsrs import FsrsCalendar, FsrsMemoryModel
 from fsrs_exam_optimizer.behavior.export import (
     CALIBRATION_OBSERVATIONS_SCHEMA,
     load_calibration_observations,
 )
+from fsrs_exam_optimizer.contracts.models import NewCardPolicy
 from fsrs_exam_optimizer.simulation import EventSimulator
 from tests.support import (
     DAY_START_HOUR,
@@ -52,6 +58,8 @@ from tests.support import (
     FixedGradeModel,
     SequencePolicy,
     make_review_card,
+    make_revision_options,
+    make_revision_tier,
     make_scenario,
     make_snapshot,
 )
@@ -76,6 +84,8 @@ EXAMPLE_SCHEMAS = (
     ("review_observation.json", "review_observation.schema.json"),
     ("calibration_observations_export.json", "calibration_observations_export.schema.json"),
     ("simulation_result.json", "simulation_result.schema.json"),
+    ("revision_simulation_request.json", "revision_simulation_request.schema.json"),
+    ("revision_simulation_result.json", "revision_simulation_result.schema.json"),
 )
 
 
@@ -326,3 +336,47 @@ def test_schema_versions_match_the_code_constants() -> None:
         export_schema["properties"]["schema"]["const"]
         == CALIBRATION_OBSERVATIONS_SCHEMA
     )
+
+
+def test_revision_payloads_validate_against_their_schemas() -> None:
+    preset = make_preset_for_revision()
+    start = datetime(2027, 3, 1, 4, tzinfo=UTC)
+    scenario = ExamScenario(
+        "revision-schema", start + timedelta(days=4), start, "UTC", daily_attempt_cap=10,
+        new_card_policy=NewCardPolicy("none", 0),
+    )
+    collection = SyntheticRevisionCollection(
+        tiers=(
+            make_revision_tier(4, recall_target=0.95),
+            make_revision_tier(4, recall_target=0.85),
+            make_revision_tier(4),
+        ),
+        preset=preset,
+        subject_id=SUBJECT_ID,
+        deck_ids=(
+            "00000000-0000-0000-0000-0000000000c8",
+            "00000000-0000-0000-0000-0000000000c9",
+        ),
+        deck_weights=(5.0, 5.0),
+    )
+    request = RevisionRequest(
+        scenario=scenario,
+        collection=collection,
+        options=make_revision_options(
+            seed=194, search_rollouts=1, validation_rollouts=1
+        ),
+        strategies=DEFAULT_REVISION_STRATEGIES,
+        recall_at=None,
+        card_sample_per_tier=1,
+    )
+    _validate("revision_simulation_request.schema.json", request.to_dict())
+    result = run_revision_simulation(request, workers=1)
+    _validate("revision_simulation_result.schema.json", result.to_dict())
+
+
+def make_preset_for_revision():
+    from uuid import UUID
+
+    from fsrs_exam_optimizer.adapters.fsrs import default_fsrs6_preset
+
+    return default_fsrs6_preset(str(UUID(int=90)), desired_retention=0.9, enable_fuzzing=False)

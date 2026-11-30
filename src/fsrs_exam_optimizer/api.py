@@ -30,6 +30,7 @@ from .contracts.orchestration import (
 )
 from .contracts.policy import PolicyComparison, PolicyComparisonOptions
 from .contracts.policy_ids import ALL_POLICIES, PolicyId
+from .contracts.revision import RevisionPlan, RevisionRequest
 from .evaluation import evaluate_no_extra_reviews
 from .evaluation.policy_comparison import default_evaluators, run_comparison
 from .optimizers import GreedyOptimizer
@@ -46,6 +47,9 @@ from .ports.calendar import CalendarPort
 from .ports.grades import GradeModel
 from .ports.memory import MemoryModel
 from .ports.optimizer import OptimizationContext
+from .revision.planner import RevisionPlanner
+from .revision.simulation import run_revision_simulation as run_revision_simulation
+from .revision.synthetic import build_synthetic_snapshot
 
 _SUPPORTED_OPTIMIZERS = ("greedy", "monte_carlo")
 
@@ -308,3 +312,39 @@ def optimize_new_card_allocation(
 ) -> AllocationResult:
     """Return a typed unsupported result until a pool and learning model exist."""
     return allocation_unsupported(candidate_pool_present=candidate_pool is not None)
+
+
+def plan_revision(
+    request: RevisionRequest,
+    *,
+    memory_model: MemoryModel | None = None,
+    calendar: CalendarPort | None = None,
+    grade_model: GradeModel | None = None,
+) -> RevisionPlan:
+    """Plan tier protection for a synthetic revision request without running comparisons."""
+    if not isinstance(request, RevisionRequest):
+        raise InvalidScenario("plan_revision requires a RevisionRequest")
+    snapshot = build_synthetic_snapshot(
+        request.collection, request.scenario, seed=request.options.seed
+    )
+    resolved_calendar = calendar or FsrsCalendar(
+        request.scenario.time_zone, request.scenario.day_start_hour
+    )
+    resolved_memory = memory_model
+    if resolved_memory is None:
+        fsrs_calendar = (
+            resolved_calendar
+            if isinstance(resolved_calendar, FsrsCalendar)
+            else FsrsCalendar(
+                request.scenario.time_zone, request.scenario.day_start_hour
+            )
+        )
+        resolved_memory = FsrsMemoryModel(fsrs_calendar, snapshot.subject_id)
+    planner = RevisionPlanner(
+        snapshot,
+        request,
+        memory=resolved_memory,
+        grades=grade_model or ProfileGradeModel(),
+        calendar=resolved_calendar,
+    )
+    return planner.plan()

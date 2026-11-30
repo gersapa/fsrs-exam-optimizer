@@ -104,7 +104,7 @@ def test_missing_preset_is_rejected() -> None:
 
 def test_preset_requires_exactly_21_parameters() -> None:
     with pytest.raises(InvalidMemorySnapshot):
-        PresetConfig(preset_id=PRESET_ID, parameters=(0.9,) * 20)
+        PresetConfig(preset_id=PRESET_ID, desired_retention=0.9, parameters=(0.9,) * 20)
 
 
 def test_lapses_cannot_exceed_reps() -> None:

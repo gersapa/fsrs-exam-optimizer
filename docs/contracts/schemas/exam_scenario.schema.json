@@ -46,7 +46,7 @@
     "daily_attempt_cap": { "type": ["integer", "null"], "minimum": 0 },
     "daily_attempt_caps": {
       "type": ["object", "null"],
-      "additionalProperties": { "type": "integer", "minimum": 0 }
+      "additionalProperties": { "type": ["integer", "null"], "minimum": 0 }
     },
     "total_attempt_cap": { "type": ["integer", "null"], "minimum": 0 },
     "daily_time_cap_seconds": { "type": ["integer", "null"], "minimum": 0 },

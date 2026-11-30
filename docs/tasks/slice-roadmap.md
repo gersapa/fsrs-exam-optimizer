@@ -148,6 +148,14 @@ Monte Carlo's `expected_gain` rank mode. The 25k baseline+greedy benchmark measu
 | SLICE-18 | Property invariants for the work-unit budget and partial results | ADR-0018, NFR-REL-001 | **Complete (2026-11-23)** |
 | GREEDY-EXPECTED-VALUE-01 | Expected-value greedy valuation, optional `last_rating`, MC `expected_gain` mode | ADR-0006/0009/0029/0041 | **Complete (2026-11-24)**; `greedy_v2`; 665 fast tests; 25k greedy 108.7 s |
 | RELEASE-0.2.0 | 0.2.0 packaging, fast gate, performance suite, GATE-1B | NFR-PERF-001, ADR-0042 | **Complete (2026-11-24)**; 665 fast, 6 slow, GATE-1B 810.1 s / 282.9 s / 56.0 MiB under the new guards; wheel built |
+| REV-01 | Revision contracts: tier specs, synthetic collection, options, search request, plan/forecast/search/card DTOs | ADR-0044, 02_CONTRACTS | **Complete (2026-11-29)**; 18 contract tests |
+| REV-02 | Default FSRS-6 preset helper and the deterministic synthetic snapshot builder | ADR-0045 | **Complete (2026-11-29)**; 6 unit tests |
+| REV-03 | Adaptive scheduler: marginal exam-day recall per attempt, follow-ups first, quotas and caps | ADR-0044 | **Complete (2026-11-29)** |
+| REV-04 | Protection planner: floors per mode, absence patterns, SOO/full-scan timing search | ADR-0044 | **Complete (2026-11-29)**; fixture parity 6.0435 |
+| REV-05 | Four-strategy comparison on paired seeds; optional process-parallel scoring | ADR-0044 | **Complete (2026-11-29)** |
+| REV-06 | Five backward searches with typed statuses and no silent relaxation | ADR-0044 | **Complete (2026-11-29)** |
+| REV-07 | Per-card traces, missed-day modelling, opt-in relearning reassessment | ADR-0044 | **Complete (2026-11-29)** |
+| REV-08 | Composite `run_revision_simulation`, JSON Schemas, ADRs 0044–0046, docs, handoff, 0.3.0 | ADR-0044/0045/0046 | **Complete (2026-11-29)**; app page is a handoff |
 | DOCS-TRUTH-PASS-03 | Reconcile current pins and add an enforced drift guard/cadence | NFR-MAINT-001 | **Complete (2026-11-24)**; app `8975378`, ref `8ac6ed0`, schema 52; pin test in fast gate |
 | DOC-AUDIT-01 | Documentation consistency audit after the app/CI/library changes | NFR-MAINT-001 | **Complete (2026-11-23)** |
 | ANKI-00 | Read-only aggregate coverage of the user's Anki collection | REQ-BEH-001 | **Complete (2026-11-23)**; 9,474 usable reviews since 2025-08; coverage report |

@@ -120,3 +120,4 @@ Slice NN — <name>
 Records dated before FE DE ERRATAS 001 use the legacy baseline names (`NO_EXTRA_REVIEWS`,
 `CONTINUE_STANDARD_POLICY`); they are historical evidence and are not rewritten. The canonical
 names are defined in [ADR-0029](../../decisions/0029-four-policy-evaluation.md).
+- [2026-11-29 REV-01..08 — revision engine](2026-11-29-REV-01-revision-engine.md)

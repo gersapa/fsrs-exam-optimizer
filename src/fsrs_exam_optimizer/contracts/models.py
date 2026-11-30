@@ -166,11 +166,6 @@ def _float_or_none(payload: Mapping[str, object], key: str) -> float | None:
     return float(value)
 
 
-def _float_or_default(payload: Mapping[str, object], key: str, default: float) -> float:
-    value = _float_or_none(payload, key)
-    return default if value is None else value
-
-
 def _bool_or_default(payload: Mapping[str, object], key: str, default: bool) -> bool:
     value = payload.get(key)
     if value is None:
@@ -382,7 +377,7 @@ class PresetConfig:
 
     preset_id: str
     parameters: tuple[float, ...]
-    desired_retention: float = 0.9
+    desired_retention: float
     learning_steps_seconds: tuple[int, ...] = (60, 600)
     relearning_steps_seconds: tuple[int, ...] = (600,)
     maximum_interval_days: int = 36500
@@ -436,10 +431,13 @@ class PresetConfig:
     @classmethod
     def from_dict(cls, payload: Mapping[str, object]) -> PresetConfig:
         """Parse one preset from its canonical JSON object."""
+        retention = _float_or_none(payload, "desired_retention")
+        if retention is None:
+            raise InvalidMemorySnapshot("desired_retention is required")
         return cls(
             preset_id=_text(payload, "preset_id"),
             parameters=_number_list(payload, "parameters"),
-            desired_retention=_float_or_default(payload, "desired_retention", 0.9),
+            desired_retention=retention,
             learning_steps_seconds=(
                 _int_list(payload, "learning_steps_seconds")
                 if payload.get("learning_steps_seconds") is not None
@@ -618,16 +616,16 @@ class Scope:
 
 @dataclass(frozen=True, slots=True)
 class NewCardPolicy:
-    """Requested new-card treatment. SLICE-01 implements only ``none``."""
+    """New-card admission policy explicitly selected by the caller."""
 
-    mode: Literal["none", "capped", "optimizer_decides"] = "none"
-    maximum_per_day: int = 0
+    mode: Literal["none", "capped", "optimizer_decides"]
+    maximum_per_day: int
     candidate_pool_ref: str | None = None
 
     def __post_init__(self) -> None:
         if self.mode not in ("none", "capped", "optimizer_decides"):
             raise InvalidScenario(f"unknown new-card mode: {self.mode!r}")
-        if self.maximum_per_day < 0:
+        if type(self.maximum_per_day) is not int or self.maximum_per_day < 0:
             raise InvalidScenario("maximum_per_day must be non-negative")
 
     def to_dict(self) -> dict[str, object]:
@@ -639,10 +637,10 @@ class NewCardPolicy:
 
     @classmethod
     def from_dict(cls, payload: Mapping[str, object]) -> NewCardPolicy:
-        mode = payload.get("mode", "none")
+        mode = payload.get("mode")
         if not isinstance(mode, str):
             raise InvalidScenario("new_card_policy.mode must be a string")
-        maximum = payload.get("maximum_per_day", 0)
+        maximum = payload.get("maximum_per_day", None if mode == "capped" else 0)
         if isinstance(maximum, bool) or not isinstance(maximum, int):
             raise InvalidScenario(
                 "new_card_policy.maximum_per_day must be an integer"
@@ -810,13 +808,13 @@ class ExamScenario:
     day_start_hour: int = 4
     allowed_study_dates: tuple[date, ...] | None = None
     blackout_dates: tuple[date, ...] = ()
-    daily_attempt_cap: int | None = 500
-    daily_attempt_caps: Mapping[date, int] | None = None
+    daily_attempt_cap: int | None = None
+    daily_attempt_caps: Mapping[date, int | None] | None = None
     total_attempt_cap: int | None = None
     daily_time_cap_seconds: int | None = None
     total_time_cap_seconds: int | None = None
     scope: Scope = field(default_factory=Scope)
-    new_card_policy: NewCardPolicy = field(default_factory=NewCardPolicy)
+    new_card_policy: NewCardPolicy = field(kw_only=True)
     objective: Objective = field(default_factory=Objective)
     baseline: Literal[
         "no_extra_reviews", "continue_standard_policy", "supplied_reference_policy"
@@ -871,12 +869,12 @@ class ExamScenario:
             )
         if self.daily_attempt_caps is not None:
             caps = {
-                _study_day(day, "daily_attempt_caps"): int(cap)
+                _study_day(day, "daily_attempt_caps"): cap
                 for day, cap in self.daily_attempt_caps.items()
             }
             for day, cap in caps.items():
-                if cap < 0:
-                    raise InvalidScenario(f"daily attempt cap for {day} is negative")
+                if cap is not None and (type(cap) is not int or cap < 0):
+                    raise InvalidScenario(f"daily attempt cap for {day} must be a nonnegative integer or null")
             object.__setattr__(self, "daily_attempt_caps", MappingProxyType(caps))
         for label, value in (
             ("total_attempt_cap", self.total_attempt_cap),
@@ -1000,18 +998,18 @@ class ExamScenario:
                     ) from exc
             return tuple(result)
 
-        def _cap_map(key: str) -> dict[date, int] | None:
+        def _cap_map(key: str) -> dict[date, int | None] | None:
             value = payload.get(key)
             if value is None:
                 return None
             if not isinstance(value, Mapping):
                 raise InvalidScenario(f"{key} must be a JSON object")
-            result: dict[date, int] = {}
+            result: dict[date, int | None] = {}
             for day_text, cap in value.items():
                 if not isinstance(day_text, str):
                     raise InvalidScenario(f"{key} keys must be ISO date strings")
-                if isinstance(cap, bool) or not isinstance(cap, int):
-                    raise InvalidScenario(f"{key} values must be integers")
+                if cap is not None and type(cap) is not int:
+                    raise InvalidScenario(f"{key} values must be integers or null")
                 try:
                     result[date.fromisoformat(day_text)] = cap
                 except ValueError as exc:

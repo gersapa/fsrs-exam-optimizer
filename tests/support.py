@@ -15,6 +15,7 @@ from fsrs_exam_optimizer import (
     PresetConfig,
     Rating,
 )
+from fsrs_exam_optimizer.contracts.models import NewCardPolicy
 from fsrs_exam_optimizer.ports import MemoryModel, PolicyContext
 
 SUBJECT_ID = "11111111-1111-4111-8111-111111111111"
@@ -132,6 +133,7 @@ def make_scenario(**overrides: object) -> ExamScenario:
         "total_attempt_cap": 5000,
     }
     values.update(overrides)
+    values.setdefault("new_card_policy", NewCardPolicy("none", 0))
     return ExamScenario(**values)  # type: ignore[arg-type]
 
 
@@ -183,3 +185,56 @@ class OneShotPolicy:
         card_id = self._card_id
         self._card_id = None
         return card_id
+
+
+def make_revision_tier(
+    studied: int,
+    *,
+    unseen: int = 0,
+    stability_days: float = 120.0,
+    difficulty: float = 5.0,
+    importance_weight: float = 1.0,
+    recall_target: float | None = None,
+    new_recall_goal: float = 0.0,
+    coverage_goal: float = 0.0,
+    allow_extra_new: bool = False,
+) -> object:
+    """A revision tier whose every field is explicit, for tests."""
+    from fsrs_exam_optimizer.contracts.revision import RevisionTierSpec
+
+    return RevisionTierSpec(
+        studied=studied,
+        unseen=unseen,
+        stability_days=stability_days,
+        difficulty=difficulty,
+        importance_weight=importance_weight,
+        recall_target=recall_target,
+        new_recall_goal=new_recall_goal,
+        coverage_goal=coverage_goal,
+        allow_extra_new=allow_extra_new,
+    )
+
+
+def make_revision_options(**overrides: object) -> object:
+    """Revision options with every required value supplied by the test."""
+    from fsrs_exam_optimizer.contracts.revision import RevisionOptions
+
+    values: dict[str, object] = {
+        "mode": "protect_ab_maximize_c",
+        "missed_fraction": 0.0,
+        "pattern": "both",
+        "minimum_joint_success": 1.0,
+        "attempt_seconds": 12,
+        "search_rollouts": 2,
+        "validation_rollouts": 8,
+        "seed": 193,
+        "regular_new_per_day": 0,
+        "additional_new_tiers": (),
+        "new_minimum_recalls": (0.0, 0.0, 0.0),
+        "coverage_minimum_recalls": (0.0, 0.0, 0.0),
+        "allowed_new_tiers": None,
+        "fixed_protection_quota": None,
+        "timing_search": "soo",
+    }
+    values.update(overrides)
+    return RevisionOptions(**values)  # type: ignore[arg-type]

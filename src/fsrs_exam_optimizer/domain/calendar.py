@@ -61,12 +61,11 @@ def review_instant(
 def daily_cap(scenario: ExamScenario, day: date) -> int | None:
     """The per-day attempt cap, or ``None`` when the day is uncapped."""
     if scenario.daily_attempt_caps is not None:
-        cap = scenario.daily_attempt_caps.get(day)
-        if cap is None:
+        if day not in scenario.daily_attempt_caps:
             raise InvalidScenario(
                 f"daily_attempt_caps has no entry for allowed study day {day.isoformat()}"
             )
-        return cap
+        return scenario.daily_attempt_caps[day]
     return scenario.daily_attempt_cap
 
 

@@ -189,17 +189,18 @@ def _remaining_daily_caps(
     scenario: ExamScenario,
     remaining_days: tuple[date, ...],
     progress: ProgressLedger,
-) -> dict[date, int] | None:
+) -> dict[date, int | None] | None:
     used = progress.attempts_used_by_study_day
     if scenario.daily_attempt_caps is not None:
-        caps: dict[date, int] = {}
+        caps: dict[date, int | None] = {}
         for day in remaining_days:
             if day not in scenario.daily_attempt_caps:
                 raise InvalidScenario(
                     "daily_attempt_caps has no entry for effective study day "
                     f"{day.isoformat()}"
                 )
-            caps[day] = max(0, scenario.daily_attempt_caps[day] - used.get(day, 0))
+            cap = scenario.daily_attempt_caps[day]
+            caps[day] = None if cap is None else max(0, cap - used.get(day, 0))
         return caps
     if scenario.daily_attempt_cap is None:
         return None

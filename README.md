@@ -1,14 +1,16 @@
 # FSRS Exam Optimization Library
 
-**Status:** Offline release candidate `0.2.0`. POLICY-01–04, the four-policy comparisons,
+**Status:** Offline release candidate `0.3.0`. The revision planner (`run_revision_simulation`,
+`plan_revision`) runs synthetic tier collections through a protection-timing search, five
+backward searches, four-strategy comparison, and per-card traces. POLICY-01–04, the four-policy comparisons,
 bounded Monte Carlo Policy D, orchestration, rolling replanning, JSON Schemas, the fuzz
 preview, compute profiles, the work-unit budget, real per-user calibration with an explicit
 opt-in, the external-corpus path, and the calibration export loader are implemented. All
-optimizer ADRs are accepted. **665 non-performance tests and 6 performance tests pass.**
-New-card allocation and review-time budgets remain typed unsupported by decision. The app has
-the advisory integration, explicit optimizer session, opt-in personalized model, and persisted
-grade-model provenance; live plan-aware queue mode (SLICE-11) is app-owned and not started in
-this repository. CI runs the fast gate; performance and GATE-1B remain manual release checks.
+optimizer ADRs are accepted. **The fast gate and 6 performance tests pass.**
+The revision engine supports its own new-card and attempt/time budgets. Older policy APIs
+have separate capability limits. FSRS Cards ADR 0215 uses the typed synthetic Revision
+Simulator without saving plans or activating a live study queue.
+CI runs the fast gate. Performance and GATE-1B remain manual release checks.
 No license file yet.
 
 The package contains neutral contracts with canonical snapshot JSON, the `fsrs-core` adapter
@@ -36,13 +38,9 @@ checks, not part of the standard pull-request gate.
 
 ## Integration targets
 
-- **Application and data source:** `D:\_Projects\fsrs_cards` — `master` @ `8975378` (source
-  pin `7673faf`, ADR-0035; optimizer ref `8ac6ed0`, ADR-0040), with the completed advisory
-  optimizer integration, advisory mode, explicit optimizer session, reset-safe review
-  sequences (F-01), opt-in personalized model, and persisted grade-model provenance
-  (`exam_revision` retired, schema 52). The app depends on this library and
-  `fsrs-full>=0.4.1,<0.5`.
-- **Authoritative FSRS-6 engine:** `D:\_Projects\Kuremo\fsrs-full` (`master` @ `5e3910e`, 0.4.1).
+- **Application consumer:** FSRS Cards, checked against commit 4b193b2a0eea9f0db904809c036f31266c70bcb3. Its Revision Simulator uses this package through the read-only typed adapter and owns application resource bounds.
+- **Previous advisory integration baseline:** FSRS Cards commit `8975378` and optimizer commit `8ac6ed0`, as recorded in `docs/current-state.json`.
+- **Authoritative FSRS-6 engine:** FSRS Full 0.4.1. The application uses the existing fsrs-full dependency.
 - `exam_revision` is superseded by this library and is not a dependency.
 
 Both siblings are read-only. The library never writes to their data or reimplements FSRS.
@@ -93,8 +91,8 @@ checkout (`../Kuremo/fsrs-full`, `>=0.4.1,<0.5`).
 uv build
 ```
 
-Produces `dist/fsrs_exam_optimizer-0.2.0.tar.gz` and
-`dist/fsrs_exam_optimizer-0.2.0-py3-none-any.whl`. The wheel ships every module and `py.typed`,
+Produces `dist/fsrs_exam_optimizer-0.3.0.tar.gz` and
+`dist/fsrs_exam_optimizer-0.3.0-py3-none-any.whl`. The wheel ships every module and `py.typed`,
 includes no tests, and declares `fsrs-full>=0.4.1,<0.5` plus `tzdata`. See
 [`CHANGELOG.md`](CHANGELOG.md) for the release record.
 
@@ -103,3 +101,22 @@ includes no tests, and declares `fsrs-full>=0.4.1,<0.5` plus `tzdata`. See
 25,000 cards, 12 days until an exam, only 10 allowed days, 500 review attempts/day (including relearning), with an optional 5-hour daily time constraint. The core result is a daily plan and modeled improvement in the expected number of cards recalled at the exam.
 
 No production data or personal logs are included. JSON examples are illustrative, not empirical forecasts.
+
+
+### Revision request inputs
+
+Supply the FSRS scheduling target and the new-card policy explicitly. FSRS Full
+accepts scheduling targets above 0% and below 100%. A missing daily attempt cap
+uses the available session time, while a cap of zero schedules no attempts.
+A date-specific cap can be null for a day bounded only by time. Empty or omitted
+blackout dates exclude no days. Missed-day allowances can cover 0% to 100% of
+eligible study days.
+
+Synthetic unseen counts are independent of studied counts. Each protected tier
+requires a recall target and at least one studied card. Difficulty accepts 1–10,
+stability must be positive and finite, and tier importance must exceed 0.000001.
+
+For new requests, specify each relearning threshold as a whole number. Zero
+turns reassessment off. Positive values are thresholds in completed revision
+attempts. Requests with the former explicit enable flag remain readable,
+including the previously supported immediate reassessment.

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from datetime import date, datetime, timedelta
+from functools import lru_cache
 from uuid import UUID
 
 from fsrs_core import __version__ as fsrs_core_version
@@ -17,6 +18,7 @@ from fsrs_core.application.elapsed import elapsed_days
 from fsrs_core.domain.card import Card
 from fsrs_core.domain.config import SchedulerConfig
 from fsrs_core.domain.dto import ReviewOutcome
+from fsrs_core.kernel.defaults import DEFAULT_FSRS6_PARAMETERS
 from fsrs_core.kernel.enums import Rating as FsrsRating
 from fsrs_core.kernel.enums import State as FsrsState
 from fsrs_core.kernel.errors import FsrsCoreError
@@ -41,6 +43,33 @@ from ..ports.memory import Elapsed, supports_fuzz_draw
 
 def _neutral_state(value: FsrsState) -> CardState:
     return CardState(int(value))
+
+
+def default_fsrs6_preset(
+    preset_id: str,
+    *,
+    desired_retention: float,
+    learning_steps_seconds: tuple[int, ...] = (60, 600),
+    relearning_steps_seconds: tuple[int, ...] = (600,),
+    maximum_interval_days: int = 36500,
+    enable_fuzzing: bool = True,
+) -> PresetConfig:
+    """A preset carrying the authoritative engine's default FSRS-6 weights.
+
+    ``fsrs_core`` stays confined to this module, so callers that need a starting
+    preset (for example the synthetic revision collection) obtain it here rather
+    than importing the engine's defaults themselves.
+    """
+
+    return PresetConfig(
+        preset_id=preset_id,
+        parameters=DEFAULT_FSRS6_PARAMETERS,
+        desired_retention=desired_retention,
+        learning_steps_seconds=learning_steps_seconds,
+        relearning_steps_seconds=relearning_steps_seconds,
+        maximum_interval_days=maximum_interval_days,
+        enable_fuzzing=enable_fuzzing,
+    )
 
 
 class FsrsCalendar:
@@ -92,6 +121,14 @@ class FsrsMemoryModel:
         self._calendar = calendar
         self._engine = engine if engine is not None else PyFsrsEngine()
 
+    @property
+    def uses_native_engine(self) -> bool:
+        return type(self._engine) is PyFsrsEngine and type(self._calendar) is FsrsCalendar
+
+    @property
+    def calendar(self) -> FsrsCalendar:
+        return self._calendar
+
     def _card(self, card: CardMemoryState) -> Card:
         try:
             return Card(
@@ -114,6 +151,7 @@ class FsrsMemoryModel:
             raise InvalidMemorySnapshot(str(exc)) from exc
 
     @staticmethod
+    @lru_cache(maxsize=64)
     def _config(preset: PresetConfig) -> SchedulerConfig:
         try:
             return SchedulerConfig(
@@ -131,6 +169,11 @@ class FsrsMemoryModel:
         except FsrsCoreError as exc:
             raise InvalidMemorySnapshot(str(exc)) from exc
 
+    @staticmethod
+    @lru_cache(maxsize=256)
+    def _with_retention(config: SchedulerConfig, retention: float) -> SchedulerConfig:
+        return config.with_retention(retention)
+
     def _effective_config(
         self,
         card: CardMemoryState,
@@ -138,7 +181,7 @@ class FsrsMemoryModel:
     ) -> SchedulerConfig:
         config = self._config(preset)
         if card.retention_override is not None:
-            return config.with_retention(card.retention_override)
+            return self._with_retention(config, card.retention_override)
         return config
 
     def _elapsed(self, fsrs_card: Card, at: datetime) -> Elapsed:
@@ -246,11 +289,20 @@ class FsrsMemoryModel:
             raise InvalidMemorySnapshot(
                 "RSD requires stability and a last review; NEW cards have neither"
             )
-        elapsed = self._calendar.elapsed_study_days(card.last_review_at, at)
+        elapsed = self.elapsed_study_days(card.last_review_at, at)
+        return self.review_retrievability(card.stability, elapsed, preset)
+
+    def elapsed_study_days(self, start: datetime, end: datetime) -> int:
+        return self._calendar.elapsed_study_days(start, end)
+
+    def review_retrievability(
+        self, stability: float, elapsed_study_days: int, preset: PresetConfig,
+    ) -> float:
+        """Project a REVIEW state from its stability and elapsed FSRS study days."""
         try:
             return self._engine.retrievability_at(
-                card.stability,
-                elapsed,
+                stability,
+                elapsed_study_days,
                 preset.decay,
             )
         except FsrsCoreError as exc:

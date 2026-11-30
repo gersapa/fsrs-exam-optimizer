@@ -38,35 +38,32 @@ Carlo rolling-horizon policy optimizer**; it supplies Policy D.
 
 ## Status and authority
 
+- **REV-01–08 (2026-11-29, 0.3.0):** revision planner engine, typed contracts, two JSON Schemas, ADRs 0044–0046, app page handoff; no app file edited.
 - **POLICY-01–04, GATE-1B, SLICE-07B, and SLICE-07A–18 are complete (2026-11-23):** all four
   policies and five comparisons are implemented; Policy D is bounded Monte Carlo; synthetic,
   labelled external, and real per-user calibration, scenario comparison, an evaluated workload
-  frontier, future-only rolling replanning, versioned ledger persistence, fourteen JSON
+  frontier, future-only rolling replanning, versioned ledger persistence, sixteen JSON
   Schemas, a full `ExamScenario` round-trip, compute profiles, and a clean wheel/sdist with
   `py.typed` exist; new-card allocation is typed unsupported. **665
   per-slice/property/statistical tests and 6 performance tests pass**; F-11 is closed; the
   F-10 ordering/reset-episode guardrail and the ADR-0012 fuzz preview are enforced; ruff and
-  mypy are clean. ADR-0018's work-unit budget and optional time guard are implemented with
-  partial-result labels. ADR-0041 replaced the greedy Good proxy with expected-value `greedy_v2`; the 25k baseline+greedy guard measures 108.7 s.
-  Real per-user calibration is enabled under ADR-0037: 195 reset-safe observations across 43 cards, test log loss 1.2373 / Brier 0.6849, labelled
-  `personalized_calibration` with a single-user/sample-size warning; a labelled fallback-vs-
-  fitted pilot sensitivity check exists (not a superiority claim). The same-user Anki corpus
-  yields a labelled external calibration only (never personalized, no FSRS fitting), and
-  ANKI-03's duration model is exploratory with no time admission. There is no live app mode
-  (advisory/session/opt-in committed app-side; SLICE-11 not started). **ADR-0043 (license) is the only open decision.** See
-  [`docs/tasks/slices/`](docs/tasks/slices/README.md).
-- **SLICE-00 interface verification is complete and re-verified (SLICE-00R, 2026-11-22)** at
-  the historical pins `fsrs_cards@37ba588` and `fsrs-full@70d897e` (0.4.0); the engine was
-  re-pinned to 0.4.1 (ADR-0031) and the app source pin is `7673faf` (ADR-0035). See
-  [`docs/tasks/slices/`](docs/tasks/slices/README.md).
-- The 22 Nov 2026 audit reports **READY WITH LIMITATIONS**: FSRS-6 state and detailed logs
-  exist; pure transitions and RSD exist; the conditional grade model, all-attempt simulator,
-  optimizer, and rolling controller do not. The audit inspected the root-level
-  `data/library.sqlite`, which was **0 bytes**; the **active** backend database is
-  `apps/api/data/library.sqlite` and is populated (APP-DATA-01, 2026-11-23). SLICE-07B has
-  now fitted it, but the sample remains small and single-user.
-- Audit paths are *audit-reported*, not re-verified. Reconfirm against the checked-out
-  siblings before relying on them.
+  mypy are clean. ADR-0018's budget and optional time guard carry partial-result labels.
+  ADR-0041 made greedy `greedy_v2`; the 25k baseline+greedy guard measures 108.7 s.
+  ADR-0037 calibration: 195 reset-safe observations across 43 cards, test log loss 1.2373 /
+  Brier 0.6849, labelled `personalized_calibration` with a single-user/sample-size warning;
+  the fallback-vs-fitted pilot is a sensitivity check, not a superiority claim. The Anki
+  corpus yields external calibration only (no FSRS fitting); ANKI-03's duration model is
+  exploratory with no time admission. No live app mode (SLICE-11 not started). **ADR-0043
+  (license) is the only open decision.** See [`docs/tasks/slices/`](docs/tasks/slices/README.md).
+- **SLICE-00 verification is complete and re-verified (SLICE-00R)** at historical pins
+  `fsrs_cards@37ba588` and `fsrs-full@70d897e`; engine re-pinned to 0.4.1 (ADR-0031), app
+  source pin `7673faf` (ADR-0035).
+- The 22 Nov 2026 audit reports **READY WITH LIMITATIONS**: FSRS-6 state, logs, pure
+  transitions, and RSD exist; the grade model, all-attempt simulator, optimizer, and rolling
+  controller did not. The audited root `data/library.sqlite` was 0 bytes; the **active**
+  database is `apps/api/data/library.sqlite` (APP-DATA-01), now fitted but small and
+  single-user.
+- Audit paths are *audit-reported*; reconfirm against the checked-out siblings.
 - User decisions supersede incidental examples. Do not silently decide open product
   questions; isolate a default behind config and add an ADR if material.
 **Detail:** [`docs/PROJECT-INITIALIZATION-REPORT.md`](docs/PROJECT-INITIALIZATION-REPORT.md),
@@ -108,8 +105,11 @@ and real per-user (ADR-0037) fits; `select_grade_model` defaults to the generic 
 requires explicit opt-in, with `assess_calibration_sufficiency` reporting the 300/60/30/50
 guardrail (ADR-0039). `load_calibration_observations` parses the app export, and
 `evaluate_learning_curve` reports held-out metric plateaus. `fit_duration_model` is
-exploratory only (ANKI-03) and never enables time admission (ADR-0015).
-**Detail:** [`docs/architecture/02_CONTRACTS.md`](docs/architecture/02_CONTRACTS.md).
+exploratory only (ANKI-03) and never enables time admission (ADR-0015). `run_revision_simulation`
+and `plan_revision` run the revision planner on synthetic tier specs (ADR-0044/0045): protection
+timing search, five backward searches, card traces, and `revision_simulation/0.1.0` schemas.
+**Detail:** [`docs/architecture/02_CONTRACTS.md`](docs/architecture/02_CONTRACTS.md),
+[`docs/architecture/12_REVISION_PLANNER.md`](docs/architecture/12_REVISION_PLANNER.md).
 
 ## Benchmark
 
