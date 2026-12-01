@@ -65,8 +65,15 @@ The scheduler is deterministic for a given snapshot, policy, seed, and grade mod
 
 - `rollout_cache.RolloutCache` stores bounded checkpoints of deterministic study-day prefixes
   within one search.
-- `parallel_scoring.ParallelScoring` uses process workers for independent adaptive card
-  scoring; `ScoreCache` shares initial scores.
+- `parallel_scoring.ParallelScoring` attaches to `scheduler.batch_scorer` and scores missing
+  card batches in a persistent `ProcessPoolExecutor` using the `spawn` context. Each worker
+  builds its own `FsrsCalendar`, `FsrsMemoryModel`, and `AdaptiveScheduler`. Parallelism
+  starts only for batches of at least 256 uncached scores; `workers=1` and smaller batches
+  use the in-process path. Output order and values match the serial path, and planner clones
+  made during searches carry the attached scorer.
+- `parallel_scoring.ScoreCache` is a bounded (200,000-entry), lock-protected cache keyed by
+  card and time window. `group_unseen=True` reuses scores for equivalent new cards;
+  `time_independent_grades=True` broadens reuse when the grade model does not depend on time.
 - Seeds, snapshot fingerprints, engine version, grade-model id/version, and option values are
   the determinism inputs. Results must carry this provenance.
 

@@ -59,9 +59,14 @@ Do not present a forecast as a guarantee or as a globally optimal plan.
 
 ## Process and resource notes
 
-- `ParallelScoring` uses `ProcessPoolExecutor`; the app's job process should own its lifetime.
-- A frozen desktop build historically had trouble with multiprocessing spawn on Windows;
-  prefer the single-process path there unless the build is verified.
+- **Multicore scoring** is opt-in: wrap the job's planning/search calls in
+  `ParallelScoring(planner.scheduler, workers=N)`. The app can expose N as a job setting.
+  The pool uses the `spawn` context and each worker builds its own memory model; only
+  batches of at least 256 uncached scores parallelize, so small runs gain nothing.
+- The app's job process should own the pool lifetime (`with` block or explicit shutdown).
+  A frozen desktop build historically had trouble with multiprocessing spawn on Windows;
+  prefer one worker there unless the build is verified. Presets and the grade model must be
+  picklable to reach workers.
 - `RolloutCache` is per-search; do not share it across snapshots, seeds, or engine versions.
 - Search surfaces accept `max_points`, `on_candidate`, and a `memoize` hook for app-side
   progress and caching; scope caches to identical provenance inputs.

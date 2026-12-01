@@ -70,6 +70,29 @@ The application remains responsible for committing reviews, applying undo,
 and refreshing the memory snapshot. Rebuild the planner with the original
 scenario and reconciled progress before forecasting again.
 
+## Multicore scoring
+
+Parallelism is opt-in and process-based. `RevisionPlanner` has no `workers` argument;
+attach `ParallelScoring` to its scheduler for the duration of a plan or search:
+
+```python
+from revision_planner.parallel_scoring import ParallelScoring
+
+planner = RevisionPlanner(snapshot, scenario, options)
+with ParallelScoring(planner.scheduler, workers=8):
+    plan = planner.plan()
+```
+
+- Uses `ProcessPoolExecutor` with the `spawn` context; each worker builds its own memory
+  model, so memory scales with worker count.
+- Only batches of at least 256 uncached scores are parallelized; `workers=1` and small
+  batches stay in-process.
+- Input order is preserved and results match the serial path.
+- `ScoreCache` is bounded (200,000 entries) and lock-protected. `group_unseen=True` reuses
+  scores for equivalent new cards; `time_independent_grades=True` broadens reuse.
+- Windows and frozen builds must satisfy spawn rules (import-safe entry point, picklable
+  presets and grade model). Verify before enabling more than one worker in a frozen app.
+
 ## Run reverse searches
 
 | Goal | Library entry point |

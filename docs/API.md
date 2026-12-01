@@ -65,6 +65,34 @@ Advanced cap searches live in `revision_planner.search`:
 `automatic_daily_workload(planner, ceiling, *, reference_cap=None, on_candidate=None, memoize=None)`
 and `scan_daily_workload(planner, caps, *, on_candidate=None, memoize=None)`.
 
+## Parallel scoring
+
+Not part of `__all__`; import from the module:
+
+```python
+from revision_planner.parallel_scoring import ParallelScoring, ScoreCache
+
+ParallelScoring(scheduler, workers, *, group_unseen=False, cache=None,
+                time_independent_grades=False)
+```
+
+`ParallelScoring` is a context manager. On enter it sets `scheduler.batch_scorer`; on exit it
+clears it and shuts the pool down. `scheduler` is `planner.scheduler`.
+
+```python
+planner = RevisionPlanner(snapshot, scenario, options)
+with ParallelScoring(planner.scheduler, workers=8):
+    plan = planner.plan()
+```
+
+Behavior:
+
+- `ProcessPoolExecutor` with the `spawn` context; one calendar/memory model per worker.
+- Batches below 256 uncached scores, and `workers=1`, run in-process.
+- Results preserve input order and match the serial path.
+- `ScoreCache` is bounded at 200,000 entries and lock-protected; optional flags:
+  `group_unseen`, `time_independent_grades`.
+
 ## Errors
 
 All derive from `ExamOptimizerError`:
