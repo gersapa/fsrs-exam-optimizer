@@ -325,15 +325,15 @@ class RevisionPlanner:
         }
         self.existing_sizes = tuple(sum(tiers[key] == tier for key in existing_ids)
                                     for tier in (1, 2, 3))
-        if not self.existing_sizes[0] or (options.mode != "protect_a" and not self.existing_sizes[1]):
-            raise ValueError("a protected tier must contain cards already in study")
+        # A protected tier with no existing cards has nothing to protect: skip its
+        # floor instead of failing, so planning can continue on the remaining tiers.
         self.targets = (options.a_floor, options.b_floor, options.c_floor)
-        self.floors = {1: options.a_floor * self.existing_sizes[0]}
-        if options.mode != "protect_a":
+        self.floors = {}
+        if self.existing_sizes[0]:
+            self.floors[1] = options.a_floor * self.existing_sizes[0]
+        if options.mode != "protect_a" and self.existing_sizes[1]:
             self.floors[2] = options.b_floor * self.existing_sizes[1]
-        if options.protect_c:
-            if not self.existing_sizes[2]:
-                raise ValueError("protected Tier C must contain cards already in study")
+        if options.protect_c and self.existing_sizes[2]:
             self.floors[3] = options.c_floor * self.existing_sizes[2]
         for preset in snapshot.presets.values():
             memory.validate_preset(preset)

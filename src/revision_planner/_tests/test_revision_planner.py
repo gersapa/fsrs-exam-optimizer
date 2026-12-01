@@ -154,6 +154,32 @@ class PlannerTests(unittest.TestCase):
         self.assertEqual([t.new.target_cards for t in (a, b, c)], [.95, .85, .90])
         self.assertEqual([t.existing_protected for t in (a, b, c)], [True, True, False])
 
+    def test_tier_without_existing_cards_skips_its_floor(self):
+        snapshot, scenario = fixture()
+        no_a = replace(snapshot, cards=tuple(
+            self.as_new(card) if card.user_priority == 1 else card
+            for card in snapshot.cards))
+        planner = RevisionPlanner(no_a, scenario, Options("protect_ab", .95, .85))
+        self.assertEqual(planner.floors, {2: .85 * 8})
+        self.assertIsNotNone(planner.plan())
+
+    def test_protect_c_without_existing_cards_skips_tier_c(self):
+        snapshot, scenario = fixture()
+        no_c = replace(snapshot, cards=tuple(
+            self.as_new(card) if card.user_priority == 3 else card
+            for card in snapshot.cards))
+        planner = RevisionPlanner(no_c, scenario, Options(
+            "protect_ab_maximize_c", .95, .85, c_floor=.90, protect_c=True))
+        self.assertEqual(planner.floors, {1: .95 * 8, 2: .85 * 8})
+        self.assertIsNotNone(planner.plan())
+
+    def test_no_existing_cards_anywhere_still_plans(self):
+        snapshot, scenario = fixture()
+        blank = replace(snapshot, cards=tuple(self.as_new(card) for card in snapshot.cards))
+        planner = RevisionPlanner(blank, scenario, Options("protect_ab", .95, .85))
+        self.assertEqual(planner.floors, {})
+        self.assertIsNotNone(planner.plan())
+
     def test_modes_risk_and_reproducibility(self):
         snapshot, scenario = fixture()
         for mode in ("protect_a", "protect_ab", "protect_ab_maximize_c"):
