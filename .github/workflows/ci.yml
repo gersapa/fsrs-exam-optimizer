@@ -84,7 +84,4 @@ jobs:
         run: uv run mypy src
 
       - name: Tests
-        run: |
-          uv run pytest \
-            tests/unit tests/contract tests/parity tests/architecture \
-            tests/integration tests/property tests/statistical -q
+        run: uv run pytest

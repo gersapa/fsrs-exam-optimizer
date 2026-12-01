@@ -1,8 +1,0 @@
-{
-  "schema_version": "0.1.0",
-  "status": "unsupported",
-  "reason": "no candidate new-card pool and no first-learning model were supplied; new-card allocation is unsupported",
-  "warnings": [
-    "no_fabricated_gains: no new-card benefit is estimated or reported."
-  ]
-}

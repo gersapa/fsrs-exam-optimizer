@@ -4,13 +4,13 @@ build-backend = "hatchling.build"
 
 [project]
 name = "fsrs-exam-optimizer"
-version = "0.3.0"
-description = "Exam-oriented FSRS scheduling optimizer over fsrs-full"
+version = "0.1.0"
+description = "Revision planning library for exam-oriented FSRS study"
 readme = "README.md"
 requires-python = ">=3.11"
-keywords = ["fsrs", "spaced repetition", "exam", "scheduling", "optimization"]
+keywords = ["fsrs", "spaced repetition", "exam", "scheduling", "revision"]
 classifiers = [
-    "Development Status :: 3 - Alpha",
+    "Development Status :: 2 - Pre-Alpha",
     "Intended Audience :: Developers",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.11",
@@ -58,7 +58,3 @@ packages = ["fsrs_exam_optimizer"]
 testpaths = ["tests"]
 addopts = "-q"
 pythonpath = ["src", "."]
-markers = [
-    "slow: long-running offline benchmark (Gate 1 and release gates)",
-    "gate1b: four-policy 25k GATE-1B benchmark (explicit run)",
-]
