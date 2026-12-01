@@ -1,30 +1,96 @@
-# fsrs-exam-optimizer
+# Revision Planner 0.1.0
 
-Revision planning library for exam-oriented FSRS study, built on top of
-[`fsrs-full`](https://github.com/gersapa/fsrs-full).
+Exam revision forecasting and one-card-at-a-time advisory scheduling over FSRS-6.
+This repository contains the planner source, a runnable example, and the planner's
+regression suite. It runs independently of the simulator, FSRS Cards, and the source
+checkouts.
 
-> **Status: rebuild in progress.** This package was reset to a blank scaffold on
-> 2026-11-30. The previous 0.3.0 implementation is preserved at the
-> `archive/pre-reset-0.3.0` tag and the `archive/v0.3.0` branch.
+## Documentation
 
-## Intended shape
+See [docs/README.md](docs/README.md) for the architecture, API reference, integration guide,
+and the documentation audit.
 
-The library will back two surfaces in the FSRS Cards app:
+## Install and verify in this repository
 
-1. **Revision Simulator** — explore forward/backward revision scenarios.
-2. **Revision Scheduler** — turn a scenario into a dated, read-only study plan.
-
-The design contracts for both surfaces are not final yet. Nothing in this
-package is stable until the first capability slice lands.
-
-## Development
+This repository contains the Revision Planner 0.1.0 release. It uses uv and the sibling
+`fsrs-full` checkout at `../Kuremo/fsrs-full` (`fsrs-full==0.4.1`):
 
 ```powershell
 uv sync
-uv run ruff check .
-uv run mypy src
 uv run pytest
+uv run python -m revision_planner.selftest
+uv run python -m revision_planner.example
+uv build
 ```
 
-`fsrs-full` is resolved from the sibling checkout at `../Kuremo/fsrs-full`
-(see `[tool.uv.sources]`).
+The distribution name is `revision-planner` and the import name is `revision_planner`. The
+package checks at import that `fsrs_core` is exactly 0.4.1. See `PROVENANCE.md` and
+`LICENSE-NOTICE.md` for provenance and license status.
+
+## Build a plan
+
+The runnable example constructs real request objects for a 12-card collection.
+Open `src/revision_planner/example.py` to see every input. Once installed, the
+same code is available as `revision_planner.example`.
+
+```python
+from revision_planner import compare_strategies, find_daily_workload
+from revision_planner.example import build_planner
+
+planner = build_planner()
+plan = planner.plan()
+forecast = plan.adaptive.forecasts[0]
+comparison = compare_strategies(planner, optimized_policy=plan.adaptive.policy)
+workload = find_daily_workload(planner, (0, 2, 4, 6))
+```
+
+Use `RevisionPlanner(snapshot, scenario, options)` with your own data.
+
+| Input | What the caller supplies |
+| --- | --- |
+| `MemorySnapshot` | A consistent, timestamped export of eligible cards and their referenced presets. Card, preset, and subject IDs use UUID strings. Preserve each card's latest FSRS state, due time, and tier metadata. |
+| `PresetConfig` | The actual 21 FSRS-6 parameters, scheduling retention, learning steps, and relearning steps. `fsrs_adapter.default_fsrs6_preset` supplies the engine defaults for synthetic examples. |
+| `ExamScenario` | Aware exam and start instants, IANA timezone, study-day rollover, daily and horizon budgets, study and blackout dates, and a required new-card policy. Attempt limits include reviews, learning, and relearning. |
+| `Options` | Protection mode and recall targets, seed and rollout counts, missed-day allowance, tier weights and new-card eligibility. Use fractions between zero and one for exam recall floors. The scenario and options define the run's settings. |
+| `Progress` | Actual attendance, misses, and used workload for replanning mid-revision. Use `Progress.from_committed` with committed observations and undone IDs. Start with a fresh snapshot from the same point in time as the ledger. |
+
+`plan.adaptive` and `plan.day_one` return policy and forecast alternatives.
+`passed_validation` reports whether the configured targets passed in the
+validation rollouts. Existing and newly started cards have separate
+cohorts within each tier. Report expected recalled cards and expected
+attempts as forecasts. `compare_strategies` compares four policies using
+matched inputs and paired seeds.
+
+## Advise the next review and replan
+
+Open a session with `planner.session(day, policy, now=aware_instant)`.
+`session.next()` returns one attempt or `None`. Apply a rating to the
+in-memory session with `session.rate(attempt, rating, at=actual_time)`.
+The application remains responsible for committing reviews, applying undo,
+and refreshing the memory snapshot. Rebuild the planner with the original
+scenario and reconciled progress before forecasting again.
+
+## Run reverse searches
+
+| Goal | Library entry point |
+| --- | --- |
+| Compare daily caps | `find_daily_workload(planner, caps)` evaluates the requested cap grid. `search.automatic_daily_workload` estimates and validates candidates. `search.scan_daily_workload` checks caps in order and stops at the first pass. |
+| Find the latest start | `find_revision_start(planner, dates, daily_cap)` compares start dates. The `method` argument selects manual, automatic, or full-scan behavior. |
+| Estimate catch-up workload | `catch_up_workload(planner, prior_daily_cap, caps)` uses the reconciled snapshot and progress. |
+| Compare new-card intake | `max_new_intake(planner, new_caps)` ranks passing candidates by expected starts. Enable new cards in the scenario and applicable tiers. |
+| Compare start dates and workload | `start_workload_frontier(planner, dates, caps)` returns a latest-start result per cap. |
+
+Search results report candidate values and feasibility. If you supply
+`max_points`, inspect the result status before interpreting the best
+tested point. Candidate callbacks report which values are being evaluated.
+The optional `memoize(scenario, options, progress, point, compute)` hook lets
+an application reuse candidate results. Scope any shared cache to the same
+snapshot, engine version, grade model, and seed inputs. The library has no
+requirement for an application-managed cache.
+
+## Source and provenance
+
+`pyproject.toml` builds the Python distribution. The source package includes
+the regression suite and its own fixture. Run `uv build --wheel` to build a
+wheel from source. See `PROVENANCE.md` for source hashes and the scope of this
+release. See `LICENSE-NOTICE.md` for current licensing status.

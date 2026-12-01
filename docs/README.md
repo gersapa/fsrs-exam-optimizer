@@ -1,0 +1,29 @@
+# Documentation index
+
+Revision Planner 0.1.0 — exam revision planning and one-card-at-a-time advisory scheduling
+over FSRS-6. Distribution `revision-planner`, import package `revision_planner`.
+
+## Read order
+
+1. [`../README.md`](../README.md) — what it is, install, quick start.
+2. [`ARCHITECTURE.md`](ARCHITECTURE.md) — inputs, pipeline, planner/scheduler, module map.
+3. [`API.md`](API.md) — public exports, signatures, models, errors, protocols.
+4. [`INTEGRATION.md`](INTEGRATION.md) — how FSRS Cards should call it; read-only guarantees.
+5. [`AUDIT-2026-11-30.md`](AUDIT-2026-11-30.md) — documentation audit and corrections.
+
+## Source of truth
+
+The code and `pyproject.toml` are authoritative. This documentation is a summary; the audit
+record lists what was checked against the source on 2026-11-30.
+
+## Repository map
+
+| Path | Purpose |
+|---|---|
+| `src/revision_planner/` | The library: planner, scheduler, search, models, FSRS adapter, protocols, helpers. |
+| `src/revision_planner/_tests/` | Planner regression suite and package-local fixtures. |
+| `src/revision_planner/example.py` | Runnable forward forecast, policy comparison, workload search. |
+| `src/revision_planner/selftest.py` | Runs the regression suite from an installed wheel. |
+| `PROVENANCE.md` | Source archive, hashes, and packaging relationship. |
+| `LICENSE-NOTICE.md` | License status: private project use, no public redistribution license. |
+| `licenses/` | Upstream fsrs-full and tzdata notices. |

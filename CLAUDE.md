@@ -1,34 +1,56 @@
-# CLAUDE.md — fsrs-exam-optimizer (blank rebuild)
+# CLAUDE.md — fsrs-exam-optimizer
 
-> The package was reset to a blank scaffold on 2026-11-30. The 0.3.0 state is preserved at the
-> `archive/pre-reset-0.3.0` tag and `archive/v0.3.0` branch; read those for prior design work.
+> This repository now contains the packaged **Revision Planner 0.1.0** release. The repo name
+> stays `fsrs-exam-optimizer`; the distribution is `revision-planner` and the import package is
+> `revision_planner`. The previous 0.3.0 `fsrs_exam_optimizer` implementation is preserved at
+> the `archive/pre-reset-0.3.0` tag.
 
 ## Mission
 
-Build a standalone library that turns FSRS memory state and exam constraints into revision
-decisions. It backs two app surfaces:
+Provide exam revision planning and one-card-at-a-time advisory scheduling over FSRS-6. The
+FSRS Cards app will use it for two surfaces:
 
-- **Revision Simulator** — explore forward/backward revision scenarios.
-- **Revision Scheduler** — turn a scenario into a dated, read-only study plan.
+- **Revision Simulator** — forward/backward scenario exploration.
+- **Revision Scheduler** — a dated, read-only study plan.
 
-The Scheduler contract is still being designed with the user. Do not assume the old
-`run_revision_simulation` / `plan_revision` API.
+## Source and provenance
 
-## Rules that still apply
+- Imported from `Revision_Planner_0.1.0_Standalone/Revision_Planner_0.1.0` (source archive
+  `FSRS2000-standalone.zip`). See `PROVENANCE.md`.
+- The simulator distribution is deliberately **not** imported; FSRS Cards has its own UI.
+- `LICENSE-NOTICE.md`: private project use, no public redistribution license recorded yet.
+
+## Package layout
+
+- `src/revision_planner/` — `orchestrator.py` (RevisionPlanner), `scheduler.py`
+  (AdaptiveScheduler), `search.py`, `models.py`, `inputs.py`, `parallel_scoring.py`,
+  `rollout_cache.py`, plus the FSRS adapter, protocols, calendar, expectation, objective,
+  scope, state, grade model, synthetic, errors, and calibration label.
+- `src/revision_planner/_tests/` — the planner regression suite and package-local fixtures.
+- `example.py` and `selftest.py` — runnable API and installed-wheel self-test.
+
+## Rules
 
 1. Standalone package; no app/ORM/UI imports.
-2. Never reimplement FSRS; wrap `fsrs-full` through an adapter.
-3. Read-only simulation; only real user reviews are persisted (by the app).
-4. Results must carry engine/model/seed/parameter provenance.
+2. Never reimplement FSRS-6 math. Only `fsrs_adapter.py` and `grade_model.py` use
+   `fsrs_core` beyond the package initializer's exact-version check (tests and `example.py`
+   import it for fixtures and engine defaults); keep the `fsrs-full==0.4.1` pin and the
+   import-time version check.
+3. Read-only: the library computes plans/forecasts; only the app persists real reviews.
+4. Results carry engine/model/seed/parameter provenance.
 5. Claims are conservative; no global-optimality claims.
-6. User decisions supersede incidental examples. Label open questions `[OPEN DECISION]`.
+6. The planner modules (`inputs`, `orchestrator`, `parallel_scoring`, `rollout_cache`,
+   `scheduler`, `search`, `example`, `selftest`, `_tests`) are not written for strict mypy;
+   the models, FSRS adapter, protocols, and domain helper modules are checked strictly (see
+   `pyproject.toml` overrides).
 
 ## Integration
 
-- FSRS engine: `D:\_Projects\Kuremo\fsrs-full`, pinned via `fsrs-full>=0.4.1,<0.5` and the
-  `[tool.uv.sources]` sibling path.
-- Consumer app: `D:\_Projects\fsrs_cards` (read-only from here). The app currently no longer
-  imports this package; it will be rewired when the new API is defined.
+- Consumer app: `D:\_Projects\fsrs_cards` (read-only from here). It currently imports neither
+  package; when rewired it must import `revision_planner` only from
+  `infrastructure/exam_optimizer/`.
+- The app's dependency name must change from `fsrs-exam-optimizer` to `revision-planner`, and
+  its PyInstaller spec + import-boundary guard must reference `revision_planner`.
 - `exam_revision` is out of scope. Never import it.
 
 ## Commands
@@ -38,12 +60,14 @@ uv sync
 uv run ruff check .
 uv run mypy src
 uv run pytest
+uv run python -m revision_planner.selftest
+uv run python -m revision_planner.example
 uv build
 ```
 
 ## Workflow
 
 - Smallest independently testable slice; tests first where practical.
-- After edits: run ruff, mypy, pytest; build a wheel.
+- After edits: ruff, mypy, pytest, selftest, wheel build.
 - Keep `README.md` truthful about what exists.
 - Do not claim unexecuted commands as passing.

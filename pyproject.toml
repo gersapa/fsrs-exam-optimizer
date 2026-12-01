@@ -1,33 +1,17 @@
 [build-system]
-requires = ["hatchling>=1.27"]
-build-backend = "hatchling.build"
+requires = ["uv_build>=0.10,<0.13"]
+build-backend = "uv_build"
 
 [project]
-name = "fsrs-exam-optimizer"
+name = "revision-planner"
 version = "0.1.0"
-description = "Revision planning library for exam-oriented FSRS study"
+description = "Exam revision planning and advisory adaptive scheduling over FSRS-6"
 readme = "README.md"
 requires-python = ">=3.11"
-keywords = ["fsrs", "spaced repetition", "exam", "scheduling", "revision"]
-classifiers = [
-    "Development Status :: 2 - Pre-Alpha",
-    "Intended Audience :: Developers",
-    "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.11",
-    "Typing :: Typed",
-]
-dependencies = [
-    "fsrs-full>=0.4.1,<0.5",
-    "tzdata>=2025.2",
-]
-
-[project.urls]
-Repository = "https://github.com/gersapa/fsrs-exam-optimizer"
+dependencies = ["fsrs-full==0.4.1", "tzdata>=2025.2"]
 
 [dependency-groups]
 dev = [
-    "hypothesis>=6",
-    "jsonschema>=4.23",
     "mypy>=1.11",
     "pytest>=8",
     "ruff>=0.6",
@@ -36,8 +20,9 @@ dev = [
 [tool.uv.sources]
 fsrs-full = { path = "../Kuremo/fsrs-full", editable = true }
 
-[tool.hatch.build.targets.wheel]
-packages = ["src/fsrs_exam_optimizer"]
+[tool.uv.build-backend]
+source-include = ["PROVENANCE.md", "LICENSE-NOTICE.md", "licenses/**"]
+source-exclude = ["wheelhouse/**"]
 
 [tool.ruff]
 line-length = 100
@@ -52,9 +37,25 @@ ignore = ["E501"]
 python_version = "3.11"
 strict = true
 mypy_path = "src"
-packages = ["fsrs_exam_optimizer"]
+packages = ["revision_planner"]
+
+# The planner modules are imported from the 0.1.0 release and are not written for
+# strict mode yet; the contracts/adapters/domain modules are checked strictly.
+[[tool.mypy.overrides]]
+module = [
+    "revision_planner.example",
+    "revision_planner.inputs",
+    "revision_planner.orchestrator",
+    "revision_planner.parallel_scoring",
+    "revision_planner.rollout_cache",
+    "revision_planner.scheduler",
+    "revision_planner.search",
+    "revision_planner.selftest",
+    "revision_planner._tests.*",
+]
+ignore_errors = true
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["src/revision_planner/_tests"]
 addopts = "-q"
-pythonpath = ["src", "."]
+pythonpath = ["src"]
