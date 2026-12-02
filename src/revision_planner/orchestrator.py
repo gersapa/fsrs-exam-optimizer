@@ -3,8 +3,9 @@
 from collections import Counter
 from dataclasses import dataclass
 from datetime import date, timedelta
+from decimal import ROUND_HALF_UP, Decimal
 from hashlib import blake2b
-from math import ceil, floor, isfinite, isqrt
+from math import ceil, isfinite, isqrt
 from random import Random
 from statistics import mean
 
@@ -70,7 +71,7 @@ def _screen_durations(count, evaluate):
 @dataclass(frozen=True)
 class Options:
     mode: str
-    a_floor: float
+    a_floor: float | None
     b_floor: float | None = .85
     weights: tuple[float, float, float] = (9., 5., 2.)
     missed_fraction: float = 0
@@ -96,6 +97,8 @@ class Options:
     reassess_high_yield_relearning: bool = False
     high_yield_relearning_after: int = 1
     timing_search: str = "soo"
+    reassess_testable_relearning: bool = False
+    testable_relearning_after: int = 1
 
     def __post_init__(self):
         if self.timing_search not in TIMING_SEARCHES:
@@ -103,6 +106,7 @@ class Options:
         for label, enabled, threshold in (
             ("Vital", self.reassess_vital_relearning, self.vital_relearning_after),
             ("High-Yield", self.reassess_high_yield_relearning, self.high_yield_relearning_after),
+            ("Testable", self.reassess_testable_relearning, self.testable_relearning_after),
         ):
             if type(enabled) is not bool:
                 raise ValueError(f"{label} relearning reassessment must be on or off")
@@ -110,10 +114,8 @@ class Options:
                 raise ValueError(f"{label} relearning threshold must be a nonnegative whole number")
         if self.mode not in MODES or self.pattern not in PATTERNS:
             raise ValueError("unknown revision mode or absence pattern")
-        if not 0 <= self.a_floor <= 1 or (
-            self.b_floor is None and self.mode != "protect_a"
-            or self.b_floor is not None and not 0 <= self.b_floor <= 1
-        ):
+        if any(target is not None and not 0 <= target <= 1
+               for target in (self.a_floor, self.b_floor)):
             raise ValueError("tier floors must be fractions from zero to one")
         if self.c_floor is not None and not 0 <= self.c_floor <= 1:
             raise ValueError("Tier C target must be a fraction from zero to one")
@@ -156,8 +158,10 @@ class Options:
         thresholds = {}
         if self.reassess_vital_relearning:
             thresholds[1] = self.vital_relearning_after
-        if self.reassess_high_yield_relearning and self.mode != "protect_a":
+        if self.reassess_high_yield_relearning:
             thresholds[2] = self.high_yield_relearning_after
+        if self.reassess_testable_relearning and self.mode != "protect_ab":
+            thresholds[3] = self.testable_relearning_after
         return thresholds
 
 
@@ -211,6 +215,7 @@ class Forecast:
     weighted_recalls: tuple[float, ...] = ()
     weighted_new_recalls: tuple[float, ...] = ()
     rollout_recalls: tuple[tuple[float, ...], ...] = ()
+    joint_success_with_c_target: float | None = None
 
 
 @dataclass(frozen=True)
@@ -325,15 +330,18 @@ class RevisionPlanner:
         }
         self.existing_sizes = tuple(sum(tiers[key] == tier for key in existing_ids)
                                     for tier in (1, 2, 3))
-        # A protected tier with no existing cards has nothing to protect: skip its
-        # floor instead of failing, so planning can continue on the remaining tiers.
         self.targets = (options.a_floor, options.b_floor, options.c_floor)
         self.floors = {}
-        if self.existing_sizes[0]:
-            self.floors[1] = options.a_floor * self.existing_sizes[0]
-        if options.mode != "protect_a" and self.existing_sizes[1]:
-            self.floors[2] = options.b_floor * self.existing_sizes[1]
-        if options.protect_c and self.existing_sizes[2]:
+        for tier in ((1,) if options.mode == "protect_a" else (1, 2)):
+            size = self.existing_sizes[tier - 1]
+            if size:
+                target = self.targets[tier - 1]
+                if target is None:
+                    raise ValueError(f"Enter a recall target for protected Tier {'AB'[tier - 1]}.")
+                self.floors[tier] = target * size
+        if options.protect_c:
+            if not self.existing_sizes[2]:
+                raise ValueError("protected Tier C must contain cards already in study")
             self.floors[3] = options.c_floor * self.existing_sizes[2]
         for preset in snapshot.presets.values():
             memory.validate_preset(preset)
@@ -341,7 +349,8 @@ class RevisionPlanner:
                                            options.attempt_seconds, existing_ids=existing_ids,
                                            deck_factors=options.deck_factors, calendar=self.calendar)
         initial = (options.missed_days if options.missed_days is not None
-                   else floor(len(self.original_days) * options.missed_fraction + .5))
+                   else int((Decimal(str(options.missed_fraction)) * len(self.original_days))
+                            .to_integral_value(rounding=ROUND_HALF_UP)))
         if initial > len(self.original_days):
             raise ValueError("missed-day allowance exceeds eligible sessions")
         if options.pattern == "none" and initial:
@@ -534,7 +543,7 @@ class RevisionPlanner:
 
     def _restore_day(self, day, cards, counts, revision_attempts):
         for card_id, (state, attempts) in day.changes.items():
-            if revision_attempts is not None and card_id in self.scheduler.existing_ids:
+            if revision_attempts is not None:
                 revision_attempts[card_id] += attempts - counts.get(card_id, 0)
             cards[card_id] = state
             counts[card_id] = attempts
@@ -632,14 +641,23 @@ class RevisionPlanner:
                 runs.append(outcome)
                 if progress is not None:
                     advance()
+            passes = [self._passes(run) for run in runs]
+            c_target = self.targets[2]
+            joint_with_c = None
+            if c_target is not None and self.existing_sizes[2] and 3 not in self.floors:
+                required = c_target * self.existing_sizes[2]
+                joint_with_c = mean(
+                    passed and run[3][2][0] + 1e-8 >= required
+                    for passed, run in zip(passes, runs, strict=True)
+                )
             forecasts.append(Forecast(
                 pattern, count, rollouts, tuple(mean(r[0][i] for r in runs) for i in range(3)),
-                mean(r[1] for r in runs), mean(self._passes(r) for r in runs),
+                mean(r[1] for r in runs), mean(passes),
                 tuple(mean(r[2][i] for r in runs) for i in range(3)),
                 tuple(self._tier_forecast(runs, i) for i in range(3)),
                 tuple(mean(r[3][i][3] for r in runs) for i in range(3)),
                 tuple(mean(r[3][i][4] for r in runs) for i in range(3)),
-                tuple(r[0] for r in runs),
+                tuple(r[0] for r in runs), joint_with_c,
             ))
         return Alternative(policy, tuple(forecasts), all(
             f.joint_success >= self.options.minimum_joint_success for f in forecasts
@@ -667,6 +685,14 @@ class RevisionPlanner:
                       for goal in (tier.new_requirement, tier.coverage_requirement) if goal)
                      for f in alternative.forecasts), objective)
 
+    def evaluate_day_one(self, *, progress=None, trace_factory=None):
+        """Evaluate the configured day-one policy at full workload with the starting seed."""
+        quota = self.options.fixed_protection_quota
+        return self._evaluate(
+            Policy(1, 1. if quota is None else quota), self.options.validation_rollouts, 0,
+            progress=progress, trace_factory=trace_factory,
+        )
+
     def plan(self, *, progress=None, trace_for_policy=None):
         # Screen the trigger dates, then test partial allocations around the leader.
         prefix_cache = RolloutCache()
@@ -674,7 +700,11 @@ class RevisionPlanner:
         fractions = (.25, .5, .75, 1.) if self.options.mode == "protect_ab" else (1.,)
         quota = self.options.fixed_protection_quota
         if quota is not None:
-            policies = [Policy(1, quota, fraction) for fraction in fractions]
+            trace_factory = trace_for_policy(Policy(1, quota)) if trace_for_policy else None
+            fixed = self.evaluate_day_one(progress=progress, trace_factory=trace_factory)
+            return self._plan_result(fixed, fixed, 1)
+        if not self.floors:
+            policies = [Policy(1, 1., fraction) for fraction in fractions]
             selected = max(
                 (self._evaluate(policy, self.options.validation_rollouts, self.options.search_rollouts,
                                 trace_factory=trace_for_policy(policy) if trace_for_policy else None,
@@ -737,7 +767,7 @@ class RevisionPlanner:
             for reserve in (.25, .5, .75):
                 policy = Policy(day, reserve, leader.workload_fraction)
                 refinements[policy] = None
-        if 2 in self.floors and starts:
+        if 1 in self.floors and 2 in self.floors and starts:
             for day in nearby:
                 for a_start, b_start in ((day, leader.protection_start),
                                          (leader.protection_start, day)):

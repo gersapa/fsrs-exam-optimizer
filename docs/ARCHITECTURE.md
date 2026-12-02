@@ -14,7 +14,7 @@ results are estimates with provenance, not guarantees.
 | `CardMemoryState` | One card's state (`NEW`, `LEARNING`, `REVIEW`, `RELEARNING`), stability, difficulty, due time, step, review counts, and selection metadata (`deck_id`, `tags`, `user_priority`). |
 | `PresetConfig` | The 21 FSRS-6 parameters, desired retention, learning/relearning steps, maximum interval, fuzzing, and version. |
 | `ExamScenario` | Aware exam and plan-start instants, IANA timezone, study-day rollover, allowed/blackout dates, daily and total attempt/time caps, `Scope`, `Objective`, `Replanning`, `OptimizerOptions`, and a required keyword-only `new_card_policy`. |
-| `Options` | Protection mode (`protect_a`, `protect_ab`, `protect_ab_maximize_c`), tier floors, weights, seed, rollout counts, missed-day allowance, new-card tier rules, timing search. |
+| `Options` | Protection mode (`protect_a`, `protect_ab`, `protect_ab_maximize_c`), tier floors, weights, seed, rollout counts, missed-day allowance, new-card tier rules, timing search, and experimental per-tier relearning reassessment thresholds (Vital, High-Yield, Testable). |
 | `Progress` | Actual attendance, misses, and workload already used. `Progress.from_committed(...)` builds it from committed observations and undone IDs. |
 
 ## Pipeline

@@ -51,7 +51,7 @@ Use `RevisionPlanner(snapshot, scenario, options)` with your own data.
 | `MemorySnapshot` | A consistent, timestamped export of eligible cards and their referenced presets. Card, preset, and subject IDs use UUID strings. Preserve each card's latest FSRS state, due time, and tier metadata. |
 | `PresetConfig` | The actual 21 FSRS-6 parameters, scheduling retention, learning steps, and relearning steps. `fsrs_adapter.default_fsrs6_preset` supplies the engine defaults for synthetic examples. |
 | `ExamScenario` | Aware exam and start instants, IANA timezone, study-day rollover, daily and horizon budgets, study and blackout dates, and a required new-card policy. Attempt limits include reviews, learning, and relearning. |
-| `Options` | Protection mode and recall targets, seed and rollout counts, missed-day allowance, tier weights and new-card eligibility. Use fractions between zero and one for exam recall floors. The scenario and options define the run's settings. |
+| `Options` | Protection mode and recall targets, seed and rollout counts, missed-day allowance, tier weights and new-card eligibility. A target is required only for a populated protected tier, so an empty tier can use `a_floor=None`. Experimental `reassess_*_relearning` flags with `*_relearning_after` thresholds reassess due relearning cards for the Vital, High-Yield, and Testable tiers; all are off by default. Use fractions between zero and one for exam recall floors. The scenario and options define the run's settings. |
 | `Progress` | Actual attendance, misses, and used workload for replanning mid-revision. Use `Progress.from_committed` with committed observations and undone IDs. Start with a fresh snapshot from the same point in time as the ledger. |
 
 `plan.adaptive` and `plan.day_one` return policy and forecast alternatives.
@@ -103,9 +103,14 @@ with ParallelScoring(planner.scheduler, workers=8):
 | Compare new-card intake | `max_new_intake(planner, new_caps)` ranks passing candidates by expected starts. Enable new cards in the scenario and applicable tiers. |
 | Compare start dates and workload | `start_workload_frontier(planner, dates, caps)` returns a latest-start result per cap. |
 
-Search results report candidate values and feasibility. If you supply
-`max_points`, inspect the result status before interpreting the best
-tested point. Candidate callbacks report which values are being evaluated.
+Search results report candidate values and feasibility. A configured Tier C
+recall target is a benchmark for forward plans and an acceptance threshold for
+reverse searches; it does not change how reviews are scheduled. Set
+`Options.protect_c=True` to protect Tier C in both directions. Pass
+`date_overrides` to pin specific dates while searching a daily cap.
+`max_new_intake` uses the planner's `maximize_new_starts` option, so set it when
+the search should prioritize new starts. If you supply `max_points`, inspect
+the result status before interpreting the best tested point. Candidate callbacks report which values are being evaluated.
 The optional `memoize(scenario, options, progress, point, compute)` hook lets
 an application reuse candidate results. Scope any shared cache to the same
 snapshot, engine version, grade model, and seed inputs. The library has no

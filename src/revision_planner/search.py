@@ -68,10 +68,17 @@ class SearchPoint:
     calendar_days_before_exam: int
     daily_cap: int | None
     unavailable_reason: str | None = None
+    minimum_joint_success: float = 1.
 
     @property
     def passed(self):
-        return self.plan is not None and self.plan.adaptive.passed_validation
+        if self.plan is None or not self.plan.adaptive.passed_validation:
+            return False
+        return all(
+            forecast.joint_success_with_c_target is None
+            or forecast.joint_success_with_c_target >= self.minimum_joint_success
+            for forecast in self.plan.adaptive.forecasts
+        )
 
     @property
     def expected_attempts_per_day(self):
@@ -112,7 +119,13 @@ def _run_search(values, evaluate, max_points, pre_revision=None, *, rank=None, o
     return ReverseSearch(values, tuple(points), best, status, pre_revision)
 
 
-def _bounded_scenario(scenario, cap):
+def _bounded_scenario(scenario, cap, date_overrides=None):
+    if date_overrides:
+        if scenario.daily_attempt_caps is None:
+            raise ValueError("date overrides require per-date attempt caps")
+        return replace(scenario, daily_attempt_caps={
+            day: date_overrides.get(day, cap) for day in scenario.daily_attempt_caps
+        })
     if scenario.daily_attempt_caps is None:
         return replace(scenario, daily_attempt_cap=cap)
     return replace(scenario, daily_attempt_caps={
@@ -120,17 +133,18 @@ def _bounded_scenario(scenario, cap):
     })
 
 
-def _candidate(base, snapshot, scenario, value, cap, *, progress=None, maximize_new_starts=False,
-               memoize=None):
+def _candidate(base, snapshot, scenario, value, cap, *, progress=None, memoize=None):
     exam_day = base.calendar.study_day(scenario.exam_at)
     days_before = (exam_day - base.calendar.study_day(scenario.plan_start_at)).days
-    options = replace(base.options, protect_c=base.options.protect_c or base.options.c_floor is not None,
-                      maximize_new_starts=maximize_new_starts)
+    # Reverse searches keep the caller's scheduling options. A configured Tier C
+    # target is an acceptance threshold in SearchPoint.passed, not a protection.
+    options = base.options
     def compute():
         planner = RevisionPlanner(snapshot, scenario, options, progress=progress,
                                   memory=base.scheduler.memory, grades=base.scheduler.grades)
         planner.scheduler.batch_scorer = base.scheduler.batch_scorer
-        return SearchPoint(value, planner.plan(), len(planner.days), days_before, cap)
+        return SearchPoint(value, planner.plan(), len(planner.days), days_before, cap,
+                           minimum_joint_success=options.minimum_joint_success)
 
     return (compute() if memoize is None else
             memoize(scenario, options, progress, ("candidate", value, cap), compute))
@@ -142,22 +156,24 @@ def _caps(values):
     return tuple(sorted(set(values)))
 
 
-def find_daily_workload(planner, daily_caps, *, max_points=None, on_candidate=None, memoize=None):
+def find_daily_workload(planner, daily_caps, *, max_points=None, on_candidate=None, memoize=None,
+                        date_overrides=None):
     """Evaluate the requested daily cap grid, honoring stricter date and horizon limits."""
     return _run_search(_caps(daily_caps), lambda cap: _candidate(
-        planner, planner.snapshot, _bounded_scenario(planner.scenario, cap), cap, cap,
-        progress=planner.progress, memoize=memoize,
+        planner, planner.snapshot, _bounded_scenario(planner.scenario, cap, date_overrides),
+        cap, cap, progress=planner.progress, memoize=memoize,
     ), max_points, on_candidate=on_candidate)
 
 
-def scan_daily_workload(planner, caps, *, on_candidate=None, memoize=None):
+def scan_daily_workload(planner, caps, *, on_candidate=None, memoize=None, date_overrides=None):
     """Validate consecutive caps in ascending order until the minimum is found."""
     points = []
     best = None
     for cap in caps:
         if on_candidate is not None:
             on_candidate(cap)
-        point = _candidate(planner, planner.snapshot, _bounded_scenario(planner.scenario, cap),
+        scenario = _bounded_scenario(planner.scenario, cap, date_overrides)
+        point = _candidate(planner, planner.snapshot, scenario,
                            cap, cap, progress=planner.progress, memoize=memoize)
         points.append(point)
         if point.passed:
@@ -170,7 +186,7 @@ def scan_daily_workload(planner, caps, *, on_candidate=None, memoize=None):
 AUTOMATIC_WORKLOAD_CHECKS = 8
 
 
-def workload_ceiling(planner):
+def workload_ceiling(planner, *, date_overrides=None):
     """Bound the automatic search using the calendar and workload limits."""
     scenario = planner.scenario
     progress = planner.progress
@@ -179,6 +195,8 @@ def workload_ceiling(planner):
     )
     limits = []
     for day in planner.days:
+        if date_overrides and day in date_overrides:
+            continue
         start = max(planner.current_at, review_instant(scenario, planner.calendar, day))
         end = min(scenario.exam_at, planner.calendar.day_start(day + timedelta(days=1)))
         seconds = max(0, (end - start).total_seconds())
@@ -190,7 +208,7 @@ def workload_ceiling(planner):
         if quota:
             fraction = min(fraction, quota)
         limit = ceil(limit / fraction)
-        if scenario.daily_attempt_caps is not None and scenario.daily_attempt_caps.get(day) is not None:
+        if not date_overrides and scenario.daily_attempt_caps is not None and scenario.daily_attempt_caps.get(day) is not None:
             limit = min(limit, scenario.daily_attempt_caps[day])
         if remaining is not None:
             limit = min(limit, ceil(remaining / fraction))
@@ -209,13 +227,16 @@ def estimate_daily_workload(planner):
     windows = [(max(planner.current_at, review_instant(planner.scenario, planner.calendar, day)),
                 min(planner.scenario.exam_at, planner.calendar.day_start(day + timedelta(days=1))))
                for day in samples]
-    by_tier = {tier: [] for tier in planner.floors}
+    targets = dict(planner.floors)
+    if planner.targets[2] is not None and planner.existing_sizes[2]:
+        targets[3] = planner.targets[2] * planner.existing_sizes[2]
+    by_tier = {tier: [] for tier in targets}
     for card_id in scheduler.existing_ids:
         tier = scheduler.tiers[card_id]
         if tier in by_tier:
             by_tier[tier].append(planner.cards[card_id])
     attempts = 0.
-    for tier, target in planner.floors.items():
+    for tier, target in targets.items():
         gap = target - existing[tier]
         if gap <= 1e-8:
             continue
@@ -239,15 +260,14 @@ def estimate_daily_workload(planner):
     return ceil(attempts / len(days))
 
 
-def automatic_daily_workload(planner, ceiling, *, reference_cap=None, on_candidate=None, memoize=None):
+def automatic_daily_workload(planner, ceiling, *, reference_cap=None, on_candidate=None,
+                             memoize=None, date_overrides=None):
     """Validate a direct estimate, then test nearby or wider caps as needed."""
-    options = replace(planner.options, protect_c=planner.options.protect_c or planner.options.c_floor is not None)
-    estimate_planner = planner if options == planner.options else RevisionPlanner(
-        planner.snapshot, planner.scenario, options, progress=planner.progress,
-        memory=planner.scheduler.memory, grades=planner.scheduler.grades,
-    )
-    estimate = estimate_daily_workload(estimate_planner)
-    fallback = ceil(sum(estimate_planner.existing_sizes[tier - 1] for tier in estimate_planner.floors)
+    estimate = estimate_daily_workload(planner)
+    goal_tiers = set(planner.floors)
+    if planner.targets[2] is not None:
+        goal_tiers.add(3)
+    fallback = ceil(sum(planner.existing_sizes[tier - 1] for tier in goal_tiers)
                     / max(1, len(planner.days) - planner.remaining))
     initial = min(ceiling, estimate if estimate is not None else max(1, fallback))
     cap = initial
@@ -259,7 +279,8 @@ def automatic_daily_workload(planner, ceiling, *, reference_cap=None, on_candida
             cap = reference_cap
         if on_candidate is not None:
             on_candidate(cap)
-        point = _candidate(planner, planner.snapshot, _bounded_scenario(planner.scenario, cap),
+        scenario = _bounded_scenario(planner.scenario, cap, date_overrides)
+        point = _candidate(planner, planner.snapshot, scenario,
                            cap, cap, progress=planner.progress, memoize=memoize)
         points[cap] = point
         if point.passed and (best is None or cap < best.daily_cap):
@@ -361,17 +382,11 @@ def max_new_intake(planner, new_caps=None, *, max_points=None, on_candidate=None
     if baseline.mode == "none":
         raise ValueError("enable a new-card pool before searching new intake")
     def evaluate(cap):
-        if not cap and any(planner.options.new_minimum_recalls):
-            return SearchPoint(cap, None, len(planner.days),
-                               (planner.calendar.study_day(planner.scenario.exam_at) -
-                                planner.calendar.study_day(planner.scenario.plan_start_at)).days,
-                               planner.scenario.daily_attempt_cap,
-                               "A zero new-start cap cannot meet the acquisition goal.")
         intake = NewCardPolicy("capped", cap) if cap else NewCardPolicy("none", 0)
         scenario = replace(planner.scenario, new_card_policy=intake)
         daily_cap = scenario.daily_attempt_cap
         return _candidate(planner, planner.snapshot, scenario, cap, daily_cap,
-                          progress=planner.progress, maximize_new_starts=True, memoize=memoize)
+                          progress=planner.progress, memoize=memoize)
     if new_caps is None:
         return _automatic_intake(new_intake_ceiling(planner), evaluate, on_candidate)
     caps = new_caps if isinstance(new_caps, range) and new_caps.step == 1 and new_caps.start >= 0 else _caps(new_caps)
@@ -476,7 +491,7 @@ def planner_at_revision_start(planner, day, *, pre_revision, pre_revision_daily_
 
 def find_revision_start(planner, start_dates, daily_cap, *, pre_revision="no_study",
                         pre_revision_daily_cap=None, max_points=None, on_candidate=None, memoize=None,
-                        method="manual"):
+                        method="manual", date_overrides=None):
     """Search dates latest first, replaying observation-to-start study independently."""
     if daily_cap is not None:
         _caps((daily_cap,))
@@ -503,7 +518,7 @@ def find_revision_start(planner, start_dates, daily_cap, *, pre_revision="no_stu
         start = max(observed, planner.calendar.day_start(day))
         scenario = replace(planner.scenario, plan_start_at=start)
         if daily_cap is not None:
-            scenario = _bounded_scenario(scenario, daily_cap)
+            scenario = _bounded_scenario(scenario, daily_cap, date_overrides)
         if memoize is None:
             return compute_start(day, start, scenario)
         prior_cap = pre_revision_daily_cap if pre_revision == "regular_fsrs" else None

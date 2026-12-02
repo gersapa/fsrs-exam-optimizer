@@ -112,7 +112,200 @@ class ExtensionTests(unittest.TestCase):
                         expected = alternative if attempts >= threshold else card
                         self.assertEqual(session.next().card_id, expected.card_id)
                         self.assertEqual(session.used, 0)
-        self.assertEqual(Options("protect_a", .95, reassess_high_yield_relearning=True).relearning_thresholds, {})
+        self.assertEqual(Options("protect_a", .95, reassess_high_yield_relearning=True).relearning_thresholds, {2: 1})
+
+    def test_testable_relearning_threshold_boundaries(self):
+        snapshot, scenario = fixture()
+        testable, alternative = snapshot.cards[16:18]
+        preset = next(iter(snapshot.presets.values()))
+        snapshot = replace(snapshot, cards=(testable, alternative), presets={
+            preset.preset_id: replace(preset, relearning_steps_seconds=(60,)),
+        })
+        policy = Policy(1, 1)
+        for threshold, attempts, swapped in (
+            (0, 0, True), (1, 0, False), (1, 1, True),
+            (3, 2, False), (3, 3, True),
+        ):
+            with self.subTest(threshold=threshold, attempts=attempts):
+                planner = RevisionPlanner(snapshot, scenario, Options(
+                    "protect_ab_maximize_c", 1, .85, reassess_testable_relearning=True,
+                    testable_relearning_after=threshold,
+                ), grades=GoodGrades())
+                lapsed = planner.scheduler.apply(testable, snapshot.created_at, Rating.AGAIN)
+                cards = dict(planner.cards, **{testable.card_id: lapsed})
+                session = planner.session(planner.days[0], policy, cards, now=lapsed.due_at,
+                                          revision_attempts={testable.card_id: attempts})
+                with patch.object(planner.scheduler, "expected_rating_gain",
+                                  side_effect=lambda state, at: 0.25 if state == alternative else 0.01):
+                    expected = alternative if swapped else testable
+                    self.assertEqual(session.next().card_id, expected.card_id)
+                    self.assertEqual(session.used, 0)
+
+    def test_reassessment_mode_matrix(self):
+        self.assertEqual(
+            Options("protect_a", 1, reassess_vital_relearning=True, vital_relearning_after=4,
+                    reassess_high_yield_relearning=True, high_yield_relearning_after=3,
+                    reassess_testable_relearning=True, testable_relearning_after=2
+                    ).relearning_thresholds,
+            {1: 4, 2: 3, 3: 2},
+        )
+        self.assertEqual(
+            Options("protect_ab", 1, 1, reassess_vital_relearning=True, vital_relearning_after=4,
+                    reassess_high_yield_relearning=True, high_yield_relearning_after=3,
+                    reassess_testable_relearning=True, testable_relearning_after=2
+                    ).relearning_thresholds,
+            {1: 4, 2: 3},
+        )
+        self.assertEqual(
+            Options("protect_ab_maximize_c", 1, .85, reassess_testable_relearning=True,
+                    testable_relearning_after=2).relearning_thresholds,
+            {3: 2},
+        )
+        self.assertEqual(Options("protect_ab_maximize_c", 1, .85).relearning_thresholds, {})
+
+    def test_least_work_does_not_reassess_testable(self):
+        snapshot, scenario = fixture()
+        testable, alternative = snapshot.cards[16:18]
+        preset = next(iter(snapshot.presets.values()))
+        snapshot = replace(snapshot, cards=(testable, alternative), presets={
+            preset.preset_id: replace(preset, relearning_steps_seconds=(60,)),
+        })
+        planner = RevisionPlanner(snapshot, scenario, Options(
+            "protect_ab", 1, 1, reassess_testable_relearning=True,
+            testable_relearning_after=1,
+        ), grades=GoodGrades())
+        lapsed = planner.scheduler.apply(testable, snapshot.created_at, Rating.AGAIN)
+        cards = dict(planner.cards, **{testable.card_id: lapsed})
+        session = planner.session(planner.days[0], Policy(1, 1), cards, now=lapsed.due_at,
+                                  revision_attempts={testable.card_id: 5})
+        with patch.object(planner.scheduler, "expected_rating_gain",
+                          side_effect=lambda state, at: 0.9 if state == alternative else 0.01):
+            self.assertEqual(session.next().card_id, testable.card_id)
+
+    def test_protect_a_weighs_high_yield_and_testable_alternatives(self):
+        snapshot, scenario = fixture()
+        high_yield, high_yield_alternative = snapshot.cards[8:10]
+        testable_alternative = snapshot.cards[16]
+        preset = next(iter(snapshot.presets.values()))
+        snapshot = replace(
+            snapshot, cards=(high_yield, high_yield_alternative, testable_alternative),
+            presets={preset.preset_id: replace(preset, relearning_steps_seconds=(60,))},
+        )
+        planner = RevisionPlanner(snapshot, scenario, Options(
+            "protect_a", 1, reassess_high_yield_relearning=True, high_yield_relearning_after=1,
+        ), grades=GoodGrades())
+        lapsed = planner.scheduler.apply(high_yield, snapshot.created_at, Rating.AGAIN)
+        cards = dict(planner.cards, **{high_yield.card_id: lapsed})
+
+        def choose(high_yield_gain, testable_gain, pending_gain=0.01):
+            session = planner.session(planner.days[0], Policy(1, 1), cards, now=lapsed.due_at,
+                                      revision_attempts={high_yield.card_id: 1})
+
+            def gain(state, at):
+                if state == high_yield_alternative:
+                    return high_yield_gain
+                if state == testable_alternative:
+                    return testable_gain
+                return pending_gain
+
+            with patch.object(planner.scheduler, "expected_rating_gain", side_effect=gain):
+                return session.next().card_id
+
+        self.assertEqual(choose(0.20, 0.30), high_yield_alternative.card_id)
+        self.assertEqual(choose(0.10, 0.60), testable_alternative.card_id)
+        self.assertEqual(choose(0.10, 0.25), high_yield_alternative.card_id)
+        self.assertEqual(choose(0.10, 0.10, pending_gain=0.50), high_yield.card_id)
+
+    def test_testable_reassessment_preserves_the_due_card(self):
+        snapshot, scenario = fixture()
+        testable, alternative = snapshot.cards[16:18]
+        preset = next(iter(snapshot.presets.values()))
+        snapshot = replace(snapshot, cards=(testable, alternative), presets={
+            preset.preset_id: replace(preset, relearning_steps_seconds=(60,)),
+        })
+        planner = RevisionPlanner(snapshot, scenario, Options(
+            "protect_ab_maximize_c", 1, .85, reassess_testable_relearning=True,
+            testable_relearning_after=1,
+        ), grades=GoodGrades())
+        lapsed = planner.scheduler.apply(testable, snapshot.created_at, Rating.AGAIN)
+        cards = dict(planner.cards, **{testable.card_id: lapsed})
+        counts = {testable.card_id: 1}
+        session = planner.session(planner.days[0], Policy(1, 1), cards, now=lapsed.due_at,
+                                  revision_attempts=counts)
+        with patch.object(planner.scheduler, "expected_rating_gain",
+                          side_effect=lambda state, at: 0.25 if state == alternative else 0.01):
+            self.assertEqual(session.next().card_id, alternative.card_id)
+            self.assertEqual(session.used, 0)
+            self.assertEqual(session.cards[testable.card_id], lapsed)
+            self.assertNotIn(testable.card_id, session.seen)
+            self.assertEqual(counts[testable.card_id], 1)
+        tomorrow = planner.session(planner.days[1], Policy(1, 1), session.cards,
+                                   revision_attempts=counts)
+        with patch.object(planner.scheduler, "expected_rating_gain", return_value=0.2):
+            self.assertEqual(tomorrow.next().card_id, testable.card_id)
+
+    def test_reassessment_is_same_tier_and_strict(self):
+        snapshot, scenario = fixture()
+        testable, testable_alternative = snapshot.cards[16:18]
+        vital = snapshot.cards[0]
+        preset = next(iter(snapshot.presets.values()))
+        snapshot = replace(snapshot, cards=(testable, testable_alternative, vital), presets={
+            preset.preset_id: replace(preset, relearning_steps_seconds=(60,)),
+        })
+        planner = RevisionPlanner(snapshot, scenario, Options(
+            "protect_ab_maximize_c", 0, .85, reassess_testable_relearning=True,
+            testable_relearning_after=1,
+        ), grades=GoodGrades())
+        lapsed = planner.scheduler.apply(testable, snapshot.created_at, Rating.AGAIN)
+        cards = dict(planner.cards, **{testable.card_id: lapsed})
+
+        def choose(vital_gain, testable_gain):
+            session = planner.session(planner.days[0], Policy(1, 1), cards, now=lapsed.due_at,
+                                      revision_attempts={testable.card_id: 1})
+
+            def gain(state, at):
+                if state == vital:
+                    return vital_gain
+                if state == testable_alternative:
+                    return testable_gain
+                return 0.01
+
+            with patch.object(planner.scheduler, "expected_rating_gain", side_effect=gain):
+                return session.next().card_id
+
+        self.assertEqual(choose(1.0, 0.01), testable.card_id)
+        self.assertEqual(choose(0.01, 0.2), testable_alternative.card_id)
+        self.assertEqual(choose(0.01, 0.01), testable.card_id)
+
+    def test_reassessment_requires_fully_optimized(self):
+        snapshot, scenario = fixture()
+        testable, alternative = snapshot.cards[16:18]
+        preset = next(iter(snapshot.presets.values()))
+        snapshot = replace(snapshot, cards=(testable, alternative), presets={
+            preset.preset_id: replace(preset, relearning_steps_seconds=(60,)),
+        })
+        planner = RevisionPlanner(snapshot, scenario, Options(
+            "protect_ab_maximize_c", 1, .85, reassess_testable_relearning=True,
+            testable_relearning_after=1,
+        ), grades=GoodGrades())
+        lapsed = planner.scheduler.apply(testable, snapshot.created_at, Rating.AGAIN)
+        cards = dict(planner.cards, **{testable.card_id: lapsed})
+        session = planner.session(planner.days[0], Policy(1, 1), cards, now=lapsed.due_at,
+                                  revision_attempts={testable.card_id: 5},
+                                  strategy=REGULAR_FSRS)
+        with patch.object(planner.scheduler, "expected_rating_gain", return_value=0.9):
+            self.assertEqual(session.next().card_id, testable.card_id)
+
+    def test_testable_reassessment_validation(self):
+        for invalid in (
+            {"reassess_testable_relearning": 1},
+            {"reassess_testable_relearning": "yes"},
+            {"testable_relearning_after": -1},
+            {"testable_relearning_after": 1.5},
+            {"testable_relearning_after": True},
+        ):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                Options("protect_ab", 1, 1, **invalid)
 
     def test_planner_accepts_missed_fractions_through_all_eligible_days(self):
         snapshot, scenario = fixture()
@@ -204,11 +397,69 @@ class ExtensionTests(unittest.TestCase):
         self.assertIsNone(result.best)
         forecast = result.points[0].plan.adaptive.forecasts[0]
         self.assertLessEqual(forecast.attempts, 7)
-        self.assertTrue(forecast.tiers[2].existing_protected)
+        self.assertFalse(forecast.tiers[2].existing_protected)
+        self.assertEqual(forecast.joint_success_with_c_target, 0)
         self.assertEqual(forecast.tiers[1].coverage_requirement.status, "shortfall")
         capped = self.planner(snapshot, replace(scenario, allowed_study_dates=days[:1]))
         forecast = find_daily_workload(capped, (5,)).best.plan.adaptive.forecasts[0]
         self.assertLessEqual(forecast.attempts, 2)
+
+    def test_reverse_search_uses_c_target_as_threshold_without_protection(self):
+        snapshot, scenario = fixture()
+        snapshot = replace(snapshot, cards=snapshot.cards[16:])
+        planner = RevisionPlanner(snapshot, scenario, Options(
+            "protect_ab_maximize_c", .95, .85, c_floor=.90, search_rollouts=1,
+            validation_rollouts=1, attempt_seconds=60,
+        ), grades=GoodGrades())
+        result = find_daily_workload(planner, (0, 8))
+        low, high = result.points
+        self.assertTrue(low.plan.adaptive.passed_validation)
+        self.assertFalse(low.plan.adaptive.forecasts[0].tiers[2].existing_protected)
+        self.assertEqual(low.plan.adaptive.forecasts[0].joint_success_with_c_target, 0)
+        self.assertFalse(low.passed)
+        self.assertFalse(high.plan.adaptive.forecasts[0].tiers[2].existing_protected)
+        self.assertEqual(high.plan.adaptive.forecasts[0].joint_success_with_c_target, 1)
+        self.assertTrue(high.passed)
+        self.assertEqual(result.best.daily_cap, 8)
+
+    def test_reverse_search_protects_c_when_configured(self):
+        snapshot, scenario = fixture()
+        snapshot = replace(snapshot, cards=snapshot.cards[16:])
+        options = Options("protect_ab", .95, .85, c_floor=.90, search_rollouts=1,
+                          validation_rollouts=1, attempt_seconds=60)
+        unprotected = find_daily_workload(
+            RevisionPlanner(snapshot, scenario, options, grades=GoodGrades()), (8,)
+        ).points[0]
+        forecast = unprotected.plan.adaptive.forecasts[0]
+        self.assertFalse(forecast.tiers[2].existing_protected)
+        self.assertEqual(forecast.joint_success_with_c_target, 0)
+        self.assertFalse(unprotected.passed)
+        planner = RevisionPlanner(snapshot, scenario, replace(options, protect_c=True),
+                                  grades=GoodGrades())
+        point = find_daily_workload(planner, (8,)).points[0]
+        forecast = point.plan.adaptive.forecasts[0]
+        self.assertTrue(forecast.tiers[2].existing_protected)
+        self.assertIsNone(forecast.joint_success_with_c_target)
+        self.assertGreater(forecast.attempts, 0)
+        self.assertTrue(point.passed)
+
+    def test_reverse_search_honors_date_overrides(self):
+        snapshot, scenario = fixture()
+        planner = self.planner(snapshot, scenario)
+        days = planner.days
+        scenario = replace(scenario, daily_attempt_cap=None,
+                           daily_attempt_caps={day: 2 for day in days})
+        from revision_planner.search import _bounded_scenario
+        bounded = _bounded_scenario(scenario, 5, {days[0]: 8})
+        self.assertEqual(bounded.daily_attempt_caps[days[0]], 8)
+        self.assertEqual(bounded.daily_attempt_caps[days[1]], 5)
+
+    def test_plan_uses_fixed_day_one_policy(self):
+        snapshot, scenario = fixture()
+        planner = self.planner(snapshot, scenario, fixed_protection_quota=.5)
+        plan = planner.plan()
+        self.assertEqual(plan.adaptive.policy, Policy(1, .5, 1.))
+        self.assertEqual(plan.candidates_evaluated, 1)
 
     def test_find_latest_start_can_project_regular_study_from_same_snapshot(self):
         snapshot, scenario = fixture()
@@ -242,8 +493,10 @@ class ExtensionTests(unittest.TestCase):
         scenario = replace(scenario, new_card_policy=NewCardPolicy("optimizer_decides", 0))
         planner = self.planner(snapshot, scenario)
         result = max_new_intake(planner, (0, 1))
-        self.assertEqual(result.best.value, 1)
-        self.assertEqual(result.best.expected_new_starts, 1)
+        self.assertEqual(result.best.value, 0)
+        self.assertEqual(result.best.expected_new_starts, 0)
+        optimized = self.planner(snapshot, scenario, maximize_new_starts=True)
+        self.assertEqual(max_new_intake(optimized, (0, 1)).best.expected_new_starts, 1)
         self.assertEqual(catch_up_workload(planner, 4, (0, 4)).additional_daily_capacity, 0)
         frontier = start_workload_frontier(planner, planner.days[:2], (0, 4))
         self.assertEqual([cap for cap, _ in frontier], [0, 4])

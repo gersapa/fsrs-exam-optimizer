@@ -27,7 +27,7 @@ session.rate(attempt, rating, at=...) -> None
 | `ExamScenario` | `scenario_id`, `exam_at`, `plan_start_at`, `time_zone`; optional calendar/caps/scope/objective/replanning/optimizer; **required keyword-only `new_card_policy`**. |
 | `NewCardPolicy` | `mode` (`none`, `capped`, `optimizer_decides`), `maximum_per_day`; optional `candidate_pool_ref`. |
 | `Policy` | `protection_start`, `reserve_fraction`; optional `workload_fraction`, `b_protection_start`. |
-| `Options` | `mode`, `a_floor`; defaults for `b_floor=0.85`, weights `(9,5,2)`, rollouts `2/8`, seed `193`, and the remaining tier/new-card/timing options. |
+| `Options` | `mode`, `a_floor` (may be `None` when Tier A has no existing cards); defaults for `b_floor=0.85`, weights `(9,5,2)`, rollouts `2/8`, seed `193`, and the remaining tier/new-card/timing options. Populated protected tiers require a target; `protect_c` requires existing Tier C cards. Optional `reassess_vital_relearning`, `reassess_high_yield_relearning`, and `reassess_testable_relearning` flags (default off) with `*_relearning_after` thresholds; a true flag with threshold `0` reassesses immediately. |
 | `Progress` | Attendance/miss/workload state; `Progress.from_committed(reviews, *, today, eligible_days, attended=(), missed=(), undone_ids=())`. |
 
 ## Results
@@ -48,10 +48,11 @@ session.rate(attempt, rating, at=...) -> None
 ```python
 compare_strategies(planner, *, optimized_policy=None) -> StrategyComparison
 
-find_daily_workload(planner, daily_caps, *, max_points=None, on_candidate=None, memoize=None)
+find_daily_workload(planner, daily_caps, *, max_points=None, on_candidate=None, memoize=None,
+                    date_overrides=None)
 find_revision_start(planner, start_dates, daily_cap, *, pre_revision="no_study",
                     pre_revision_daily_cap=None, max_points=None, on_candidate=None,
-                    memoize=None, method="manual")
+                    memoize=None, method="manual", date_overrides=None)
 catch_up_workload(planner, prior_daily_cap, daily_caps, *, max_points=None,
                   on_candidate=None, memoize=None)
 max_new_intake(planner, new_caps=None, *, max_points=None, on_candidate=None, memoize=None)
@@ -61,9 +62,23 @@ start_workload_frontier(planner, start_dates, daily_caps, **search_options)
 Strategy constants: `NO_REVIEWS`, `REGULAR_FSRS`, `FSRS_PLUS_OPTIMIZED`, `FULLY_OPTIMIZED`.
 `find_revision_start(method=...)` accepts `manual`, `automatic`, or `full_scan`.
 
+Reverse searches keep the caller's scheduling options. A Tier C recall target is a benchmark
+for forward plans; for reverse searches it is also an acceptance threshold, so a candidate
+passes only if its Tier C existing recall meets the target. Set `Options.protect_c=True` to
+make Tier C a protected floor in both directions.
+
+`date_overrides` pins specific dates to their configured caps while the candidate cap applies
+to the remaining days. `max_new_intake` no longer forces `maximize_new_starts`; set that
+option on the planner when the search should prioritize new starts.
+
+`plan()` evaluates the configured day-one policy directly when `fixed_protection_quota` is
+set, and skips the protection-policy search when no tier floor applies. `evaluate_day_one()`
+exposes that fixed-policy evaluation.
+
 Advanced cap searches live in `revision_planner.search`:
-`automatic_daily_workload(planner, ceiling, *, reference_cap=None, on_candidate=None, memoize=None)`
-and `scan_daily_workload(planner, caps, *, on_candidate=None, memoize=None)`.
+`automatic_daily_workload(planner, ceiling, *, reference_cap=None, on_candidate=None,
+memoize=None, date_overrides=None)` and `scan_daily_workload(planner, caps, *,
+on_candidate=None, memoize=None, date_overrides=None)`.
 
 ## Parallel scoring
 

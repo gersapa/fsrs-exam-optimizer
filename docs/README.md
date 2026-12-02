@@ -9,7 +9,8 @@ over FSRS-6. Distribution `revision-planner`, import package `revision_planner`.
 2. [`ARCHITECTURE.md`](ARCHITECTURE.md) — inputs, pipeline, planner/scheduler, module map.
 3. [`API.md`](API.md) — public exports, signatures, models, errors, protocols.
 4. [`INTEGRATION.md`](INTEGRATION.md) — how FSRS Cards should call it; read-only guarantees.
-5. [`AUDIT-2026-11-30.md`](AUDIT-2026-11-30.md) — documentation audit and corrections.
+5. [`APP_HANDOFF.md`](APP_HANDOFF.md) — app-side wiring for the Tier C and 0.1.3 changes.
+6. [`AUDIT-2026-11-30.md`](AUDIT-2026-11-30.md) — documentation audit and corrections.
 
 ## Source of truth
 

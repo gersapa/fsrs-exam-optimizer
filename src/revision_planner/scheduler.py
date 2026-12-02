@@ -259,8 +259,7 @@ class Session:
         return (tier in self.floors and self.existing_recall[tier] + 1e-8 < self.floors[tier]
                 and self.attempts_by_tier[tier] < self.reserve.get(tier, 0))
 
-    def _adaptive_choice(self):
-        candidates = self._adaptive_candidates()
+    def _required_choice(self, candidates):
         for tier in sorted(self.floors):
             if (tier, True) in candidates and self._protected_slot(tier):
                 return candidates[tier, True][1]
@@ -274,19 +273,52 @@ class Session:
                 self.intake.pop()
             if self.intake:
                 return self.intake[-1][1]
+
+    def _adaptive_choice(self):
+        candidates = self._adaptive_candidates()
+        required = self._required_choice(candidates)
+        if required is not None:
+            return required
         discretionary = [value for (tier, existing), value in candidates.items()
                          if tier in self.discretionary_tiers or
                          (not existing and tier in self.additional_new_tiers)]
         return min(discretionary)[1] if discretionary else None
+
+    def _discretionary_relearning_alternative(self, pending):
+        # Only compare discretionary reviews when no required selection takes the slot.
+        if self._required_choice(self._adaptive_candidates()) is not None:
+            return None
+        scheduler = self.scheduler
+
+        def gain(card_id):
+            card = self.cards[card_id]
+            return (scheduler.expected_rating_gain(card, self.now)
+                    * self.weights[scheduler.tiers[card_id] - 1]
+                    * scheduler.deck_factors.get(card.deck_id, 1.0))
+
+        best_card = None
+        best_gain = max(0., gain(pending)) + 1e-8
+        for (tier, _), queue in self.queues.items():
+            if tier not in self.discretionary_tiers:
+                continue
+            for _, card_id in reversed(queue):
+                if card_id in self.seen or self.cards[card_id].state != CardState.REVIEW:
+                    continue
+                candidate_gain = gain(card_id)
+                if candidate_gain > best_gain:
+                    best_card, best_gain = card_id, candidate_gain
+        return best_card
 
     def _better_relearning_alternative(self, pending):
         tier = self.scheduler.tiers[pending]
         threshold = self.relearning_thresholds.get(tier)
         if (self.revision_attempts is None
                 or threshold is None or self.revision_attempts.get(pending, 0) < threshold
-                or pending not in self.scheduler.existing_ids
-                or self.cards[pending].state != CardState.RELEARNING
-                or not self._protected_slot(tier)):
+                or self.cards[pending].state != CardState.RELEARNING):
+            return None
+        if tier in self.discretionary_tiers:
+            return self._discretionary_relearning_alternative(pending)
+        if pending not in self.scheduler.existing_ids or not self._protected_slot(tier):
             return None
         candidate = self._adaptive_candidates().get((tier, True))
         if candidate is None:
@@ -350,7 +382,7 @@ class Session:
         self.seen.add(attempt.card_id)
         self.used += 1
         self.attempts_by_tier[attempt.tier] += 1
-        if self.revision_attempts is not None and attempt.card_id in self.scheduler.existing_ids:
+        if self.revision_attempts is not None:
             self.revision_attempts[attempt.card_id] = self.revision_attempts.get(attempt.card_id, 0) + 1
         self.now = when + self.scheduler.duration
         self.offered = None

@@ -163,15 +163,14 @@ class PlannerTests(unittest.TestCase):
         self.assertEqual(planner.floors, {2: .85 * 8})
         self.assertIsNotNone(planner.plan())
 
-    def test_protect_c_without_existing_cards_skips_tier_c(self):
+    def test_protect_c_without_existing_cards_raises(self):
         snapshot, scenario = fixture()
         no_c = replace(snapshot, cards=tuple(
             self.as_new(card) if card.user_priority == 3 else card
             for card in snapshot.cards))
-        planner = RevisionPlanner(no_c, scenario, Options(
-            "protect_ab_maximize_c", .95, .85, c_floor=.90, protect_c=True))
-        self.assertEqual(planner.floors, {1: .95 * 8, 2: .85 * 8})
-        self.assertIsNotNone(planner.plan())
+        with self.assertRaisesRegex(ValueError, "protected Tier C"):
+            RevisionPlanner(no_c, scenario, Options(
+                "protect_ab_maximize_c", .95, .85, c_floor=.90, protect_c=True))
 
     def test_no_existing_cards_anywhere_still_plans(self):
         snapshot, scenario = fixture()
