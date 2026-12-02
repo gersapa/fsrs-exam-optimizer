@@ -44,6 +44,22 @@ FSRS Cards app will use it for two surfaces:
    the models, FSRS adapter, protocols, and domain helper modules are checked strictly (see
    `pyproject.toml` overrides).
 
+## Type checking and code intelligence
+
+- **mypy is the authoritative type checker and CI gate.** `uv run mypy src` is the only
+  type-checking result that can fail the build.
+- **Pyright is a development-only code-intelligence tool** — semantic navigation, symbol
+  references, hover/type information, and code exploration. It is installed as a user-level
+  `uv tool` (`pyright-langserver`) and enabled through the project-scoped `pyright-lsp`
+  plugin in `.claude/settings.json`. It adds no project dependency and no CI step.
+- `pyrightconfig.json` points Pyright at the uv-managed `.venv`, so imports resolve after
+  `uv sync`.
+- Pyright diagnostics are advisory, not a gate. Do not modify working code only to silence a
+  Pyright-specific diagnostic that mypy accepts. A nonzero Pyright baseline is expected,
+  especially in modules mypy already excludes via `tool.mypy.overrides`.
+- Prefer LSP operations (definition, references, hover, document/workspace symbols) over
+  broad repository searches when they answer the question with less context.
+
 ## Integration
 
 - Consumer app: `D:\_Projects\fsrs_cards` (read-only from here). It currently imports neither

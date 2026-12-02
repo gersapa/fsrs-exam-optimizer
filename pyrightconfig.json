@@ -1,0 +1,30 @@
+{
+  "venvPath": ".",
+  "venv": ".venv",
+  "pythonVersion": "3.11",
+  "typeCheckingMode": "basic",
+  "include": ["src", "example.py", "selftest.py"],
+  "exclude": [
+    "**/__pycache__",
+    "**/*.pyc",
+    ".venv",
+    ".mypy_cache",
+    ".pytest_cache",
+    ".ruff_cache",
+    ".hypothesis",
+    "dist",
+    "scripts",
+    "local",
+    ".ci",
+    "wheelhouse",
+    "licenses"
+  ],
+  "executionEnvironments": [
+    {
+      "root": "src",
+      "extraPaths": ["src"]
+    }
+  ],
+  "useLibraryCodeForTypes": true,
+  "reportMissingTypeStubs": false
+}
