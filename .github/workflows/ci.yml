@@ -85,3 +85,53 @@ jobs:
 
       - name: Tests
         run: uv run pytest
+
+      - name: Build distributions
+        run: uv build --clear
+
+      - name: Verify wheel license files
+        run: |
+          .venv/bin/python - <<'PY'
+          import pathlib
+          import sys
+          import zipfile
+
+          wheel = next(pathlib.Path("dist").glob("revision_planner-*.whl"))
+          with zipfile.ZipFile(wheel) as archive:
+              names = archive.namelist()
+              metadata_name = next(n for n in names if n.endswith(".dist-info/METADATA"))
+              metadata = archive.read(metadata_name).decode()
+
+          license_files = [
+              "LICENSE-NOTICE.md",
+              "licenses/fsrs-full-LICENSE",
+              "licenses/tzdata/LICENSE",
+              "licenses/tzdata/licenses/LICENSE_APACHE",
+          ]
+          metadata_lines = metadata.splitlines()
+          problems = []
+          for path in license_files:
+              if not any(n.endswith(f".dist-info/licenses/{path}") for n in names):
+                  problems.append(f"missing wheel file: {path}")
+              if f"License-File: {path}" not in metadata_lines:
+                  problems.append(f"missing metadata entry: {path}")
+          if "Metadata-Version: 2.4" not in metadata_lines:
+              problems.append("wheel metadata is not 2.4")
+
+          if problems:
+              for problem in problems:
+                  print(problem, file=sys.stderr)
+              sys.exit(1)
+          print("wheel license files present")
+          PY
+
+      - name: Installed wheel selftest
+        run: |
+          set -euo pipefail
+          WHEEL_VENV="${RUNNER_TEMP}/wheel-venv"
+          uv venv --python 3.11 "$WHEEL_VENV"
+          uv pip install --python "$WHEEL_VENV/bin/python" .ci/fsrs-full
+          uv pip install --python "$WHEEL_VENV/bin/python" --no-deps dist/revision_planner-*.whl
+          uv pip install --python "$WHEEL_VENV/bin/python" tzdata
+          cd "${RUNNER_TEMP}"
+          "$WHEEL_VENV/bin/python" -I -m revision_planner.selftest

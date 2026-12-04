@@ -9,6 +9,12 @@ description = "Exam revision planning and advisory adaptive scheduling over FSRS
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = ["fsrs-full==0.4.1", "tzdata>=2025.2"]
+license-files = [
+    "LICENSE-NOTICE.md",
+    "licenses/fsrs-full-LICENSE",
+    "licenses/tzdata/LICENSE",
+    "licenses/tzdata/licenses/LICENSE_APACHE",
+]
 
 [dependency-groups]
 dev = [
@@ -21,7 +27,7 @@ dev = [
 fsrs-full = { path = "../Kuremo/fsrs-full", editable = true }
 
 [tool.uv.build-backend]
-source-include = ["PROVENANCE.md", "LICENSE-NOTICE.md", "licenses/**"]
+source-include = ["PROVENANCE.md", "LICENSE-NOTICE.md"]
 source-exclude = ["wheelhouse/**"]
 
 [tool.ruff]
