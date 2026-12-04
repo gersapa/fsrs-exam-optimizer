@@ -21,5 +21,6 @@ The Windows x64 dependency wheels are local repacks of the source archive's
 FSRS Full 0.4.1 and tzdata 2025.3 runtime files. They use the exact packaged
 runtime bytes, including the native FSRS binary. The container metadata
 identifies the runtime versions and dependencies. Their files are covered by
-the upstream notices under `licenses/`. Simulator presentation and
+the upstream notices under `licenses/`, which are also shipped in this
+package's wheel under `.dist-info/licenses/`. Simulator presentation and
 simulator-specific regressions belong to the simulator distribution.

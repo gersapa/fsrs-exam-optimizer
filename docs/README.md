@@ -24,7 +24,8 @@ record lists what was checked against the source on 2026-11-30.
 | `src/revision_planner/` | The library: planner, scheduler, search, models, FSRS adapter, protocols, helpers. |
 | `src/revision_planner/_tests/` | Planner regression suite and package-local fixtures. |
 | `src/revision_planner/example.py` | Runnable forward forecast, policy comparison, workload search. |
-| `src/revision_planner/selftest.py` | Runs the regression suite from an installed wheel. |
+| `src/revision_planner/selftest.py` | Runs the regression suite from an installed wheel; CI runs it against the built wheel. |
 | `PROVENANCE.md` | Source archive, hashes, and packaging relationship. |
 | `LICENSE-NOTICE.md` | License status: private project use, no public redistribution license. |
-| `licenses/` | Upstream fsrs-full and tzdata notices. |
+| `licenses/` | Upstream fsrs-full and tzdata notices, shipped in the wheel under `.dist-info/licenses/`. |
+| `.github/workflows/ci.yml` | CI gate: lint, mypy, tests, distribution build, wheel license check, installed-wheel selftest. |

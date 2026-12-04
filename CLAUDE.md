@@ -43,6 +43,10 @@ FSRS Cards app will use it for two surfaces:
    `scheduler`, `search`, `example`, `selftest`, `_tests`) are not written for strict mypy;
    the models, FSRS adapter, protocols, and domain helper modules are checked strictly (see
    `pyproject.toml` overrides).
+7. Third-party notices are declared in `[project].license-files` and must land in the wheel
+   at `.dist-info/licenses/`; keep the root and `src/revision_planner/` copies of
+   `LICENSE-NOTICE.md` and `PROVENANCE.md` in sync. CI builds the wheel and runs the
+   installed-wheel selftest.
 
 ## Type checking and code intelligence
 
@@ -78,12 +82,14 @@ uv run mypy src
 uv run pytest
 uv run python -m revision_planner.selftest
 uv run python -m revision_planner.example
-uv build
+uv build --clear
 ```
 
 ## Workflow
 
 - Smallest independently testable slice; tests first where practical.
 - After edits: ruff, mypy, pytest, selftest, wheel build.
+- CI (`.github/workflows/ci.yml`) gates ruff, mypy, pytest, the distribution build, wheel
+  license contents/metadata, and the installed-wheel selftest.
 - Keep `README.md` truthful about what exists.
 - Do not claim unexecuted commands as passing.

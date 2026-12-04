@@ -20,12 +20,15 @@ uv sync
 uv run pytest
 uv run python -m revision_planner.selftest
 uv run python -m revision_planner.example
-uv build
+uv build --clear
 ```
 
 The distribution name is `revision-planner` and the import name is `revision_planner`. The
 package checks at import that `fsrs_core` is exactly 0.4.1. See `PROVENANCE.md` and
 `LICENSE-NOTICE.md` for provenance and license status.
+
+CI runs this gate on Ubuntu and additionally builds the distributions, checks the wheel's
+license files and metadata version, and runs the installed-wheel selftest.
 
 ## Build a plan
 
@@ -120,5 +123,7 @@ requirement for an application-managed cache.
 
 `pyproject.toml` builds the Python distribution. The source package includes
 the regression suite and its own fixture. Run `uv build --wheel` to build a
-wheel from source. See `PROVENANCE.md` for source hashes and the scope of this
-release. See `LICENSE-NOTICE.md` for current licensing status.
+wheel from source. The wheel carries `LICENSE-NOTICE.md` and the upstream
+notices in `.dist-info/licenses/`, declared through `project.license-files`
+in `pyproject.toml`. See `PROVENANCE.md` for source hashes and the scope of
+this release. See `LICENSE-NOTICE.md` for current licensing status.

@@ -161,7 +161,7 @@ uv run mypy src
 uv run pytest
 uv run python -m revision_planner.selftest
 uv run python -m revision_planner.example
-uv build
+uv build --clear
 ```
 
 Then run the app’s revision-simulator and revision-scheduler tests against the
