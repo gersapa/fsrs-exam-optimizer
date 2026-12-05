@@ -27,7 +27,7 @@ session.rate(attempt, rating, at=...) -> None
 | `ExamScenario` | `scenario_id`, `exam_at`, `plan_start_at`, `time_zone`; optional calendar/caps/scope/objective/replanning/optimizer; **required keyword-only `new_card_policy`**. |
 | `NewCardPolicy` | `mode` (`none`, `capped`, `optimizer_decides`), `maximum_per_day`; optional `candidate_pool_ref`. |
 | `Policy` | `protection_start`, `reserve_fraction`; optional `workload_fraction`, `b_protection_start`. |
-| `Options` | `mode`, `a_floor` (may be `None` when Tier A has no existing cards); defaults for `b_floor=0.85`, weights `(9,5,2)`, rollouts `2/8`, seed `193`, and the remaining tier/new-card/timing options. Populated protected tiers require a target; `protect_c` requires existing Tier C cards. Optional `reassess_vital_relearning`, `reassess_high_yield_relearning`, and `reassess_testable_relearning` flags (default off) with `*_relearning_after` thresholds; a true flag with threshold `0` reassesses immediately. |
+| `Options` | `mode`, `a_floor` (may be `None` when Tier A has no existing cards); defaults for `b_floor=0.85`, weights `(9,5,2)`, rollouts `2/8`, seed `193`, and the remaining tier/new-card/timing options. Populated protected tiers require a target; `protect_c` requires existing Tier C cards. Optional `reassess_vital_relearning`, `reassess_high_yield_relearning`, and `reassess_testable_relearning` flags (default off) with `*_relearning_after` thresholds; a true flag with threshold `0` reassesses immediately. `follow_up_depth` (0–2, default `0`) branches scoring follow-ups over all grades; `0` keeps the Good-only tail. |
 | `Progress` | Attendance/miss/workload state; `Progress.from_committed(reviews, *, today, eligible_days, attended=(), missed=(), undone_ids=())`. |
 
 ## Results

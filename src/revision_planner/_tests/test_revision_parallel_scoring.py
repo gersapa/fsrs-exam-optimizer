@@ -6,7 +6,7 @@ from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
-from revision_planner import Options, RevisionPlanner
+from revision_planner import Options, RevisionPlanner, parallel_scoring
 from revision_planner.grade_model import ProfileGradeModel
 from revision_planner.models import CardState
 from revision_planner.parallel_scoring import ParallelScoring, ScoreCache
@@ -95,6 +95,65 @@ class ParallelScoringTests(unittest.TestCase):
             score.assert_not_called()
             self.assertEqual(second.score([card], later, short_end), [short_gain])
             score.assert_called_once_with(card, later, short_end)
+
+    def test_worker_batch_matches_serial_at_branching_depths(self):
+        snapshot, scenario = fixture()
+        at = scenario.plan_start_at
+        end = at + timedelta(hours=4)
+        cards = list(snapshot.cards[:4])
+        for depth in (1, 2):
+            scheduler = RevisionPlanner(
+                snapshot, scenario,
+                Options("protect_a", .85, follow_up_depth=depth),
+                grades=ProfileGradeModel(),
+            ).scheduler
+            parallel_scoring._initialize(
+                dict(snapshot.presets), scenario.exam_at, scenario.time_zone,
+                scenario.day_start_hour, snapshot.subject_id,
+                scheduler.grades, scheduler.duration.total_seconds(),
+                scheduler.follow_up_depth,
+            )
+            with self.subTest(depth=depth):
+                self.assertEqual(
+                    list(parallel_scoring._score_batch((cards, at, end))),
+                    [scheduler._score(card, at, end) for card in cards],
+                )
+
+    def test_score_cache_separates_branching_depths(self):
+        snapshot, scenario = fixture()
+        at = scenario.plan_start_at
+        end = at + timedelta(hours=4)
+        card = snapshot.cards[0]
+        cache = ScoreCache()
+        gains = {}
+        for depth in (0, 1):
+            scheduler = RevisionPlanner(
+                snapshot, scenario,
+                Options("protect_a", .85, follow_up_depth=depth),
+                grades=ProfileGradeModel(),
+            ).scheduler
+            scoring = ParallelScoring(scheduler, workers=1, cache=cache)
+            gains[depth] = scoring.score([card], at, end)[0]
+        self.assertEqual(len(cache.entries), 2)
+        self.assertNotEqual(gains[0], gains[1])
+
+    def test_review_day_reuse_is_disabled_when_branching(self):
+        from datetime import UTC
+
+        snapshot, scenario = fixture()
+        at = scenario.plan_start_at.astimezone(UTC)
+        end = at + timedelta(hours=4)
+
+        def windows(depth):
+            scheduler = RevisionPlanner(
+                snapshot, scenario,
+                Options("protect_a", .85, follow_up_depth=depth),
+                grades=ProfileGradeModel(),
+            ).scheduler
+            return ParallelScoring(scheduler, workers=1)._review_day_windows(at, end)
+
+        self.assertTrue(windows(0))
+        self.assertEqual(windows(1), {})
 
     def test_grouping_unseen_keeps_scores_and_respects_retention(self):
         snapshot, scenario = fixture()

@@ -10,7 +10,9 @@ relearning loops. The episode valuation therefore grades the first attempt
 exactly and follows the deterministic ``Good`` continuation from each outcome:
 the first failure's probability and its follow-up workload are counted, while
 later failures are left to the simulator and disclosed. This keeps a 25k-card
-plan tractable and deterministic.
+plan tractable and deterministic. The scheduler's ``_score`` follows the same
+Good tail by default but can optionally branch follow-ups over all grades via
+``Options.follow_up_depth``; that is a separate valuation from this module.
 """
 
 from __future__ import annotations

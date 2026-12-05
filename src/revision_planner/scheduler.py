@@ -13,6 +13,8 @@ from .objective import terminal_recall
 from .state import card_after
 
 FOLLOW_UP = (CardState.LEARNING, CardState.RELEARNING)
+MAX_SCORE_ATTEMPTS = 12
+MAX_FOLLOW_UP_DEPTH = 2
 
 
 def unseen_score_key(card):
@@ -33,7 +35,8 @@ class AdaptiveScheduler:
     """Reuse the same scoring and grade transitions in previews and live sessions."""
 
     def __init__(self, snapshot, scenario, memory, grades, tiers, attempt_seconds,
-                 *, existing_ids=None, deck_factors=(), calendar=None):
+                 *, existing_ids=None, deck_factors=(), calendar=None,
+                 follow_up_depth=0):
         self.snapshot = snapshot
         self.scenario = scenario
         self.memory = memory
@@ -43,6 +46,12 @@ class AdaptiveScheduler:
         self.tiers = tiers
         self.deck_factors = dict(deck_factors)
         self.calendar = calendar
+        if type(follow_up_depth) is not int or not 0 <= follow_up_depth <= MAX_FOLLOW_UP_DEPTH:
+            raise ValueError(
+                "follow-up depth must be an integer from zero to "
+                f"{MAX_FOLLOW_UP_DEPTH}"
+            )
+        self.follow_up_depth = follow_up_depth
         self.existing_ids = (frozenset(card.card_id for card in snapshot.cards
                                       if card.state != CardState.NEW)
                              if existing_ids is None else frozenset(existing_ids))
@@ -67,34 +76,56 @@ class AdaptiveScheduler:
         return card_after(card, at, move, suspended=card.suspended,
                           buried=card.buried, lapses=card.lapses + lapsed)
 
-    def _score(self, card, at, end):
+    def _review_leaf(self, card, at, preset):
+        elapsed = self.memory.elapsed_study_days(at, self.scenario.exam_at)
+        return self.memory.review_retrievability(card.stability, elapsed, preset)
+
+    def _value(self, card, at, end, depth, attempts_left, *, root):
+        """Expected terminal recall and attempts for one attempt at ``at``."""
         preset = self.snapshot.presets[card.preset_id]
-        previews = self.memory.preview(card, at, preset)
+        previews = self.memory.preview(card, at, preset) if root else None
         expected_recall = expected_attempts = 0.0
-        elapsed_to_exam = None
         for grade, probability in self.distribution(card, at):
-            move = previews[grade]
-            if (self.uses_native_memory and move.state_after is CardState.REVIEW
-                    and move.stability_after is not None):
-                if elapsed_to_exam is None:
-                    elapsed_to_exam = self.memory.elapsed_study_days(at, self.scenario.exam_at)
-                recall = self.memory.review_retrievability(move.stability_after, elapsed_to_exam, preset)
-                expected_recall += probability * recall
+            if probability <= 0.0:
+                continue
+            child = (card_after(card, at, previews[grade]) if root
+                     else self.apply(card, at, grade))
+            if (self.uses_native_memory and child.state is CardState.REVIEW
+                    and child.stability is not None):
+                expected_recall += probability * self._review_leaf(child, at, preset)
                 expected_attempts += probability
                 continue
-            child = card_after(card, at, move)
-            attempts = 1
-            cursor = at + self.duration
-            # Value the first grade distribution with Good follow-up continuations.
-            while child.state in FOLLOW_UP and attempts < 12:
-                cursor = max(cursor, child.due_at)
-                if cursor + self.duration > end:
-                    break
-                child = self.apply(child, cursor, Rating.GOOD)
-                attempts += 1
-                cursor += self.duration
-            expected_recall += probability * self.recall(child)
-            expected_attempts += probability * attempts
+            follow_recall, follow_attempts = self._continuation(
+                child, at + self.duration, end, depth, attempts_left - 1)
+            expected_recall += probability * follow_recall
+            expected_attempts += probability * (1 + follow_attempts)
+        return expected_recall, expected_attempts
+
+    def _continuation(self, child, cursor, end, depth, attempts_left):
+        if child.state not in FOLLOW_UP or attempts_left <= 0:
+            return self.recall(child), 0.0
+        next_at = max(cursor, child.due_at)
+        if next_at + self.duration > end:
+            return self.recall(child), 0.0
+        if depth == 0:
+            return self._good_tail(child, next_at, end, attempts_left)
+        return self._value(child, next_at, end, depth - 1, attempts_left, root=False)
+
+    def _good_tail(self, child, at, end, attempts_left):
+        used = 0
+        cursor = at
+        while child.state in FOLLOW_UP and used < attempts_left:
+            cursor = max(cursor, child.due_at)
+            if cursor + self.duration > end:
+                break
+            child = self.apply(child, cursor, Rating.GOOD)
+            used += 1
+            cursor += self.duration
+        return self.recall(child), used
+
+    def _score(self, card, at, end):
+        expected_recall, expected_attempts = self._value(
+            card, at, end, self.follow_up_depth, MAX_SCORE_ATTEMPTS, root=True)
         return (expected_recall - self.recall(card)) / expected_attempts
 
     def score_many(self, cards, at, end):

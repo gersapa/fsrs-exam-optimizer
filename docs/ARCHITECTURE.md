@@ -14,7 +14,7 @@ results are estimates with provenance, not guarantees.
 | `CardMemoryState` | One card's state (`NEW`, `LEARNING`, `REVIEW`, `RELEARNING`), stability, difficulty, due time, step, review counts, and selection metadata (`deck_id`, `tags`, `user_priority`). |
 | `PresetConfig` | The 21 FSRS-6 parameters, desired retention, learning/relearning steps, maximum interval, fuzzing, and version. |
 | `ExamScenario` | Aware exam and plan-start instants, IANA timezone, study-day rollover, allowed/blackout dates, daily and total attempt/time caps, `Scope`, `Objective`, `Replanning`, `OptimizerOptions`, and a required keyword-only `new_card_policy`. |
-| `Options` | Protection mode (`protect_a`, `protect_ab`, `protect_ab_maximize_c`), tier floors, weights, seed, rollout counts, missed-day allowance, new-card tier rules, timing search, and experimental per-tier relearning reassessment thresholds (Vital, High-Yield, Testable). |
+| `Options` | Protection mode (`protect_a`, `protect_ab`, `protect_ab_maximize_c`), tier floors, weights, seed, rollout counts, missed-day allowance, new-card tier rules, timing search, experimental per-tier relearning reassessment thresholds (Vital, High-Yield, Testable), and `follow_up_depth` for scoring follow-up branching (default `0`). |
 | `Progress` | Actual attendance, misses, and workload already used. `Progress.from_committed(...)` builds it from committed observations and undone IDs. |
 
 ## Pipeline
@@ -40,7 +40,11 @@ results are estimates with provenance, not guarantees.
 - `grade_model.ProfileGradeModel` supplies fallback grade probabilities from `fsrs-full`'s
   documented profile defaults. A caller may inject another grade model via the protocol.
 - `expectation.py` values attempts deterministically under the grade model;
-  `objective.py` defines the terminal expected-recall objective.
+  `objective.py` defines the terminal expected-recall objective. The scheduler's
+  `_score` normally follows a deterministic Good tail after the first graded attempt;
+  `Options.follow_up_depth` can branch up to two follow-up levels over all grades.
+  `expected_episode` keeps its own deterministic Good continuation and is a separate
+  valuation.
 
 ## Planner search
 
@@ -72,8 +76,9 @@ The scheduler is deterministic for a given snapshot, policy, seed, and grade mod
   use the in-process path. Output order and values match the serial path, and planner clones
   made during searches carry the attached scorer.
 - `parallel_scoring.ScoreCache` is a bounded (200,000-entry), lock-protected cache keyed by
-  card and time window. `group_unseen=True` reuses scores for equivalent new cards;
-  `time_independent_grades=True` broadens reuse when the grade model does not depend on time.
+  scoring depth, card, and time window. `group_unseen=True` reuses scores for equivalent new
+  cards; `time_independent_grades=True` broadens reuse when the grade model does not depend
+  on time. Review-day reuse applies only when `follow_up_depth` is `0`.
 - Seeds, snapshot fingerprints, engine version, grade-model id/version, and option values are
   the determinism inputs. Results must carry this provenance.
 

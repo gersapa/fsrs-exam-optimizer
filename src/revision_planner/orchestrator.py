@@ -13,7 +13,7 @@ from .fsrs_adapter import FsrsCalendar, FsrsMemoryModel
 from .grade_model import ProfileGradeModel
 from .models import CardState
 from .rollout_cache import RolloutCache
-from .scheduler import AdaptiveScheduler
+from .scheduler import MAX_FOLLOW_UP_DEPTH, AdaptiveScheduler
 from .scope import eligible_cards
 from .study_calendar import daily_cap, effective_study_days, review_instant
 
@@ -99,6 +99,7 @@ class Options:
     timing_search: str = "soo"
     reassess_testable_relearning: bool = False
     testable_relearning_after: int = 1
+    follow_up_depth: int = 0
 
     def __post_init__(self):
         if self.timing_search not in TIMING_SEARCHES:
@@ -152,6 +153,12 @@ class Options:
         if any(type(n) is not int or n < 1 for n in
                (self.attempt_seconds, self.search_rollouts, self.validation_rollouts)):
             raise ValueError("attempt duration and rollout counts must be positive integers")
+        if (type(self.follow_up_depth) is not int
+                or not 0 <= self.follow_up_depth <= MAX_FOLLOW_UP_DEPTH):
+            raise ValueError(
+                "follow-up depth must be an integer from zero to "
+                f"{MAX_FOLLOW_UP_DEPTH}"
+            )
 
     @property
     def relearning_thresholds(self):
@@ -347,7 +354,8 @@ class RevisionPlanner:
             memory.validate_preset(preset)
         self.scheduler = AdaptiveScheduler(snapshot, scenario, memory, grades, tiers,
                                            options.attempt_seconds, existing_ids=existing_ids,
-                                           deck_factors=options.deck_factors, calendar=self.calendar)
+                                           deck_factors=options.deck_factors, calendar=self.calendar,
+                                           follow_up_depth=options.follow_up_depth)
         initial = (options.missed_days if options.missed_days is not None
                    else int((Decimal(str(options.missed_fraction)) * len(self.original_days))
                             .to_integral_value(rounding=ROUND_HALF_UP)))

@@ -25,12 +25,14 @@ class ScoreCache:
         self.lock = Lock()
 
 
-def _initialize(presets, exam_at, time_zone, day_start_hour, subject_id, grades, seconds):
+def _initialize(presets, exam_at, time_zone, day_start_hour, subject_id, grades, seconds,
+                follow_up_depth):
     global _worker
     calendar = FsrsCalendar(time_zone, day_start_hour)
     _worker = AdaptiveScheduler(
         SimpleNamespace(presets=presets, cards=()), SimpleNamespace(exam_at=exam_at),
         FsrsMemoryModel(calendar, subject_id), grades, {}, seconds,
+        follow_up_depth=follow_up_depth,
     )
 
 
@@ -50,6 +52,7 @@ class ParallelScoring:
         self._scores = self._cache.entries
         self._reuse_review_day = (
             getattr(scheduler, "uses_native_memory", False)
+            and getattr(scheduler, "follow_up_depth", 0) == 0
             and (type(scheduler.grades) is ProfileGradeModel or time_independent_grades)
         )
 
@@ -90,12 +93,13 @@ class ParallelScoring:
         scores = []
         missing = {}
         window = (at.isoformat(), end.isoformat())
+        depth = getattr(self.scheduler, "follow_up_depth", 0)
         day_windows = self._review_day_windows(at, end)
         with self._cache.lock:
             for card in cards:
                 identity = (unseen_score_key(card)
                             if self.group_unseen and card.state is CardState.NEW else card)
-                key = (identity, day_windows.get(card.preset_id, window)
+                key = (depth, identity, day_windows.get(card.preset_id, window)
                        if day_windows and card.state is CardState.REVIEW else window)
                 gain = self._scores.get(key)
                 if gain is None:
@@ -130,7 +134,8 @@ class ParallelScoring:
                 initargs=(dict(scheduler.snapshot.presets), scheduler.scenario.exam_at,
                           scheduler.scenario.time_zone, scheduler.scenario.day_start_hour,
                           scheduler.snapshot.subject_id, scheduler.grades,
-                          scheduler.duration.total_seconds()),
+                          scheduler.duration.total_seconds(),
+                          getattr(scheduler, "follow_up_depth", 0)),
             )
         size = (len(cards) + self.workers - 1) // self.workers
         jobs = ((cards[i:i + size], at, end) for i in range(0, len(cards), size))
