@@ -67,7 +67,13 @@ The scheduler is deterministic for a given snapshot, policy, seed, and grade mod
 `follow_up_depth` is fixed at construction because scores are cached per instance; it is
 exposed read-only. At depth 0 the relearning-alternative comparison keeps the legacy one-step
 `expected_rating_gain`; at depth 1-2 it uses the same branched expected-gain-per-attempt value
-that ranks the adaptive queues.
+that ranks the adaptive queues. The scheduler also memoizes the normalized grade distribution
+per `(card state, attempt instant)`, in addition to its recall and score LRU caches; the grade
+model is treated as a pure function of the card, instant, preset, memory, and previous rating.
+
+Future work: an analytic, hand-computed depth-1/2 golden (a tiny synthetic tree with explicit
+expected recall and attempt counts) would anchor the branching semantics independently of the
+implementation-mirroring reference tree.
 
 ## Caching, parallelism, determinism
 

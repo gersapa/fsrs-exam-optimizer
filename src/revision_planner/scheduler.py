@@ -60,6 +60,10 @@ class AdaptiveScheduler:
         self.duration = timedelta(seconds=attempt_seconds)
         self.recall = lru_cache(maxsize=150_000)(self._recall)
         self.score = lru_cache(maxsize=200_000)(self._score)
+        # The grade model is a pure function of the full card state, the attempt
+        # instant, the preset, memory, and the previous rating, so caching the
+        # normalised distribution per (card, instant) is safe per scheduler.
+        self._distribution = lru_cache(maxsize=200_000)(self._distribution)
         self.batch_scorer = None
 
     @property
@@ -72,6 +76,9 @@ class AdaptiveScheduler:
                                self.snapshot.presets[card.preset_id], self.memory)
 
     def distribution(self, card, at):
+        return self._distribution(card, at)
+
+    def _distribution(self, card, at):
         return normalized_grade_distribution(
             card, at, self.snapshot.presets[card.preset_id], self.memory,
             self.grades, card.last_rating,

@@ -179,6 +179,27 @@ class BranchingTests(TestCase):
             12, calendar=self.calendar, **extra,
         )
 
+    def test_distribution_is_memoized_per_card_and_instant(self):
+        snapshot, cards = self._default_setup()
+        calls = []
+
+        class CountingGrades(ProfileGradeModel):
+            def probabilities(self, card, at, preset, memory_model, previous_rating=None):
+                calls.append((card.card_id, at))
+                return super().probabilities(
+                    card, at, preset, memory_model, previous_rating
+                )
+
+        scheduler = self._scheduler(snapshot, cards, CountingGrades())
+        card = cards["review"]
+        first = scheduler.distribution(card, self.start)
+        self.assertEqual(scheduler.distribution(card, self.start), first)
+        self.assertEqual(len(calls), 1)
+        scheduler.distribution(card, self.start + timedelta(minutes=1))
+        self.assertEqual(len(calls), 2)
+        scheduler.distribution(cards["new"], self.start)
+        self.assertEqual(len(calls), 3)
+
     def test_depth_zero_goldens(self):
         for setup, goldens in (
             (self._default_setup, DEFAULT_GOLDENS),
