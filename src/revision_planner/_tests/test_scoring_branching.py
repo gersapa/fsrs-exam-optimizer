@@ -3,6 +3,7 @@
 from dataclasses import replace
 from datetime import timedelta
 from unittest import TestCase
+from unittest.mock import Mock, patch
 from uuid import UUID
 
 from revision_planner import (
@@ -56,6 +57,46 @@ MULTI_GOLDENS = {
         "learning3": 0.09686826048351838,
         "relearning": 0.04843413024175919,
         "relearning2": 0.09686826048351838,
+    },
+}
+# Branched values with the native memory path. GoodGrades is invariant across
+# depths (asserted separately), so only the profile model needs goldens here.
+BRANCH_GOLDENS = {
+    "default": {
+        1: {
+            "new": 0.3234766756635351,
+            "review": 0.07032039511638422,
+            "learning1": 0.0029898157523970234,
+            "learning2": 0.07075970977661948,
+            "relearning": 0.034569847687167775,
+        },
+        2: {
+            "new": 0.308304170983587,
+            "review": 0.06959414228003652,
+            "learning1": 0.0009834033361394749,
+            "learning2": 0.06875813058939866,
+            "relearning": 0.03305634790973107,
+        },
+    },
+    "multi": {
+        1: {
+            "new": 0.24422775812629527,
+            "review": 0.06607210481191472,
+            "learning1": 0.0027668464120164937,
+            "learning2": 0.035799758098451415,
+            "learning3": 0.06807840263711272,
+            "relearning": 0.01743742187968816,
+            "relearning2": 0.04897986530838914,
+        },
+        2: {
+            "new": 0.2304951315722047,
+            "review": 0.0641127914897168,
+            "learning1": 0.0009671378282007044,
+            "learning2": 0.033884586720221294,
+            "learning3": 0.06632920572214564,
+            "relearning": 0.014989390963193778,
+            "relearning2": 0.0458703643924482,
+        },
     },
 }
 
@@ -156,6 +197,45 @@ class BranchingTests(TestCase):
                             expected,
                         )
 
+    def test_depth_one_and_two_goldens(self):
+        for setup, goldens in (
+            (self._default_setup, BRANCH_GOLDENS["default"]),
+            (self._multi_setup, BRANCH_GOLDENS["multi"]),
+        ):
+            snapshot, cards = setup()
+            for depth, expected_by_card in goldens.items():
+                scheduler = self._scheduler(
+                    snapshot, cards, ProfileGradeModel(), depth=depth
+                )
+                for name, expected in expected_by_card.items():
+                    with self.subTest(
+                        setup=setup.__name__, card=name, depth=depth
+                    ):
+                        self.assertEqual(
+                            scheduler._score(cards[name], self.start, self.end),
+                            expected,
+                        )
+
+    def test_native_and_generic_paths_agree_at_each_depth(self):
+        for setup in (self._default_setup, self._multi_setup):
+            snapshot, cards = setup()
+            for depth in (0, 1, 2):
+                native = self._scheduler(
+                    snapshot, cards, ProfileGradeModel(), depth=depth
+                )
+                generic = self._scheduler(
+                    snapshot, cards, ProfileGradeModel(), depth=depth
+                )
+                generic.uses_native_memory = False
+                for name, card in cards.items():
+                    with self.subTest(
+                        setup=setup.__name__, card=name, depth=depth
+                    ):
+                        self.assertEqual(
+                            native._score(card, self.start, self.end),
+                            generic._score(card, self.start, self.end),
+                        )
+
     def test_reference_matches_branching_depths(self):
         for setup in (self._default_setup, self._multi_setup):
             snapshot, cards = setup()
@@ -221,9 +301,36 @@ class BranchingTests(TestCase):
         replaced = replace(planner.options, follow_up_depth=2)
         self.assertEqual(replaced.follow_up_depth, 2)
 
-    def test_follow_up_never_starts_at_or_after_the_horizon(self):
-        from unittest.mock import Mock
+    def test_follow_up_depth_is_read_only_after_construction(self):
+        snapshot, cards = self._default_setup()
+        scheduler = self._scheduler(snapshot, cards, GoodGrades(), depth=1)
+        with self.assertRaises(AttributeError):
+            scheduler.follow_up_depth = 2
 
+    def test_comparison_gain_follows_the_branching_depth(self):
+        snapshot, cards = self._default_setup()
+        card = cards["relearning"]
+        legacy = self._scheduler(snapshot, cards, ProfileGradeModel(), depth=0)
+        with patch.object(legacy, "expected_rating_gain", return_value=0.25) as gain:
+            self.assertEqual(
+                legacy.comparison_gain(card, self.start, self.end), 0.25
+            )
+            gain.assert_called_once_with(card, self.start)
+        branched = self._scheduler(snapshot, cards, ProfileGradeModel(), depth=1)
+        with patch.object(branched, "score", return_value=0.5) as gain:
+            self.assertEqual(
+                branched.comparison_gain(card, self.start, self.end), 0.5
+            )
+            gain.assert_called_once_with(card, self.start, self.end)
+
+    def test_plan_records_follow_up_depth(self):
+        snapshot, scenario = fixture()
+        planner = RevisionPlanner(
+            snapshot, scenario, Options("protect_a", .85, follow_up_depth=2)
+        )
+        self.assertEqual(planner.plan().follow_up_depth, 2)
+
+    def test_follow_up_never_starts_at_or_after_the_horizon(self):
         snapshot, cards = self._default_setup()
         end = self.start + timedelta(seconds=13)
         for depth in (0, 1, 2):
@@ -237,8 +344,6 @@ class BranchingTests(TestCase):
             self.assertEqual(memory.review.call_count, 0)
 
     def test_branching_increases_transition_calls_without_timing(self):
-        from unittest.mock import Mock
-
         snapshot, cards = self._multi_setup()
         counts = {}
         for depth in (0, 1, 2):

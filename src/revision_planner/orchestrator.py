@@ -245,6 +245,7 @@ class Plan:
     memory_version: str
     grade_model_id: str
     grade_model_version: str
+    follow_up_depth: int = 0
 
 
 @dataclass(frozen=True)
@@ -801,5 +802,5 @@ class RevisionPlanner:
             self.days, self.initial_allowance, self.remaining, self.sizes,
             self.snapshot.source_fingerprint, candidates,
             self.scheduler.memory.engine_version, self.scheduler.grades.model_id,
-            self.scheduler.grades.model_version,
+            self.scheduler.grades.model_version, self.options.follow_up_depth,
         )

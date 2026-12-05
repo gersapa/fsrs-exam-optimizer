@@ -9,7 +9,7 @@ reviews, applies undo, and persists state.
 
 ## Import identity
 
-- Distribution: `revision-planner` (version 0.1.0).
+- Distribution: `revision-planner` (version 0.2.0).
 - Import package: `revision_planner`.
 - Engine: `fsrs-full==0.4.1`; `revision_planner/__init__.py` raises `ImportError` if
   `fsrs_core.__version__` is not exactly `0.4.1`.

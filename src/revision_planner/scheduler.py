@@ -51,7 +51,9 @@ class AdaptiveScheduler:
                 "follow-up depth must be an integer from zero to "
                 f"{MAX_FOLLOW_UP_DEPTH}"
             )
-        self.follow_up_depth = follow_up_depth
+        # `score` is cached per instance, so the depth must not change after
+        # construction. Expose it read-only to keep a stale score unreachable.
+        self._follow_up_depth = follow_up_depth
         self.existing_ids = (frozenset(card.card_id for card in snapshot.cards
                                       if card.state != CardState.NEW)
                              if existing_ids is None else frozenset(existing_ids))
@@ -59,6 +61,11 @@ class AdaptiveScheduler:
         self.recall = lru_cache(maxsize=150_000)(self._recall)
         self.score = lru_cache(maxsize=200_000)(self._score)
         self.batch_scorer = None
+
+    @property
+    def follow_up_depth(self):
+        """Branching depth, fixed at construction because scores are cached."""
+        return self._follow_up_depth
 
     def _recall(self, card):
         return terminal_recall(card, self.scenario.exam_at,
@@ -76,14 +83,16 @@ class AdaptiveScheduler:
         return card_after(card, at, move, suspended=card.suspended,
                           buried=card.buried, lapses=card.lapses + lapsed)
 
-    def _review_leaf(self, card, at, preset):
-        elapsed = self.memory.elapsed_study_days(at, self.scenario.exam_at)
-        return self.memory.review_retrievability(card.stability, elapsed, preset)
+    def _review_leaf(self, stability, elapsed, preset):
+        return self.memory.review_retrievability(stability, elapsed, preset)
 
     def _value(self, card, at, end, depth, attempts_left, *, root):
         """Expected terminal recall and attempts for one attempt at ``at``."""
         preset = self.snapshot.presets[card.preset_id]
         previews = self.memory.preview(card, at, preset) if root else None
+        # Every grade branch leaves the same instant, so the elapsed study days
+        # for its REVIEW leaves are shared. Follow-up nodes keep their own.
+        elapsed = None
         expected_recall = expected_attempts = 0.0
         for grade, probability in self.distribution(card, at):
             if probability <= 0.0:
@@ -92,7 +101,10 @@ class AdaptiveScheduler:
                      else self.apply(card, at, grade))
             if (self.uses_native_memory and child.state is CardState.REVIEW
                     and child.stability is not None):
-                expected_recall += probability * self._review_leaf(child, at, preset)
+                if elapsed is None:
+                    elapsed = self.memory.elapsed_study_days(at, self.scenario.exam_at)
+                expected_recall += probability * self._review_leaf(
+                    child.stability, elapsed, preset)
                 expected_attempts += probability
                 continue
             follow_recall, follow_attempts = self._continuation(
@@ -152,6 +164,17 @@ class AdaptiveScheduler:
         previews = self.memory.preview(card, at, preset)
         return sum(probability * self.recall(card_after(card, at, previews[grade]))
                    for grade, probability in self.distribution(card, at)) - self.recall(card)
+
+    def comparison_gain(self, card, at, end):
+        """Gain for comparing a pending relearning card with an alternative.
+
+        Depth 0 keeps the legacy one-step gain so its plans stay unchanged.
+        Branched scoring compares the same expected-gain-per-attempt value that
+        ranks the adaptive queues.
+        """
+        if self.follow_up_depth == 0:
+            return self.expected_rating_gain(card, at)
+        return self.score(card, at, end)
 
     def session(self, cards, at, end, cap, weights, floors, reserve, *, starts_left=0,
                 eligible_tiers=(1, 2, 3), initially_seen=(), discretionary_tiers=(1, 2, 3),
@@ -323,7 +346,7 @@ class Session:
 
         def gain(card_id):
             card = self.cards[card_id]
-            return (scheduler.expected_rating_gain(card, self.now)
+            return (scheduler.comparison_gain(card, self.now, self.end)
                     * self.weights[scheduler.tiers[card_id] - 1]
                     * scheduler.deck_factors.get(card.deck_id, 1.0))
 
@@ -355,8 +378,9 @@ class Session:
         if candidate is None:
             return None
         alternative = candidate[1]
-        score = self.scheduler.expected_rating_gain
-        if score(self.cards[alternative], self.now) > max(0., score(self.cards[pending], self.now)) + 1e-8:
+        score = self.scheduler.comparison_gain
+        if (score(self.cards[alternative], self.now, self.end)
+                > max(0., score(self.cards[pending], self.now, self.end)) + 1e-8):
             return alternative
         return None
 

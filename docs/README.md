@@ -1,6 +1,6 @@
 # Documentation index
 
-Revision Planner 0.1.0 — exam revision planning and one-card-at-a-time advisory scheduling
+Revision Planner 0.2.0 — exam revision planning and one-card-at-a-time advisory scheduling
 over FSRS-6. Distribution `revision-planner`, import package `revision_planner`.
 
 ## Read order

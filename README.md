@@ -1,4 +1,4 @@
-# Revision Planner 0.1.0
+# Revision Planner 0.2.0
 
 Exam revision forecasting and one-card-at-a-time advisory scheduling over FSRS-6.
 This repository contains the planner source, a runnable example, and the planner's
@@ -12,7 +12,7 @@ and the documentation audit.
 
 ## Install and verify in this repository
 
-This repository contains the Revision Planner 0.1.0 release. It uses uv and the sibling
+This repository contains the Revision Planner 0.2.0 release. It uses uv and the sibling
 `fsrs-full` checkout at `../Kuremo/fsrs-full` (`fsrs-full==0.4.1`):
 
 ```powershell

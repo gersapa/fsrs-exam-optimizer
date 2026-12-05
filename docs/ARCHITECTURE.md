@@ -64,6 +64,10 @@ results are estimates with provenance, not guarantees.
 `AdaptiveScheduler` is the low-level per-day, per-card scheduler over the neutral contracts.
 `planner.session(...)` wraps it for advisory use with `strategy="fully_optimized"` by default.
 The scheduler is deterministic for a given snapshot, policy, seed, and grade model.
+`follow_up_depth` is fixed at construction because scores are cached per instance; it is
+exposed read-only. At depth 0 the relearning-alternative comparison keeps the legacy one-step
+`expected_rating_gain`; at depth 1-2 it uses the same branched expected-gain-per-attempt value
+that ranks the adaptive queues.
 
 ## Caching, parallelism, determinism
 
@@ -80,7 +84,8 @@ The scheduler is deterministic for a given snapshot, policy, seed, and grade mod
   cards; `time_independent_grades=True` broadens reuse when the grade model does not depend
   on time. Review-day reuse applies only when `follow_up_depth` is `0`.
 - Seeds, snapshot fingerprints, engine version, grade-model id/version, and option values are
-  the determinism inputs. Results must carry this provenance.
+  the determinism inputs. `Plan` records the scoring depth alongside the model provenance;
+  callers that persist results should also record the remaining `Options` values.
 
 ## Module map
 

@@ -4,7 +4,7 @@ build-backend = "uv_build"
 
 [project]
 name = "revision-planner"
-version = "0.1.0"
+version = "0.2.0"
 description = "Exam revision planning and advisory adaptive scheduling over FSRS-6"
 readme = "README.md"
 requires-python = ">=3.11"

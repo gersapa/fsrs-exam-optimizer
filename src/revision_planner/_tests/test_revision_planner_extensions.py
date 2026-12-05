@@ -63,8 +63,8 @@ class ExtensionTests(unittest.TestCase):
         counts = dict(ledger.revision_attempt_counts)
         session = planner.session(planner.days[0], policy, cards, now=pending_at,
                                   revision_attempts=counts)
-        with patch.object(planner.scheduler, "expected_rating_gain",
-                          side_effect=lambda card, at: 0.2 if card == alternative else 0.01):
+        with patch.object(planner.scheduler, "comparison_gain",
+                          side_effect=lambda card, at, end: 0.2 if card == alternative else 0.01):
             self.assertEqual(session.next().card_id, first.card_id)
             child = session.rate(session.next(), Rating.AGAIN)
             self.assertEqual(counts[first.card_id], 3)

@@ -2,7 +2,7 @@
 
 from fsrs_core import __version__ as _fsrs_version
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 if _fsrs_version != "0.4.1":
     raise ImportError(
@@ -31,7 +31,7 @@ from .orchestrator import (
     RevisionPlanner,
     TierForecast,
 )
-from .scheduler import AdaptiveScheduler, Attempt
+from .scheduler import MAX_FOLLOW_UP_DEPTH, AdaptiveScheduler, Attempt
 from .search import (
     FSRS_PLUS_OPTIMIZED,
     FULLY_OPTIMIZED,
@@ -54,7 +54,7 @@ __all__ = [
     "CardMemoryState", "CardState", "ExamScenario", "MemorySnapshot", "NewCardPolicy",
     "PresetConfig", "Rating",
     "AdaptiveScheduler", "Alternative", "Attempt", "CohortForecast", "Forecast", "Options",
-    "Plan", "Policy", "Progress", "RevisionPlanner", "TierForecast",
+    "Plan", "Policy", "Progress", "RevisionPlanner", "TierForecast", "MAX_FOLLOW_UP_DEPTH",
     "CommittedReview", "DeckWeights", "FULLY_OPTIMIZED", "FSRS_PLUS_OPTIMIZED",
     "NO_REVIEWS", "REGULAR_FSRS", "ReverseSearch", "SearchPoint", "StrategyComparison", "StrategyLift",
     "compare_strategies", "find_daily_workload", "find_revision_start", "resolve_deck_weights",
