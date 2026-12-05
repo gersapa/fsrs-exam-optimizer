@@ -1,6 +1,6 @@
 # CLAUDE.md — fsrs-exam-optimizer
 
-> This repository now contains the packaged **Revision Planner 0.2.0** release. The repo name
+> This repository now contains the packaged **Revision Planner 0.2.1** release. The repo name
 > stays `fsrs-exam-optimizer`; the distribution is `revision-planner` and the import package is
 > `revision_planner`. The previous 0.3.0 `fsrs_exam_optimizer` implementation is preserved at
 > the `archive/pre-reset-0.3.0` tag.

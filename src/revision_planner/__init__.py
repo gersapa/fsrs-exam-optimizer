@@ -2,7 +2,7 @@
 
 from fsrs_core import __version__ as _fsrs_version
 
-__version__ = "0.2.0"
+__version__ = "0.2.1"
 
 if _fsrs_version != "0.4.1":
     raise ImportError(
