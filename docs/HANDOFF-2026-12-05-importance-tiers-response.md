@@ -5,7 +5,7 @@ Status: **Acknowledged; no optimizer contract change required.** The app archive
 handoff on 2026-12-06.
 
 This responds to the app handoff
-`fsrs_cards/docs/tasks/handoffs/2026-11-24-importance-tiers-fsrs-exam-optimizer.md`.
+`fsrs_cards/docs/archive/2026-11-24-importance-tiers-fsrs-exam-optimizer.md`.
 
 ## Confirmed
 
