@@ -47,6 +47,8 @@ FSRS Cards app will use it for two surfaces:
    at `.dist-info/licenses/`; keep the root and `src/revision_planner/` copies of
    `LICENSE-NOTICE.md` and `PROVENANCE.md` in sync. CI builds the wheel and runs the
    installed-wheel selftest.
+8. `docs/archive/` is read-only history: consult it only when tracing an earlier decision,
+   and never `@`-import it into context.
 
 ## Type checking and code intelligence
 
@@ -89,6 +91,9 @@ uv build --clear
 
 - Smallest independently testable slice; tests first where practical.
 - After edits: ruff, mypy, pytest, selftest, wheel build.
+- Docs rotation at each version bump: move closed dated records (audits, handoffs,
+  responses) to `docs/archive/`; first fold any still-true fact into the live doc; update
+  `docs/archive/README.md` and `docs/README.md`; add the release to `CHANGELOG.md`.
 - CI (`.github/workflows/ci.yml`) gates ruff, mypy, pytest, the distribution build, wheel
   license contents/metadata, and the installed-wheel selftest.
 - Keep `README.md` truthful about what exists.

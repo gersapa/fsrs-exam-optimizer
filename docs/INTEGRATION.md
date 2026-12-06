@@ -1,5 +1,7 @@
 # Integration guide
 
+_Status: current reference — reviewed 2026-12-06._
+
 ## Boundary
 
 FSRS Cards should import `revision_planner` only from
@@ -75,11 +77,10 @@ Do not present a forecast as a guarantee or as a globally optimal plan.
 - Search surfaces accept `max_points`, `on_candidate`, and a `memoize` hook for app-side
   progress and caching; scope caches to identical provenance inputs.
 
-## Current app status
+## Rewiring status
 
-FSRS Cards currently imports neither `revision_planner` nor the archived package. The Exam
-activity has placeholder Simulator/Scheduler panes, and the app pins the blank library commit
-`d01c614`. Rewiring is a later slice, after the Scheduler contract is agreed.
+Rewiring status is tracked in the FSRS Cards repository; this guide defines the target
+contract, not the app's current state.
 
 ## Excluded from this package
 

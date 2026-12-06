@@ -1,7 +1,10 @@
 # API reference
 
+_Status: current reference — reviewed 2026-12-06._
+
 The public surface is `revision_planner.__all__` (37 names). Signatures below were checked
-against the source on 2026-12-05; see the 2026-11-30 audit record for the original import.
+against the source on 2026-12-05; see
+[`archive/2026-11-30-audit.md`](archive/2026-11-30-audit.md) for the original import.
 
 ## Entry points
 
@@ -27,7 +30,7 @@ session.rate(attempt, rating, at=...) -> None
 | `ExamScenario` | `scenario_id`, `exam_at`, `plan_start_at`, `time_zone`; optional calendar/caps/scope/objective/replanning/optimizer; **required keyword-only `new_card_policy`**. |
 | `NewCardPolicy` | `mode` (`none`, `capped`, `optimizer_decides`), `maximum_per_day`; optional `candidate_pool_ref`. |
 | `Policy` | `protection_start`, `reserve_fraction`; optional `workload_fraction`, `b_protection_start`. |
-| `Options` | `mode`, `a_floor` (may be `None` when Tier A has no existing cards); defaults for `b_floor=0.85`, weights `(9,5,2)`, rollouts `2/8`, seed `193`, and the remaining tier/new-card/timing options. Populated protected tiers require a target; `protect_c` requires existing Tier C cards. Optional `reassess_vital_relearning`, `reassess_high_yield_relearning`, and `reassess_testable_relearning` flags (default off) with `*_relearning_after` thresholds; a true flag with threshold `0` reassesses immediately. `follow_up_depth` (0–2, default `0`) branches scoring follow-ups over all grades; `0` keeps the Good-only tail. |
+| `Options` | `mode`, `a_floor` (may be `None` when Tier A has no existing cards); defaults for `b_floor=0.85`, weights `(9,5,2)`, rollouts `2/8`, seed `193`, `minimum_joint_success=1.0` (must be in `(0, 1]`), and the remaining tier/new-card/timing options. Populated protected tiers require a target; `protect_c` requires existing Tier C cards. Optional `reassess_vital_relearning`, `reassess_high_yield_relearning`, and `reassess_testable_relearning` flags (default off) with `*_relearning_after` thresholds; a true flag with threshold `0` reassesses immediately. `follow_up_depth` (0–2, default `0`) branches scoring follow-ups over all grades; `0` keeps the Good-only tail. |
 | `Progress` | Attendance/miss/workload state; `Progress.from_committed(reviews, *, today, eligible_days, attended=(), missed=(), undone_ids=())`. |
 | `MAX_FOLLOW_UP_DEPTH` | Public constant: the largest accepted `Options.follow_up_depth` (currently `2`). Consumers can use it to bound their own configuration instead of hardcoding the limit. |
 
@@ -38,7 +41,10 @@ session.rate(attempt, rating, at=...) -> None
   `memory_version`, `grade_model_id`, `grade_model_version`, `follow_up_depth`.
 - `Alternative` — `policy`, `forecasts`, `passed_validation`.
 - `Forecast` — `pattern`, `extra_misses`, `rollouts`, `recalls`, `attempts`, `joint_success`,
-  `shortfalls`, `tiers`, `weighted_recalls`, `weighted_new_recalls`, `rollout_recalls`.
+  `shortfalls`, `tiers`, `weighted_recalls`, `weighted_new_recalls`, `rollout_recalls`, and
+  `joint_success_with_c_target` (`float | None`): the fraction of rollouts that pass
+  validation **and** meet the Tier C floor. It is `None` when Tier C is protected or has no
+  target or cards.
 - `TierForecast` — `existing`, `new`, `untouched_cards`, `eligible_cards`,
   `existing_protected`, `new_requirement`, `coverage_requirement`.
 - `CohortForecast` — `cards`, `expected_recalls`, `target_cards`, `shortfall_cards`,
@@ -67,6 +73,11 @@ Reverse searches keep the caller's scheduling options. A Tier C recall target is
 for forward plans; for reverse searches it is also an acceptance threshold, so a candidate
 passes only if its Tier C existing recall meets the target. Set `Options.protect_c=True` to
 make Tier C a protected floor in both directions.
+
+`SearchPoint` carries `minimum_joint_success` (copied from `Options.minimum_joint_success`,
+default `1.0`). Its `passed` property requires both `passed_validation` and, when present,
+`joint_success_with_c_target >= minimum_joint_success`, so the Tier C target gates reverse
+search without changing scheduling.
 
 `date_overrides` pins specific dates to their configured caps while the candidate cap applies
 to the remaining days. `max_new_intake` no longer forces `maximize_new_starts`; set that

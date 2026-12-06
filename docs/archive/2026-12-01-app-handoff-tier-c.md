@@ -1,4 +1,14 @@
+---
+title: "App handoff — Revision Planner changes in this session"
+summary: "Tier C reassessment and alignment plus ported 0.1.3 improvements, with the app-side wiring checklist from that version."
+status: "Archived"
+date: "2026-12-01"
+---
+
 # App handoff — Revision Planner changes in this session
+
+- **Archived:** 2026-12-06 — library facts are folded into API.md; the wiring checklist is
+  historical and must be re-verified against the current version before use.
 
 This document is for the FSRS Cards app (`D:\_Projects\fsrs_cards`). It covers the
 Tier C reassessment work from the earlier session and the Tier C alignment plus

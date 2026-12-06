@@ -1,5 +1,7 @@
 # Architecture
 
+_Status: current reference — reviewed 2026-12-06._
+
 ## Objective
 
 Maximize the **expected number of recalled cards at the exam instant** under a calendar,

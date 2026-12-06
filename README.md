@@ -7,8 +7,8 @@ checkouts.
 
 ## Documentation
 
-See [docs/README.md](docs/README.md) for the architecture, API reference, integration guide,
-and the documentation audit.
+See [docs/README.md](docs/README.md) for the architecture, API reference, and integration
+guide; earlier handoffs and audits are kept in [docs/archive](docs/archive/README.md).
 
 ## Install and verify in this repository
 

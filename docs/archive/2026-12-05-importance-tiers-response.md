@@ -1,4 +1,13 @@
+---
+title: "Response to the importance-tiers boundary handoff (2026-11-24)"
+summary: "Acknowledgement and correction for the app's importance-tiers handoff; no optimizer contract change required."
+status: "Archived"
+date: "2026-12-05"
+---
+
 # Response to the importance-tiers boundary handoff (2026-11-24)
+
+- **Archived:** 2026-12-06 — closed; no optimizer contract change resulted.
 
 Date: 2026-12-05. Library: revision-planner 0.2.1.
 Status: **Acknowledged; no optimizer contract change required.** The app archived the
