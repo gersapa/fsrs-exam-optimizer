@@ -221,7 +221,9 @@ class CardMemoryState:
     """One card's memory state plus selection metadata.
 
     ``NEW`` cards carry ``step == 0`` and no stability, difficulty, or last
-    review, matching the authoritative engine's invariant.
+    review, matching the authoritative engine's invariant. ``user_priority`` is
+    the tier input: 1 = Vital, 2 = High-Yield, 3 = Testable; ``None`` means
+    Tier C.
     """
 
     card_id: str
@@ -278,8 +280,8 @@ class CardMemoryState:
             if weight < 0:
                 raise InvalidMemorySnapshot("weight must be non-negative")
             object.__setattr__(self, "weight", weight)
-        if self.user_priority is not None and not 1 <= self.user_priority <= 5:
-            raise InvalidMemorySnapshot("user_priority must be between 1 and 5")
+        if self.user_priority is not None and self.user_priority not in (1, 2, 3):
+            raise InvalidMemorySnapshot("user_priority must be 1, 2, or 3 (Vital, High-Yield, Testable)")
         self._validate_state()
 
     def _validate_state(self) -> None:

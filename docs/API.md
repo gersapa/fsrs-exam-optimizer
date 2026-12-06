@@ -22,7 +22,7 @@ session.rate(attempt, rating, at=...) -> None
 | `CardState` | Enum: `NEW`, `LEARNING`, `REVIEW`, `RELEARNING`. |
 | `Rating` | Enum: `AGAIN`, `HARD`, `GOOD`, `EASY`. |
 | `MemorySnapshot` | `snapshot_id`, `subject_id`, `created_at`, `cards`, `presets`; optional `source_fingerprint`, `schema_version`. |
-| `CardMemoryState` | `card_id`, `preset_id`, `state`, `created_at`; optional `deck_id`, `tags`, `user_priority`, FSRS fields. |
+| `CardMemoryState` | `card_id`, `preset_id`, `state`, `created_at`; optional `deck_id`, `tags`, `user_priority`, FSRS fields. `user_priority` is the tier input: 1 = Vital, 2 = High-Yield, 3 = Testable; `None` means Tier C. |
 | `PresetConfig` | `preset_id`, `parameters`, `desired_retention`; optional steps, maximum interval, fuzzing, version. |
 | `ExamScenario` | `scenario_id`, `exam_at`, `plan_start_at`, `time_zone`; optional calendar/caps/scope/objective/replanning/optimizer; **required keyword-only `new_card_policy`**. |
 | `NewCardPolicy` | `mode` (`none`, `capped`, `optimizer_decides`), `maximum_per_day`; optional `candidate_pool_ref`. |

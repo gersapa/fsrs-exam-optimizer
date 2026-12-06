@@ -27,7 +27,11 @@ The caller must supply a consistent snapshot:
 - Card, preset, and subject IDs are UUID strings.
 - Every card references a preset present in `MemorySnapshot.presets`.
 - Each card carries its latest FSRS state, due time, and selection metadata
-  (`deck_id`, `tags`, `user_priority` 1–3 for tiering).
+  (`deck_id`, `tags`).
+- `user_priority` is the tier input, not opaque scope metadata: **1 = Vital**,
+  **2 = High-Yield**, **3 = Testable**; `None` means Tier C. The planner derives
+  tier sizes, protected floors, new-card eligibility, and per-tier reassessment
+  from it, so values outside 1–3 are rejected.
 - The snapshot timestamp is at or before the earliest planning instant it will be used for.
 - A replan uses a fresh snapshot observed at the same point as the committed ledger.
 

@@ -51,7 +51,7 @@ Use `RevisionPlanner(snapshot, scenario, options)` with your own data.
 
 | Input | What the caller supplies |
 | --- | --- |
-| `MemorySnapshot` | A consistent, timestamped export of eligible cards and their referenced presets. Card, preset, and subject IDs use UUID strings. Preserve each card's latest FSRS state, due time, and tier metadata. |
+| `MemorySnapshot` | A consistent, timestamped export of eligible cards and their referenced presets. Card, preset, and subject IDs use UUID strings. Preserve each card's latest FSRS state, due time, and tier input (`user_priority`: 1 = Vital, 2 = High-Yield, 3 = Testable; `None` = Tier C). |
 | `PresetConfig` | The actual 21 FSRS-6 parameters, scheduling retention, learning steps, and relearning steps. `fsrs_adapter.default_fsrs6_preset` supplies the engine defaults for synthetic examples. |
 | `ExamScenario` | Aware exam and start instants, IANA timezone, study-day rollover, daily and horizon budgets, study and blackout dates, and a required new-card policy. Attempt limits include reviews, learning, and relearning. |
 | `Options` | Protection mode and recall targets, seed and rollout counts, missed-day allowance, tier weights and new-card eligibility. A target is required only for a populated protected tier, so an empty tier can use `a_floor=None`. Experimental `reassess_*_relearning` flags with `*_relearning_after` thresholds reassess due relearning cards for the Vital, High-Yield, and Testable tiers; all are off by default. Use fractions between zero and one for exam recall floors. `follow_up_depth` (default `0`) controls how many scoring follow-ups branch over all grades; `0` keeps the deterministic Good tail. The scenario and options define the run's settings. |

@@ -11,7 +11,7 @@ results are estimates with provenance, not guarantees.
 | Type | What it carries |
 |---|---|
 | `MemorySnapshot` | A consistent, timestamped set of eligible cards and the presets they reference. Card, preset, and subject IDs are UUID strings. |
-| `CardMemoryState` | One card's state (`NEW`, `LEARNING`, `REVIEW`, `RELEARNING`), stability, difficulty, due time, step, review counts, and selection metadata (`deck_id`, `tags`, `user_priority`). |
+| `CardMemoryState` | One card's state (`NEW`, `LEARNING`, `REVIEW`, `RELEARNING`), stability, difficulty, due time, step, review counts, and selection metadata (`deck_id`, `tags`). `user_priority` is the tier input: 1 = Vital, 2 = High-Yield, 3 = Testable; `None` means Tier C. |
 | `PresetConfig` | The 21 FSRS-6 parameters, desired retention, learning/relearning steps, maximum interval, fuzzing, and version. |
 | `ExamScenario` | Aware exam and plan-start instants, IANA timezone, study-day rollover, allowed/blackout dates, daily and total attempt/time caps, `Scope`, `Objective`, `Replanning`, `OptimizerOptions`, and a required keyword-only `new_card_policy`. |
 | `Options` | Protection mode (`protect_a`, `protect_ab`, `protect_ab_maximize_c`), tier floors, weights, seed, rollout counts, missed-day allowance, new-card tier rules, timing search, experimental per-tier relearning reassessment thresholds (Vital, High-Yield, Testable), and `follow_up_depth` for scoring follow-up branching (default `0`). |
