@@ -1,7 +1,8 @@
 # Response to the importance-tiers boundary handoff (2026-11-24)
 
 Date: 2026-12-05. Library: revision-planner 0.2.1.
-Status: **Acknowledged; no optimizer contract change required.**
+Status: **Acknowledged; no optimizer contract change required.** The app archived the
+handoff on 2026-12-06.
 
 This responds to the app handoff
 `fsrs_cards/docs/tasks/handoffs/2026-11-24-importance-tiers-fsrs-exam-optimizer.md`.
@@ -10,8 +11,10 @@ This responds to the app handoff
 
 - No optimizer change is requested or required for the app-side `plan_order` rename.
   `revision_planner` defines and consumes neither `plan_order` nor a plan-action
-  `priority`; `plan_order` is app-facing. After the wording correction below, the
-  handoff can be archived on the app side.
+  `priority`; `plan_order` is app-facing. The app archived the handoff on 2026-12-06. The
+  residual "`priority` / `user_priority` contract" phrase in the archived record's "What
+  did not change" section is a point-in-time wording artifact, superseded by this
+  response; it is left intact because the app treats archived records as read-only.
 - Passing tier 1–3 as `user_priority` is the optimizer's intended tier input. The app's
   a/b/c → 1/2/3 mapping is exactly the expected contract.
 
@@ -34,10 +37,12 @@ This responds to the app handoff
   constructs. The active public scheduling surface is `Attempt.tier`
   (`scheduler.py:27-31`). No `plan_order` field exists in the library and none is needed.
 
-## App-side documentation to update
+## App-side documentation
 
-- In the handoff and its `docs/README.md` summary, replace "opaque scope metadata" with
-  "existing tiering metadata" (or "tier input").
+- The archived handoff and its `docs/README.md` summary now use "existing tiering
+  metadata" and "existing tiering input". The one remaining "`priority` / `user_priority`
+  contract" phrase in its "What did not change" section is intentionally left as archived
+  historical text and is superseded by this response.
 - The handoff's statement that request/response shapes are unchanged is accurate; its
   reference to an optimizer `priority` contract is stale (see above). No code or schema
   change is needed.
